@@ -220,12 +220,17 @@ nav.m.o{transform:none;opacity:1;pointer-events:auto}nav.m a{padding:15px 0;bord
 .gt figure{flex:0 0 auto;height:clamp(300px,42vw,540px);border-radius:26px;overflow:hidden;scroll-snap-align:center}
 .gt figure:nth-child(odd){aspect-ratio:4/5}.gt figure:nth-child(even){aspect-ratio:16/11}
 .gt img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}.gt figure:hover img{transform:scale(1.06)}
+.gw{position:relative}.gt{scroll-behavior:smooth;cursor:grab}.gt.drag{cursor:grabbing;scroll-snap-type:none;scroll-behavior:auto}.gt.drag img{pointer-events:none}
+.ga{position:absolute;top:50%;transform:translateY(-50%);width:54px;height:54px;border-radius:50%;border:0;background:rgba(255,252,247,.92);color:var(--ink);display:grid;place-items:center;box-shadow:0 8px 24px rgba(14,27,30,.18);transition:opacity .3s,transform .3s var(--ease);z-index:2}
+.ga:hover{transform:translateY(-50%) scale(1.08)}.ga svg{width:22px;height:22px}.gp{left:max(12px,calc((100vw - 1240px)/2 - 27px))}.gn{right:max(12px,calc((100vw - 1240px)/2 - 27px))}.ga[disabled]{opacity:0;pointer-events:none}
+.gbar{display:flex;justify-content:center;margin-top:24px}.gdots{display:flex;gap:8px}.gdots button{width:9px;height:9px;padding:0;border-radius:99px;border:0;background:rgba(27,44,48,.22);transition:width .35s var(--ease),background .3s}.gdots button.on{width:30px;background:var(--blue)}
+@media(max-width:620px){.ga{width:44px;height:44px}}
 </style>
 <section class="story" id="story"><div class="w sg">
  <div class="sp"><div class="a clip"><img id="si1" alt="" loading="lazy" data-par="-.06"></div><div class="b clip"><img id="si2" alt="" loading="lazy"></div></div>
  <div class="rv"><span class="ey" id="se"></span><h2 id="stt"></h2><p class="lead" id="sx"></p><p class="qt" id="sq"></p></div>
 </div></section>
-<section class="gal" aria-label="Gallery"><div class="gt" id="gt"></div></section>
+<section class="gal" aria-label="Gallery"><div class="gw"><div class="gt" id="gt"></div><button class="ga gp" id="gprev" type="button" aria-label="Previous photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="ga gn" id="gnext" type="button" aria-label="Next photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="w gbar"><div class="gdots" id="gdots"></div></div></section>
 
 <style>
 .shop{background:var(--paper);padding:clamp(90px,11vw,150px) 0}
@@ -360,7 +365,7 @@ function render(){document.documentElement.lang=L;
  const names=C.menu.lines.flatMap(l=>[l.name,...(l.chips||[]).map(c=>t(c))]);const mq=names.map(n=>`<span>${e(n)}</span><b>✦</b>`).join("");$("mq").innerHTML=mq+mq;
  $("me").textContent=t(C.menu.eyebrow);$("mt").textContent=t(C.menu.title);$("mx").textContent=t(C.menu.text);drawLines();
  const S=C.story;$("si1").src=S.image;$("si2").src=S.image2;$("se").textContent=t(S.eyebrow);$("stt").textContent=t(S.title);$("sx").textContent=t(S.text);$("sq").textContent=t(S.quote);
- $("gt").innerHTML=C.gallery.map(g=>`<figure class="rv"><img src="${e(g)}" alt="" loading="lazy"></figure>`).join("");
+ $("gt").innerHTML=C.gallery.map(g=>`<figure class="rv"><img src="${e(g)}" alt="" loading="lazy"></figure>`).join("");$("gdots").innerHTML=C.gallery.map((_,i)=>`<button type="button" aria-label="${i+1}"></button>`).join("");galSync();
  const P=C.shop;$("he").textContent=t(P.eyebrow);$("htt").textContent=t(P.title);$("hx").textContent=t(P.text);
  $("shg").innerHTML=P.items.map(i=>`<article class="si rv" style="--c:${e(i.color)}">${i.img?`<img src="${e(i.img)}" alt="" loading="lazy">`:`<svg viewBox="0 0 64 64" aria-hidden="true">${ICONS[i.icon]||""}</svg>`}<span class="sn">${e(u("soon"))}</span><h3>${e(t(i.name))}</h3><p>${e(t(i.desc))}</p></article>`).join("");
  const K=C.club;$("ctt").textContent=t(K.title);$("cx").textContent=t(K.text);$("cs").innerHTML=K.steps.map((s,i)=>`<li><b>${i+1}</b>${e(t(s))}</li>`).join("");$("cn").textContent=K.members;
@@ -371,6 +376,16 @@ function render(){document.documentElement.lang=L;
  const F=C.franchise;$("fim").src=F.image;$("ftt").textContent=t(F.title);$("fx").textContent=t(F.text);$("fl").innerHTML=F.points.map(p=>`<li>${e(t(p))}</li>`).join("");
  $("yr").textContent=new Date().getFullYear();status();observe();
  if($("fapp").classList.contains("o"))fPaint();else if(location.hash==="#basvuru")fOpen(false)}
+const gt=$("gt");
+function galIdx(){const f=[...gt.children];if(gt.scrollLeft<=2)return 0;if(gt.scrollLeft>=gt.scrollWidth-gt.clientWidth-2)return f.length-1;const c=gt.scrollLeft+gt.clientWidth/2;let b=0,d=1e9;f.forEach((x,i)=>{const m=x.offsetLeft+x.offsetWidth/2,dd=Math.abs(m-c);if(dd<d){d=dd;b=i}});return b}
+function galSync(){const i=galIdx(),max=gt.scrollWidth-gt.clientWidth-2;$("gprev").disabled=gt.scrollLeft<=2;$("gnext").disabled=gt.scrollLeft>=max||i===gt.children.length-1;[...$("gdots").children].forEach((b,k)=>b.classList.toggle("on",k===i))}
+function galGo(i){const n=gt.children.length;i=Math.max(0,Math.min(n-1,i));const f=gt.children[i];if(!f)return;gt.scrollTo({left:i===0?0:i===n-1?gt.scrollWidth:f.offsetLeft+f.offsetWidth/2-gt.clientWidth/2})}
+gt.addEventListener("scroll",()=>requestAnimationFrame(galSync),{passive:true});addEventListener("resize",galSync);
+$("gprev").onclick=()=>galGo(galIdx()-1);$("gnext").onclick=()=>galGo(galIdx()+1);
+$("gdots").onclick=ev=>{const b=ev.target.closest("button");if(b)galGo([...$("gdots").children].indexOf(b))};
+{let sx=0,sl=0,down=false,moved=false;gt.addEventListener("pointerdown",ev=>{if(ev.pointerType!=="mouse")return;down=true;moved=false;sx=ev.clientX;sl=gt.scrollLeft});
+addEventListener("pointermove",ev=>{if(!down)return;const dx=ev.clientX-sx;if(Math.abs(dx)>4){moved=true;gt.classList.add("drag")}if(moved)gt.scrollLeft=sl-dx});
+addEventListener("pointerup",()=>{if(!down)return;down=false;if(moved){gt.classList.remove("drag");galGo(galIdx())}})}
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}}),{threshold:.15,rootMargin:"0px 0px -6% 0px"});
 function observe(){document.querySelectorAll(".rv:not(.in),.clip:not(.in)").forEach(x=>io.observe(x))}
 const hd=$("hd");let ly=0;
