@@ -61,9 +61,9 @@
      "en": "Ceremonial-grade matcha from Japan — from crème brûlée to mango, signature creations where tradition meets creativity."
     },
     "images": [
-     "img/pc/p43.webp",
-     "img/pc/p40.webp",
-     "img/pc/p52.webp"
+     "img/pc/n-matcha-tiramisu.webp",
+     "img/pc/n-matcha-latte.webp",
+     "img/pc/n-matcha-caramel.webp"
     ],
     "chips": [
      {
@@ -99,9 +99,9 @@
      "en": "Espresso classics, signature iced creations, V60 filter and curated single origins."
     },
     "images": [
-     "img/pc/p17.webp",
-     "img/pc/p22.webp",
-     "img/pc/p10.webp"
+     "img/pc/n-coffee-stack.webp",
+     "img/pc/n-coffee-latte.webp",
+     "img/pc/n-coffee-croissant.webp"
     ],
     "chips": [
      {
@@ -138,6 +138,7 @@
      "en": "Granola, Shopresso Pure natural juices, colourful smoothies and protein shakes — choices that feel good all day."
     },
     "images": [
+     "img/pc/n-healthy-bowl.webp",
      "img/pc/p76.webp"
     ],
     "chips": [
@@ -174,9 +175,9 @@
      "en": "From our signature honey cake to Lotus cheesecake, classic tiramisu and Ferrero Rocher cake."
     },
     "images": [
-     "img/pc/p96.webp",
-     "img/pc/d03.webp",
-     "img/pc/p101.webp"
+     "img/pc/n-cake-ferrero.webp",
+     "img/pc/n-cake-caramel.webp",
+     "img/pc/p96.webp"
     ],
     "chips": [
      {
@@ -253,7 +254,7 @@
     }
    },
    {
-    "img": "",
+    "img": "img/pc/n-shop-matcha-tin.webp",
     "icon": "tin",
     "color": "#D7ECF1",
     "name": {

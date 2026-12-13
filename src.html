@@ -192,11 +192,12 @@ nav.m.o{transform:none;opacity:1;pointer-events:auto}nav.m a{padding:15px 0;bord
 .pd{position:absolute;bottom:9%;margin:0;display:flex;align-items:flex-end;justify-content:center}
 .pd img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 22px 22px rgba(0,0,0,.28));animation:bob 7s ease-in-out infinite;transition:transform .6s var(--ease)}
 .pd:after{content:"";position:absolute;bottom:-2.2%;left:18%;right:18%;height:5%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.35),rgba(0,0,0,0));z-index:-1}
-.pd.c{left:50%;translate:-50% 0;width:min(40%,250px);height:64%;z-index:3}
-.pd.l{left:calc(50% - min(40%,250px)/2 - min(26%,170px) + 8%);width:min(26%,170px);height:47%;z-index:2}.pd.l img{animation-delay:-2.3s}
-.pd.r{right:calc(50% - min(40%,250px)/2 - min(26%,170px) + 8%);width:min(26%,170px);height:47%;z-index:2}.pd.r img{animation-delay:-4.6s}
+.pd.c{left:50%;translate:-50% 0;width:min(46%,290px);height:64%;z-index:3}
+.pd.l{left:calc(50% - min(46%,290px)/2 - min(28%,180px) + 9%);width:min(28%,180px);height:47%;z-index:2}.pd.l img{animation-delay:-2.3s}
+.pd.r{right:calc(50% - min(46%,290px)/2 - min(28%,180px) + 9%);width:min(28%,180px);height:47%;z-index:2}.pd.r img{animation-delay:-4.6s}
 .pd.wide.c{width:min(52%,330px);height:50%}.pd.wide.l,.pd.wide.r{width:min(30%,200px);height:36%}
 .st3.one .pd.c{width:min(48%,300px);height:72%}
+.st3.two .pd.c{left:auto;translate:none;right:12%;width:min(44%,280px);height:50%;z-index:2}.st3.two .pd.l{left:12%;width:min(34%,210px);height:58%;z-index:3}
 .ln:hover .pd.c img{transform:scale(1.04)}
 @keyframes bob{50%{translate:0 -14px}}
 .ln .ring{position:absolute;border:1px solid currentColor;opacity:.16;border-radius:50%;width:120%;aspect-ratio:1;right:-40%;top:-30%}
@@ -245,7 +246,7 @@ nav.m.o{transform:none;opacity:1;pointer-events:auto}nav.m a{padding:15px 0;bord
 .si:hover{transform:translateY(-8px)}
 .si svg{position:absolute;top:22%;left:50%;width:34%;transform:translateX(-50%);stroke:#2F6F7E;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:transform .8s var(--ease)}
 .si:hover svg{transform:translateX(-50%) translateY(-8px) rotate(-6deg)}
-.si img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.si img{position:absolute;top:9%;left:50%;transform:translateX(-50%);height:54%;width:auto;max-width:82%;object-fit:contain;filter:drop-shadow(0 16px 16px rgba(14,27,30,.22));transition:transform .8s var(--ease)}.si:hover img{transform:translateX(-50%) translateY(-8px)}
 .si h3{font-size:24px;color:var(--ink);position:relative}.si p{color:var(--mute);font-size:14.5px;position:relative}
 .sn{position:absolute;top:18px;right:18px;background:var(--ink);color:#fff;font-size:12px;font-weight:600;padding:5px 12px;border-radius:999px}
 @media(max-width:900px){.shg{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.shg{gap:12px}.si{padding:14px;border-radius:22px}.si h3{font-size:17px}.si p{font-size:12.5px}.si svg{top:24%;width:28%}.sn{top:10px;right:10px;font-size:10.5px;padding:4px 9px}}
@@ -358,7 +359,7 @@ function status(){const h=+new Intl.DateTimeFormat("en-GB",{hour:"numeric",hourC
  $("dot").className="dot"+(o?"":" off");$("sts").textContent=(o?u("open"):u("closed"))+" · "+t(C.contact.hours)}
 function drawLines(){const ls=C.menu.lines;
  $("lines").innerHTML=ls.map((l,i)=>{const n=l.name.split(" ");const first=n[0],rest=n.slice(1).join(" ");
-  return `<article class="ln${l.dark?" dk":""}" style="--i:${i};--bg:${e(l.bg)};--ac:${e(l.accent)}"><span class="ring"></span><div class="tx"><span class="no">0${i+1} / 0${ls.length}</span><h3 translate="no">${e(first)}<em>${e(rest)}</em></h3><p class="tg">${e(t(l.tag))}</p><p>${e(t(l.text))}</p><div class="chips">${(l.chips||[]).map(c=>`<span>${e(t(c))}</span>`).join("")}</div></div><div class="st3${l.images.length<2?" one":""}">${l.images.slice(0,3).map((s,k)=>`<figure class="pd ${["c","l","r"][k]}"><img src="${e(s)}" alt="" loading="lazy" onload="if(this.naturalWidth>this.naturalHeight*1.08)this.parentNode.classList.add('wide')"></figure>`).join("")}</div></article>`}).join("")}
+  return `<article class="ln${l.dark?" dk":""}" style="--i:${i};--bg:${e(l.bg)};--ac:${e(l.accent)}"><span class="ring"></span><div class="tx"><span class="no">0${i+1} / 0${ls.length}</span><h3 translate="no">${e(first)}<em>${e(rest)}</em></h3><p class="tg">${e(t(l.tag))}</p><p>${e(t(l.text))}</p><div class="chips">${(l.chips||[]).map(c=>`<span>${e(t(c))}</span>`).join("")}</div></div><div class="st3${l.images.length<2?" one":l.images.length==2?" two":""}">${l.images.slice(0,3).map((s,k)=>`<figure class="pd ${["c","l","r"][k]}"><img src="${e(s)}" alt="" loading="lazy" onload="if(this.naturalWidth>this.naturalHeight*1.25)this.parentNode.classList.add('wide')"></figure>`).join("")}</div></article>`}).join("")}
 function render(){document.documentElement.lang=L;
  document.querySelectorAll("[data-u]").forEach(x=>x.textContent=u(x.dataset.u));
  $("fpl").innerHTML=u("proc").map(([h,d],i)=>`<li><b>0${i+1}</b><h4>${e(h)}</h4><p>${e(d)}</p></li>`).join("");
