@@ -126,9 +126,9 @@ nav.m.o{transform:none;opacity:1;pointer-events:auto}nav.m a{padding:15px 0;bord
 .bg{display:grid;place-items:center;margin-inline-start:auto}.lg{margin-inline-start:0}.logo .wm svg{height:28px}.logo .ic svg{height:30px}}
 </style>
 <header id="hd"><div class="w hb">
- <a class="logo" href="#top" aria-label="Shopresso"><span class="ic">{{ICON}}</span><span class="wm">{{WORDMARK}}</span><sup>®</sup></a>
+ <a class="logo" href="#top" aria-label="Shopresso" translate="no"><span class="ic">{{ICON}}</span><span class="wm">{{WORDMARK}}</span><sup>®</sup></a>
  <nav class="m" id="nav"></nav>
- <div class="lg"><button data-l="tr">TR</button><button data-l="en">EN</button></div>
+ <div class="lg" translate="no"><button data-l="tr">TR</button><button data-l="en">EN</button></div>
  <button class="bg" id="bg" aria-label="Menu"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button>
 </div></header>
 
@@ -165,13 +165,13 @@ nav.m.o{transform:none;opacity:1;pointer-events:auto}nav.m a{padding:15px 0;bord
  <div class="im" id="him"></div><video id="hv" muted loop playsinline autoplay preload="metadata" aria-hidden="true"></video>
  <div class="w hc">
   <span class="st hf"><i class="dot" id="dot"></i><span id="sts"></span></span>
-  <h1 id="ht"></h1>
+  <h1 id="ht" translate="no"></h1>
   <div class="hrow hf" style="animation-delay:1.3s"><p id="hp"></p>
    <div class="cta"><a class="btn b1" href="#menu" data-u="discover"></a><a class="btn b2" id="dir" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span data-u="dir"></span></a></div></div>
  </div>
  <div class="scr" data-u="scroll"></div>
 </section>
-<div class="mq" aria-hidden="true"><div id="mq"></div></div>
+<div class="mq" aria-hidden="true" translate="no"><div id="mq"></div></div>
 
 <style>
 .menu{background:var(--ink);color:#fff;padding:clamp(80px,11vw,150px) 0 clamp(60px,8vw,110px);position:relative}
@@ -324,7 +324,7 @@ footer h4{font:600 13px var(--sans);color:var(--blue);margin-bottom:14px}footer 
 
 <footer><div class="w">
  <div class="fg">
-  <div><a class="logo" href="#top"><span class="ic">{{ICON}}</span><span class="wm">{{WORDMARK}}</span><sup>®</sup></a><p class="big">Exceptional in Taste. Human at Heart.</p></div>
+  <div><a class="logo" href="#top" translate="no"><span class="ic">{{ICON}}</span><span class="wm">{{WORDMARK}}</span><sup>®</sup></a><p class="big" translate="no">Exceptional in Taste. Human at Heart.</p></div>
   <div><h4 data-u="explore"></h4><ul id="fnav"></ul></div>
   <div><h4 data-u="visitE"></h4><ul><li id="fa"></li><li id="fh"></li><li><a id="fp"></a></li></ul></div>
   <div><h4 data-u="follow"></h4><ul><li><a id="fig" target="_blank" rel="noopener">Instagram</a></li><li><a id="fas" target="_blank" rel="noopener">App Store</a></li><li><a id="fgp" target="_blank" rel="noopener">Google Play</a></li></ul></div>
@@ -333,7 +333,7 @@ footer h4{font:600 13px var(--sans);color:var(--blue);margin-bottom:14px}footer 
 </div></footer>
 
 <div class="fa" id="fapp" role="dialog" aria-modal="true" aria-labelledby="fa-title" aria-hidden="true">
- <div class="fa-h"><div class="w"><div class="fa-t"><span>{{ICON}}</span><div><div id="fa-title">Shopresso® Franchise</div><small id="fa-sub"></small></div></div><button class="fa-x" id="fa-x" type="button" aria-label="Close">×</button></div>
+ <div class="fa-h"><div class="w"><div class="fa-t"><span>{{ICON}}</span><div><div id="fa-title" translate="no">Shopresso® Franchise</div><small id="fa-sub"></small></div></div><button class="fa-x" id="fa-x" type="button" aria-label="Close">×</button></div>
  <div class="w fa-pg" id="fa-pg"></div></div>
  <form class="fa-b" id="fa-b" novalidate autocomplete="on"><div class="fa-in" id="fa-in"></div><div class="fa-hp" aria-hidden="true"><label>Website<input type="text" name="website" id="fa-hp" tabindex="-1" autocomplete="off"></label></div></form>
  <div class="fa-ft" id="fa-ft"><div class="w"><button class="btn b3" type="button" id="fa-bk"></button><span class="fa-spc" id="fa-sp"></span><button class="btn b1" type="button" id="fa-nx"></button></div></div>
@@ -353,7 +353,7 @@ function status(){const h=+new Intl.DateTimeFormat("en-GB",{hour:"numeric",hourC
  $("dot").className="dot"+(o?"":" off");$("sts").textContent=(o?u("open"):u("closed"))+" · "+t(C.contact.hours)}
 function drawLines(){const ls=C.menu.lines;
  $("lines").innerHTML=ls.map((l,i)=>{const n=l.name.split(" ");const first=n[0],rest=n.slice(1).join(" ");
-  return `<article class="ln${l.dark?" dk":""}" style="--i:${i};--bg:${e(l.bg)};--ac:${e(l.accent)}"><span class="ring"></span><div class="tx"><span class="no">0${i+1} / 0${ls.length}</span><h3>${e(first)}<em>${e(rest)}</em></h3><p class="tg">${e(t(l.tag))}</p><p>${e(t(l.text))}</p><div class="chips">${(l.chips||[]).map(c=>`<span>${e(t(c))}</span>`).join("")}</div></div><div class="st3${l.images.length<2?" one":""}">${l.images.slice(0,3).map(s=>`<img src="${e(s)}" alt="" loading="lazy">`).join("")}</div></article>`}).join("")}
+  return `<article class="ln${l.dark?" dk":""}" style="--i:${i};--bg:${e(l.bg)};--ac:${e(l.accent)}"><span class="ring"></span><div class="tx"><span class="no">0${i+1} / 0${ls.length}</span><h3 translate="no">${e(first)}<em>${e(rest)}</em></h3><p class="tg">${e(t(l.tag))}</p><p>${e(t(l.text))}</p><div class="chips">${(l.chips||[]).map(c=>`<span>${e(t(c))}</span>`).join("")}</div></div><div class="st3${l.images.length<2?" one":""}">${l.images.slice(0,3).map(s=>`<img src="${e(s)}" alt="" loading="lazy">`).join("")}</div></article>`}).join("")}
 function render(){document.documentElement.lang=L;
  document.querySelectorAll("[data-u]").forEach(x=>x.textContent=u(x.dataset.u));
  $("fpl").innerHTML=u("proc").map(([h,d],i)=>`<li><b>0${i+1}</b><h4>${e(h)}</h4><p>${e(d)}</p></li>`).join("");
