@@ -1,0 +1,389 @@
+{
+ "contact": {
+  "phone": "+905397151672",
+  "phoneText": "0539 715 16 72",
+  "address": {
+   "tr": "Açelya Sokak, ModernYaka, Tahtakale, 34320 Avcılar / İstanbul",
+   "en": "Açelya Sokak, ModernYaka, Tahtakale, 34320 Avcılar / Istanbul"
+  },
+  "hours": {
+   "tr": "Her gün · 10:00 – 00:00",
+   "en": "Every day · 10:00 – 00:00"
+  },
+  "open": 10,
+  "close": 24,
+  "maps": "https://maps.app.goo.gl/ytYkAwJc4aVoeXBAA",
+  "instagram": "https://www.instagram.com/shopresso.tr/",
+  "appStore": "https://apps.apple.com/tr/app/shopresso-club/id6779595946",
+  "googlePlay": "https://play.google.com/store/apps/details?id=com.altigengrup.shopresso"
+ },
+ "hero": {
+  "image": "img/facade-art.webp",
+  "eyebrow": {
+   "tr": "Specialty Coffee & Matcha · İstanbul",
+   "en": "Specialty Coffee & Matcha · Istanbul"
+  },
+  "title": {
+   "tr": "Lezzette sıra dışı.|Özünde insan.",
+   "en": "Exceptional in taste.|Human at heart."
+  },
+  "text": {
+   "tr": "Specialty kahve, seremonik matcha ve imza tatlılar — sıcak bir aile misafirperverliğiyle, her gün.",
+   "en": "Specialty coffee, ceremonial matcha and signature desserts — with warm, family-inspired hospitality, every day."
+  },
+  "video": ""
+ },
+ "menu": {
+  "eyebrow": {
+   "tr": "Ürün dünyamız",
+   "en": "Our world of taste"
+  },
+  "title": {
+   "tr": "Bir fincandan fazlası.",
+   "en": "More than a cup."
+  },
+  "text": {
+   "tr": "Her ürün hattımız aynı felsefeyi taşır: tavizsiz lezzet, özenli sunum ve keşfetme tutkusu.",
+   "en": "Every product line carries one philosophy: uncompromising taste, thoughtful presentation and a love of discovery."
+  },
+  "lines": [
+   {
+    "key": "matcha",
+    "name": "Shopresso Matcha",
+    "bg": "#1D4E58",
+    "accent": "#A9DAE5",
+    "tag": {
+     "tr": "Seremonik. Yaratıcı. Unutulmaz.",
+     "en": "Ceremonial. Creative. Unforgettable."
+    },
+    "text": {
+     "tr": "Japonya'dan seremonik kalite matcha; crème brûlée'den mangoya, geleneği yaratıcılıkla buluşturan imza yorumlar.",
+     "en": "Ceremonial-grade matcha from Japan — from crème brûlée to mango, signature creations where tradition meets creativity."
+    },
+    "images": [
+     "img/pc/p43.webp",
+     "img/pc/p40.webp",
+     "img/pc/p52.webp"
+    ],
+    "chips": [
+     {
+      "tr": "Crème Brûlée",
+      "en": "Crème Brûlée"
+     },
+     {
+      "tr": "Mango",
+      "en": "Mango"
+     },
+     {
+      "tr": "Tiramisu",
+      "en": "Tiramisu"
+     },
+     {
+      "tr": "Lotus",
+      "en": "Lotus"
+     }
+    ],
+    "dark": false
+   },
+   {
+    "key": "coffee",
+    "name": "Shopresso Coffee",
+    "bg": "#7ABDCC",
+    "accent": "#1D4E58",
+    "tag": {
+     "tr": "Her fincanda karakter ve köken.",
+     "en": "Character and origin in every cup."
+    },
+    "text": {
+     "tr": "Espresso klasikleri, imza buzlu yaratımlar, V60 filtre ve seçkin tek köken kahveler.",
+     "en": "Espresso classics, signature iced creations, V60 filter and curated single origins."
+    },
+    "images": [
+     "img/pc/p17.webp",
+     "img/pc/p22.webp",
+     "img/pc/p10.webp"
+    ],
+    "chips": [
+     {
+      "tr": "Espresso",
+      "en": "Espresso"
+     },
+     {
+      "tr": "Buzlu imzalar",
+      "en": "Iced signatures"
+     },
+     {
+      "tr": "V60 filtre",
+      "en": "V60 filter"
+     },
+     {
+      "tr": "Tek köken",
+      "en": "Single origin"
+     }
+    ],
+    "dark": true
+   },
+   {
+    "key": "healthy",
+    "name": "Shopresso Healthy",
+    "bg": "#DCEFF3",
+    "accent": "#3E8798",
+    "dark": true,
+    "tag": {
+     "tr": "Hafif, taze, dengeli.",
+     "en": "Light, fresh, balanced."
+    },
+    "text": {
+     "tr": "Granola, Shopresso Pure doğal meyve suları, renkli smoothie'ler ve protein shake — gün boyu iyi hissettiren seçenekler.",
+     "en": "Granola, Shopresso Pure natural juices, colourful smoothies and protein shakes — choices that feel good all day."
+    },
+    "images": [
+     "img/pc/p76.webp"
+    ],
+    "chips": [
+     {
+      "tr": "Granola",
+      "en": "Granola"
+     },
+     {
+      "tr": "Doğal meyve suları",
+      "en": "Natural juices"
+     },
+     {
+      "tr": "Smoothie",
+      "en": "Smoothies"
+     },
+     {
+      "tr": "Protein shake",
+      "en": "Protein shakes"
+     }
+    ]
+   },
+   {
+    "key": "bakery",
+    "name": "Shopresso Bakery",
+    "bg": "#F5EEE3",
+    "accent": "#3E8798",
+    "dark": true,
+    "tag": {
+     "tr": "Tat, doku ve sunumda özen.",
+     "en": "Care in taste, texture and presentation."
+    },
+    "text": {
+     "tr": "İmza ballı pastamızdan Lotus cheesecake'e, klasik tiramisuya ve Ferrero Rocher pastaya.",
+     "en": "From our signature honey cake to Lotus cheesecake, classic tiramisu and Ferrero Rocher cake."
+    },
+    "images": [
+     "img/pc/p96.webp",
+     "img/pc/d03.webp",
+     "img/pc/p101.webp"
+    ],
+    "chips": [
+     {
+      "tr": "Ballı pasta",
+      "en": "Honey cake"
+     },
+     {
+      "tr": "Lotus cheesecake",
+      "en": "Lotus cheesecake"
+     },
+     {
+      "tr": "Tiramisu",
+      "en": "Tiramisu"
+     },
+     {
+      "tr": "Ferrero Rocher",
+      "en": "Ferrero Rocher"
+     }
+    ]
+   }
+  ]
+ },
+ "story": {
+  "image": "img/art-wall.webp",
+  "image2": "img/espresso-bar.webp",
+  "eyebrow": {
+   "tr": "Hikâyemiz · 2025",
+   "en": "Our story · 2025"
+  },
+  "title": {
+   "tr": "Bir aileden, sınırların ötesine bir vizyon.",
+   "en": "From one family, a vision beyond borders."
+  },
+  "text": {
+   "tr": "Shopresso®, 2025'te İstanbul'da bir ailenin ortak hayaliyle doğdu: lezzete ve kaliteye duyulan tutkuyu, emeğin onuruna dayanan kalıcı bir markaya dönüştürmek. Bugün insanların yeni tatlar keşfettiği, günlük anlarını paylaştığı ve gerçek bağlar kurduğu bir yer.",
+   "en": "Shopresso® was born in Istanbul in 2025 from one family's shared dream: to turn a passion for taste and quality into a lasting brand grounded in the dignity of work. Today it is a place where people discover new tastes, share everyday moments and build genuine connections."
+  },
+  "quote": {
+   "tr": "Kalitede premium. Fiyatta erişilebilir. Ruhta kucaklayıcı.",
+   "en": "Premium in quality. Accessible in price. Inclusive in spirit."
+  }
+ },
+ "gallery": [
+  "img/coffee-please.webp",
+  "img/terrace.webp",
+  "img/counter.webp",
+  "img/lounge.webp",
+  "img/hero-night.webp"
+ ],
+ "shop": {
+  "eyebrow": {
+   "tr": "Mağaza · yakında",
+   "en": "Shop · coming soon"
+  },
+  "title": {
+   "tr": "Shopresso'yu eve taşıyın.",
+   "en": "Take Shopresso home."
+  },
+  "text": {
+   "tr": "Seremonik matcha, matcha setleri, kahve çekirdekleri ve Shopresso® koleksiyonu. Online mağazamız çok yakında; o zamana kadar tüm ürünler kafemizde.",
+   "en": "Ceremonial matcha, matcha sets, coffee beans and the Shopresso® collection. Our online shop opens soon — until then, everything is at our café."
+  },
+  "items": [
+   {
+    "img": "",
+    "icon": "set",
+    "color": "#DCEBD3",
+    "name": {
+     "tr": "Matcha Seti",
+     "en": "Matcha Set"
+    },
+    "desc": {
+     "tr": "Chawan, bambu chasen ve chashaku.",
+     "en": "Chawan, bamboo chasen and chashaku."
+    }
+   },
+   {
+    "img": "",
+    "icon": "tin",
+    "color": "#D7ECF1",
+    "name": {
+     "tr": "Seremonik Matcha",
+     "en": "Ceremonial Matcha"
+    },
+    "desc": {
+     "tr": "Shopresso® tenekesinde.",
+     "en": "In a Shopresso® tin."
+    }
+   },
+   {
+    "img": "",
+    "icon": "beans",
+    "color": "#EFE1CF",
+    "name": {
+     "tr": "Kahve Çekirdeği",
+     "en": "Coffee Beans"
+    },
+    "desc": {
+     "tr": "Tek köken ve imza harman.",
+     "en": "Single origins and our signature blend."
+    }
+   },
+   {
+    "img": "",
+    "icon": "tumbler",
+    "color": "#E3E8F4",
+    "name": {
+     "tr": "Termos & Tumbler",
+     "en": "Thermos & Tumbler"
+    },
+    "desc": {
+     "tr": "Gün boyu sıcak ya da soğuk.",
+     "en": "Hot or cold, all day."
+    }
+   },
+   {
+    "img": "",
+    "icon": "cap",
+    "color": "#F7E3C6",
+    "name": {
+     "tr": "Şapka",
+     "en": "Cap"
+    },
+    "desc": {
+     "tr": "Shopresso® logolu.",
+     "en": "With the Shopresso® logo."
+    }
+   },
+   {
+    "img": "",
+    "icon": "tee",
+    "color": "#D7ECF1",
+    "name": {
+     "tr": "T-shirt",
+     "en": "T-shirt"
+    },
+    "desc": {
+     "tr": "İmza mavimizle, yumuşak pamuk.",
+     "en": "Soft cotton in our signature blue."
+    }
+   }
+  ]
+ },
+ "club": {
+  "title": {
+   "tr": "Sadece bir müşteri değil, topluluğumuzun parçası.",
+   "en": "More than a customer. Part of our community."
+  },
+  "text": {
+   "tr": "Her ziyarette puan kazan, seviye atla, sana özel ödüllerin ve sürprizlerin tadını çıkar.",
+   "en": "Earn points on every visit, level up and enjoy rewards and surprises made for you."
+  },
+  "members": "340+",
+  "steps": [
+   {
+    "tr": "Uygulamayı indir, ücretsiz üye ol.",
+    "en": "Download the app and join for free."
+   },
+   {
+    "tr": "Her ziyarette kartını okut, puan kazan.",
+    "en": "Scan your card on every visit and earn points."
+   },
+   {
+    "tr": "Silver ve Gold'da daha fazla ayrıcalık.",
+    "en": "More privileges at Silver and Gold."
+   }
+  ]
+ },
+ "reviews": {
+  "score": "4.9",
+  "count": "143",
+  "quotes": [
+   "Best matcha in town.",
+   "A young and dynamic team.",
+   "The new place is fantastic!"
+  ]
+ },
+ "visit": {
+  "image": "img/hero-night.webp"
+ },
+ "franchise": {
+  "image": "img/coffee-please.webp",
+  "title": {
+   "tr": "Bir aileden, pek çok aileye.",
+   "en": "From one family. For many families."
+  },
+  "text": {
+   "tr": "Kaliteyi ve kültürü koruyan, disiplinli bir franchise modeli geliştiriyoruz. Shopresso® deneyimini şehrinize taşımak ister misiniz?",
+   "en": "We are building a disciplined franchise model that protects quality and culture. Would you like to bring the Shopresso® experience to your city?"
+  },
+  "points": [
+   {
+    "tr": "Tescilli marka ve tutarlı görsel kimlik",
+    "en": "Registered trademark and consistent identity"
+   },
+   {
+    "tr": "Eğitim, kalite ve ürün standartları",
+    "en": "Training, quality and product standards"
+   },
+   {
+    "tr": "Hazır dijital ekosistem: Club, menü, stok",
+    "en": "Ready digital ecosystem: Club, menu, stock"
+   },
+   {
+    "tr": "Mekân tasarımı ve açılış desteği",
+    "en": "Space design and opening support"
+   }
+  ]
+ }
+}
