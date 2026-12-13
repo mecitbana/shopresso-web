@@ -102,6 +102,42 @@ body.fa-lock{overflow:hidden}
 .fa-msg{margin-top:18px;padding:14px 16px;border-radius:14px;background:rgba(232,144,126,.12);color:#F6C2B6;font-size:14.5px}
 .fr .fnote{display:block;margin-top:12px;font-size:13.5px;color:var(--mute)}
 </style>
+<style>
+.ln{cursor:pointer}.ln .go{display:inline-flex;align-items:center;gap:10px;margin-top:22px;font-weight:600;font-size:15px;border-bottom:1.5px solid currentColor;padding-bottom:3px;background:none;border-top:0;border-left:0;border-right:0;color:inherit}
+.ln .go svg{width:16px;height:16px;transition:transform .35s var(--ease)}.ln:hover .go svg{transform:translateX(5px)}
+.mh .all{margin-top:18px;background:none;color:inherit}
+.mn{position:fixed;inset:0;z-index:190;background:var(--cream);display:flex;flex-direction:column;opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .45s var(--ease),transform .45s var(--ease),visibility .45s}
+.mn.o{opacity:1;visibility:visible;transform:none}
+.mn-h{flex:none;background:var(--ink);color:#EAF4F6}
+.mn-h .w{display:flex;align-items:center;gap:16px;min-height:68px}
+.mn-h .tt{flex:1;font-family:var(--serif);font-size:clamp(20px,2.4vw,26px)}.mn-h .tt small{display:block;font:500 12.5px var(--sans);color:rgba(234,244,246,.55)}
+.mn-x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:none;color:inherit;font-size:22px;line-height:1}
+.mn-x:hover{background:rgba(255,255,255,.08)}
+.mn-tb{display:flex;gap:8px;overflow-x:auto;padding:0 0 14px;scrollbar-width:none}.mn-tb::-webkit-scrollbar{display:none}
+.mn-tb button{flex:none;border:1px solid rgba(255,255,255,.22);background:none;color:#EAF4F6;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:500}
+.mn-tb button.on{background:var(--blue);border-color:var(--blue);color:var(--ink);font-weight:600}
+.mn-b{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth}
+.mn-sec{padding:clamp(28px,4vw,48px) 0 10px;scroll-margin-top:0}
+.mn-sec h3{font-size:clamp(30px,3.6vw,44px);color:var(--ink)}.mn-sec .d{color:var(--mute);margin:6px 0 22px;font-family:var(--serif);font-style:italic;font-size:17px}
+.mn-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+@media(max-width:1100px){.mn-g{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:760px){.mn-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+.mc{background:var(--paper);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 0 rgba(14,27,30,.04);transition:transform .45s var(--ease),box-shadow .45s}
+.mc:hover{transform:translateY(-4px);box-shadow:0 18px 40px -22px rgba(14,27,30,.35)}
+.mc .ph{position:relative;aspect-ratio:1;background:#EFE7DB;overflow:hidden}.mc .ph img{width:100%;height:100%;object-fit:cover;transition:transform 1s var(--ease)}.mc:hover .ph img{transform:scale(1.05)}
+.mc .ph.no{display:grid;place-items:center}.mc .ph.no svg{width:30%;color:#C9B8A2}
+.mc .bd{position:absolute;top:10px;left:10px;display:flex;flex-wrap:wrap;gap:6px}.mc .bd span{background:rgba(255,252,247,.92);color:var(--ink);border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:600}
+.mc .so{position:absolute;inset:0;background:rgba(14,27,30,.55);color:#fff;display:grid;place-items:center;font-weight:600;letter-spacing:.04em}
+.mc .tx{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.mc h4{font-family:var(--serif);font-weight:500;font-size:18px;line-height:1.2;color:var(--ink)}
+.mc p{font-size:13.5px;color:var(--mute);line-height:1.45}
+.mc .sz{display:flex;gap:6px;margin-top:auto;padding-top:6px}.mc .sz span{font-size:11.5px;border:1px solid #DDD3C5;border-radius:999px;padding:2px 9px;color:var(--mute)}
+@media(max-width:760px){.mc h4{font-size:16px}.mc p{font-size:12.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.mc .tx{padding:11px 12px 13px}}
+.mn-ls{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.mn-ls div{background:var(--paper);border-radius:18px;padding:18px 20px}.mn-ls h4{font:600 15px var(--sans);color:var(--ink);margin-bottom:10px}
+.mn-ls ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px}.mn-ls li{font-size:13.5px;border:1px solid #DDD3C5;border-radius:999px;padding:4px 11px;color:var(--text)}
+.mn-st{padding:80px 0;text-align:center;color:var(--mute)}
+.mn-ft{padding:36px 0 60px;color:var(--mute);font-size:13.5px;text-align:center}
+</style>
 </head>
 <body>
 
@@ -206,7 +242,7 @@ nav.m.o{transform:none;opacity:1;pointer-events:auto}nav.m a{padding:15px 0;bord
 </style>
 <section class="menu" id="menu">
  <div class="w">
-  <div class="mh rv"><span class="ey" id="me"></span><h2 id="mt"></h2><p class="lead" id="mx"></p></div>
+  <div class="mh rv"><span class="ey" id="me"></span><h2 id="mt"></h2><p class="lead" id="mx"></p><button class="btn b2 all" id="mall" type="button" data-u="allMenu"></button></div>
   <div class="lines" id="lines"></div>
  </div>
 </section>
@@ -338,6 +374,10 @@ footer h4{font:600 13px var(--sans);color:var(--blue);margin-bottom:14px}footer 
  <div class="lgl"><span data-u="tm"></span><span>© <span id="yr"></span> ALTIGEN GRUP Turizm ve Teknoloji Ltd. Şti.</span></div>
 </div></footer>
 
+<div class="mn" id="mnu" role="dialog" aria-modal="true" aria-labelledby="mn-t" aria-hidden="true">
+ <div class="mn-h"><div class="w"><div class="tt"><small id="mn-s"></small><span id="mn-t" translate="no"></span></div><button class="mn-x" id="mn-x" type="button" aria-label="Close">×</button></div><div class="w mn-tb" id="mn-tb"></div></div>
+ <div class="mn-b" id="mn-b"><div class="w" id="mn-in"></div></div>
+</div>
 <div class="fa" id="fapp" role="dialog" aria-modal="true" aria-labelledby="fa-title" aria-hidden="true">
  <div class="fa-h"><div class="w"><div class="fa-t"><span>{{ICON}}</span><div><div id="fa-title" translate="no">Shopresso® Franchise</div><small id="fa-sub"></small></div></div><button class="fa-x" id="fa-x" type="button" aria-label="Close">×</button></div>
  <div class="w fa-pg" id="fa-pg"></div></div>
@@ -347,8 +387,8 @@ footer h4{font:600 13px var(--sans);color:var(--blue);margin-bottom:14px}footer 
 
 <script>
 {
-const U={tr:{nav:[["menu","Menü"],["shop","Mağaza"],["club","Club"],["story","Hikâyemiz"],["visit","Ziyaret"],["franchise","Franchise"]],discover:"Menüyü keşfet",dir:"Yol tarifi",scroll:"KAYDIR",members:"Club üyesi",reviews:"Google yorumu",visitE:"Bizi ziyaret edin",visitT:"Sizi bekliyoruz.",addr:"Adres",hours:"Çalışma saatleri",phone:"Telefon",call:"Ara",contact:"Bizimle iletişime geçin",apply:"Başvuru formunu doldur",procT:"Franchise süreci",proc:[["Ön başvuru","Online formu doldurun; ekibimiz başvurunuzu inceler."],["Tanışma görüşmesi","Uygun başvurularla 5 iş günü içinde iletişime geçeriz."],["Gizlilik ve tanıtım dosyası","Gizlilik sözleşmesinin ardından yatırım ve model detaylarını paylaşırız."],["Detaylı değerlendirme","Mali yeterlilik, şube ziyareti ve yüz yüze görüşme."],["Lokasyon ve sözleşme","Lokasyon onayı, franchise sözleşmesi ve açılış hazırlığı."]],applyNote:"4 adım · yaklaşık 4–6 dakika",soon:"Yakında",explore:"Keşfet",follow:"Takip et",open:"Şu an açık",closed:"Şu an kapalı",tm:"Shopresso® TÜRKPATENT nezdinde tescilli bir markadır."},
-en:{nav:[["menu","Menu"],["shop","Shop"],["club","Club"],["story","Our story"],["visit","Visit"],["franchise","Franchise"]],discover:"Explore the menu",dir:"Directions",scroll:"SCROLL",members:"Club members",reviews:"Google reviews",visitE:"Visit us",visitT:"We're waiting for you.",addr:"Address",hours:"Opening hours",phone:"Phone",call:"Call",contact:"Get in touch",apply:"Apply now",procT:"The franchise process",proc:[["Preliminary application","Fill in the online form; our team reviews it."],["Introductory call","We contact suitable applicants within 5 business days."],["NDA and franchise pack","After a confidentiality agreement we share the investment and model details."],["Detailed evaluation","Financial qualification, a visit to the café and a face-to-face meeting."],["Site and agreement","Site approval, the franchise agreement and opening preparations."]],applyNote:"4 steps · about 4–6 minutes",soon:"Coming soon",explore:"Explore",follow:"Follow",open:"Open now",closed:"Closed now",tm:"Shopresso® is a trademark registered with TÜRKPATENT."}};
+const U={tr:{nav:[["menu","Menü"],["shop","Mağaza"],["club","Club"],["story","Hikâyemiz"],["visit","Ziyaret"],["franchise","Franchise"]],discover:"Menüyü keşfet",dir:"Yol tarifi",scroll:"KAYDIR",members:"Club üyesi",reviews:"Google yorumu",visitE:"Bizi ziyaret edin",visitT:"Sizi bekliyoruz.",addr:"Adres",hours:"Çalışma saatleri",phone:"Telefon",call:"Ara",contact:"Bizimle iletişime geçin",allMenu:"Tüm menüyü gör",apply:"Başvuru formunu doldur",procT:"Franchise süreci",proc:[["Ön başvuru","Online formu doldurun; ekibimiz başvurunuzu inceler."],["Tanışma görüşmesi","Uygun başvurularla 5 iş günü içinde iletişime geçeriz."],["Gizlilik ve tanıtım dosyası","Gizlilik sözleşmesinin ardından yatırım ve model detaylarını paylaşırız."],["Detaylı değerlendirme","Mali yeterlilik, şube ziyareti ve yüz yüze görüşme."],["Lokasyon ve sözleşme","Lokasyon onayı, franchise sözleşmesi ve açılış hazırlığı."]],applyNote:"4 adım · yaklaşık 4–6 dakika",soon:"Yakında",explore:"Keşfet",follow:"Takip et",open:"Şu an açık",closed:"Şu an kapalı",tm:"Shopresso® TÜRKPATENT nezdinde tescilli bir markadır."},
+en:{nav:[["menu","Menu"],["shop","Shop"],["club","Club"],["story","Our story"],["visit","Visit"],["franchise","Franchise"]],discover:"Explore the menu",dir:"Directions",scroll:"SCROLL",members:"Club members",reviews:"Google reviews",visitE:"Visit us",visitT:"We're waiting for you.",addr:"Address",hours:"Opening hours",phone:"Phone",call:"Call",contact:"Get in touch",allMenu:"See the full menu",apply:"Apply now",procT:"The franchise process",proc:[["Preliminary application","Fill in the online form; our team reviews it."],["Introductory call","We contact suitable applicants within 5 business days."],["NDA and franchise pack","After a confidentiality agreement we share the investment and model details."],["Detailed evaluation","Financial qualification, a visit to the café and a face-to-face meeting."],["Site and agreement","Site approval, the franchise agreement and opening preparations."]],applyNote:"4 steps · about 4–6 minutes",soon:"Coming soon",explore:"Explore",follow:"Follow",open:"Open now",closed:"Closed now",tm:"Shopresso® is a trademark registered with TÜRKPATENT."}};
 const ICONS={set:'<path d="M14 40h36l-4 12a6 6 0 0 1-6 4H24a6 6 0 0 1-6-4z"/><path d="M12 40h40"/><path d="M40 12l-6 26M44 14l-8 24M36 12l-4 26"/><path d="M38 8h8"/>',tin:'<rect x="20" y="18" width="24" height="38" rx="3"/><path d="M18 18h28v-6H18z"/><path d="M20 30h24M20 44h24"/>',beans:'<path d="M20 14h24l4 8v32a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V22z"/><path d="M16 22h32"/><ellipse cx="32" cy="40" rx="6" ry="9"/><path d="M32 31c-3 6 3 12 0 18"/>',tumbler:'<path d="M22 14h20v4l-2 4v32a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4V22l-2-4z"/><path d="M24 22h16M24 30h16"/>',cap:'<path d="M12 40c0-12 9-20 20-20s20 8 20 20z"/><path d="M12 40c10 0 24 2 40 8"/><circle cx="32" cy="18" r="2"/>',tee:'<path d="M24 12l-12 8 5 9 5-3v28h20V26l5 3 5-9-12-8c-2 4-5 6-8 6s-6-2-8-6z"/>'};
 let C=null,L="tr",cat=0;
 const $=id=>document.getElementById(id);
@@ -359,7 +399,7 @@ function status(){const h=+new Intl.DateTimeFormat("en-GB",{hour:"numeric",hourC
  $("dot").className="dot"+(o?"":" off");$("sts").textContent=(o?u("open"):u("closed"))+" · "+t(C.contact.hours)}
 function drawLines(){const ls=C.menu.lines;
  $("lines").innerHTML=ls.map((l,i)=>{const n=l.name.split(" ");const first=n[0],rest=n.slice(1).join(" ");
-  return `<article class="ln${l.dark?" dk":""}" style="--i:${i};--bg:${e(l.bg)};--ac:${e(l.accent)}"><span class="ring"></span><div class="tx"><span class="no">0${i+1} / 0${ls.length}</span><h3 translate="no">${e(first)}<em>${e(rest)}</em></h3><p class="tg">${e(t(l.tag))}</p><p>${e(t(l.text))}</p><div class="chips">${(l.chips||[]).map(c=>`<span>${e(t(c))}</span>`).join("")}</div></div><div class="st3${l.images.length<2?" one":l.images.length==2?" two":""}">${l.images.slice(0,3).map((s,k)=>`<figure class="pd ${["c","l","r"][k]}"><img src="${e(s)}" alt="" loading="lazy" onload="if(this.naturalWidth>this.naturalHeight*1.25)this.parentNode.classList.add('wide')"></figure>`).join("")}</div></article>`}).join("")}
+  return `<article class="ln${l.dark?" dk":""}" data-i="${i}" tabindex="0" role="button" style="--i:${i};--bg:${e(l.bg)};--ac:${e(l.accent)}"><span class="ring"></span><div class="tx"><span class="no">0${i+1} / 0${ls.length}</span><h3 translate="no">${e(first)}<em>${e(rest)}</em></h3><p class="tg">${e(t(l.tag))}</p><p>${e(t(l.text))}</p><div class="chips">${(l.chips||[]).map(c=>`<span>${e(t(c))}</span>`).join("")}</div><span class="go">${e(mt("see"))}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div><div class="st3${l.images.length<2?" one":l.images.length==2?" two":""}">${l.images.slice(0,3).map((s,k)=>`<figure class="pd ${["c","l","r"][k]}"><img src="${e(s)}" alt="" loading="lazy" onload="if(this.naturalWidth>this.naturalHeight*1.25)this.parentNode.classList.add('wide')"></figure>`).join("")}</div></article>`}).join("")}
 function render(){document.documentElement.lang=L;
  document.querySelectorAll("[data-u]").forEach(x=>x.textContent=u(x.dataset.u));
  $("fpl").innerHTML=u("proc").map(([h,d],i)=>`<li><b>0${i+1}</b><h4>${e(h)}</h4><p>${e(d)}</p></li>`).join("");
@@ -381,7 +421,8 @@ function render(){document.documentElement.lang=L;
  [$("vp"),$("fp")].forEach(a=>{a.href="tel:"+C.contact.phone;a.textContent=C.contact.phoneText});$("vcall").href="tel:"+C.contact.phone;
  const F=C.franchise;$("fim").src=F.image;$("ftt").textContent=t(F.title);$("fx").textContent=t(F.text);$("fl").innerHTML=F.points.map(p=>`<li>${e(t(p))}</li>`).join("");
  $("yr").textContent=new Date().getFullYear();status();observe();
- if($("fapp").classList.contains("o"))fPaint();else if(location.hash==="#basvuru")fOpen(false)}
+ if($("fapp").classList.contains("o"))fPaint();else if(location.hash==="#basvuru")fOpen(false);
+ if($("mnu").classList.contains("o"))mnPaint();else if(/^#menu-/.test(location.hash))mnFromHash()}
 const gt=$("gt");
 function galIdx(){const f=[...gt.children];if(gt.scrollLeft<=2)return 0;if(gt.scrollLeft>=gt.scrollWidth-gt.clientWidth-2)return f.length-1;const c=gt.scrollLeft+gt.clientWidth/2;let b=0,d=1e9;f.forEach((x,i)=>{const m=x.offsetLeft+x.offsetWidth/2,dd=Math.abs(m-c);if(dd<d){d=dd;b=i}});return b}
 function galSync(){const i=galIdx(),max=gt.scrollWidth-gt.clientWidth-2;$("gprev").disabled=gt.scrollLeft<=2;$("gnext").disabled=gt.scrollLeft>=max||i===gt.children.length-1;[...$("gdots").children].forEach((b,k)=>b.classList.toggle("on",k===i))}
@@ -544,6 +585,42 @@ $("fa-in").addEventListener("input",ev=>{const x=ev.target;if(!x.name)return;
  const c=$("cnt-"+x.name);if(c)c.textContent=ft("chars").replace("{n}",x.value.length)});
 $("fa-in").addEventListener("focusout",ev=>{const x=ev.target;if(!x.name||x.type==="radio"||x.type==="checkbox")return;const f=FF.find(f=>f.k===x.name);if(f&&!blank(A[f.k]))fMark(f.k,fErr(f))});
 $("fc").onclick=ev=>{ev.preventDefault();fOpen()};
+// ---- Menu window: products of a product line, live from the café's menu app ----
+const MT={tr:{see:"Menüyü gör",all:"Tüm menüyü gör",full:"Tüm menü",sub:"Menü",load:"Menü yükleniyor…",err:"Menü şu anda yüklenemedi. Lütfen biraz sonra tekrar deneyin.",so:"Tükendi",note:"Menü kafemizdeki güncel menüyle aynıdır; fiyatlar ve stok durumu kafede geçerlidir."},
+en:{see:"See the menu",all:"See the full menu",full:"Full menu",sub:"Menu",load:"Loading the menu…",err:"The menu could not be loaded right now. Please try again shortly.",so:"Sold out",note:"This is the same menu as in our café; prices and availability apply in store."}};
+const mt=k=>MT[L][k];
+const LINE_CATS=[[/matcha/i,["matcha"]],[/coffee|kahve/i,["hot","cold","v60"]],[/healthy|sağlıklı/i,["smoothie"]],[/bakery|fırın|pastane/i,["bakery","dessert"]]];
+const lineCats=l=>(Array.isArray(l.cats)&&l.cats.length?l.cats:(LINE_CATS.find(([r])=>r.test(l.name))||[0,[]])[1]);
+let MENU=null,menuP=null,mnCats=[],mnTitle="",mnPush=false;
+function loadMenu(){if(MENU)return Promise.resolve(MENU);if(!menuP)menuP=fetch(API+"/api/menu").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>MENU=j).catch(e=>{menuP=null;throw e});return menuP}
+const imgU=s=>!s?"":/^https?:/.test(s)?s:API+s;
+function mcard(p){const im=p.image?`<div class="ph"><img src="${e(imgU(p.image))}" alt="${e(t(p.name))}" loading="lazy">`:`<div class="ph no"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 26h30v14a12 12 0 0 1-12 12h-6A12 12 0 0 1 14 40z"/><path d="M44 30h4a6 6 0 0 1 0 12h-5"/><path d="M22 12c-2 3 2 5 0 8M30 10c-2 3 2 5 0 8M38 12c-2 3 2 5 0 8"/></svg>`;
+ const bd=(p.badges||[]).length?`<div class="bd">${p.badges.map(b=>`<span>${e(t(b))}</span>`).join("")}</div>`:"";
+ const sz=p.variants.filter(v=>v.label).map(v=>`<span>${e(v.label)}</span>`).join("");
+ return `<article class="mc">${im}${bd}${p.soldout?`<div class="so">${e(mt("so"))}</div>`:""}</div><div class="tx"><h4>${e(t(p.name))}</h4>${t(p.desc)?`<p>${e(t(p.desc))}</p>`:""}${sz?`<div class="sz">${sz}</div>`:""}</div></article>`}
+function mlist(ps){const g=new Map();ps.forEach(p=>{const k=t(p.group)||"";if(!g.has(k))g.set(k,[]);g.get(k).push(p)});return `<div class="mn-ls">${[...g].map(([k,v])=>`<div>${k?`<h4>${e(k)}</h4>`:""}<ul>${v.map(p=>`<li>${e(t(p.name))}</li>`).join("")}</ul></div>`).join("")}</div>`}
+function mnPaint(){const box=$("mn-in");$("mn-s").textContent=mt("sub");$("mn-t").textContent=mnTitle||mt("full");$("mn-x").setAttribute("aria-label",L==="tr"?"Kapat":"Close");
+ if(!MENU){box.innerHTML=`<div class="mn-st">${e(mt("load"))}</div>`;$("mn-tb").innerHTML="";return}
+ const cats=MENU.categories.filter(c=>(!mnCats.length||mnCats.includes(c.id))&&MENU.products.some(p=>p.cat===c.id));
+ $("mn-tb").innerHTML=cats.length>1?cats.map((c,i)=>`<button type="button" data-c="${e(c.id)}"${i?"":' class="on"'}>${e(t(c.name))}</button>`).join(""):"";
+ box.innerHTML=cats.map(c=>{const ps=MENU.products.filter(p=>p.cat===c.id);return `<section class="mn-sec" id="mc-${e(c.id)}"><h3>${e(t(c.name))}</h3>${t(c.desc)?`<p class="d">${e(t(c.desc))}</p>`:'<div style="height:18px"></div>'}${c.layout==="list"?mlist(ps):`<div class="mn-g">${ps.map(mcard).join("")}</div>`}</section>`}).join("")+`<p class="mn-ft">${e(mt("note"))}</p>`}
+function mnSpy(){const b=$("mn-b"),secs=[...$("mn-in").querySelectorAll(".mn-sec")];if(!secs.length)return;let cur=secs[0].id;secs.forEach(s=>{if(s.offsetTop-b.scrollTop<140)cur=s.id});if(b.scrollTop+b.clientHeight>=b.scrollHeight-4)cur=secs[secs.length-1].id;
+ $("mn-tb").querySelectorAll("button").forEach(x=>{const on="mc-"+x.dataset.c===cur;if(on&&!x.classList.contains("on"))x.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});x.classList.toggle("on",on)})}
+function mnOpen(title,cats,push){mnTitle=title;mnCats=cats||[];const o=$("mnu");mnPaint();$("mn-b").scrollTop=0;o.classList.add("o");o.setAttribute("aria-hidden","false");document.body.classList.add("fa-lock");
+ if(push!==false){history.pushState({mn:1},"","#menu-"+(cats&&cats.length?cats[0]:"all"));mnPush=true}
+ loadMenu().then(()=>{mnPaint();mnSpy()}).catch(()=>{$("mn-in").innerHTML=`<div class="mn-st">${e(mt("err"))}</div>`});setTimeout(()=>$("mn-x").focus({preventScroll:true}),60)}
+function mnHide(){const o=$("mnu");o.classList.remove("o");o.setAttribute("aria-hidden","true");if(!$("fapp").classList.contains("o"))document.body.classList.remove("fa-lock")}
+function mnClose(){if(history.state&&history.state.mn)history.back();else mnHide()}
+function mnFromHash(){const m=location.hash.match(/^#menu-([a-z0-9]+)$/i);if(!m)return false;const id=m[1];
+ if(id==="all"){mnOpen("",[],false);return true}
+ const l=(C.menu.lines||[]).find(l=>lineCats(l)[0]===id);mnOpen(l?l.name:"",l?lineCats(l):[id],false);return true}
+addEventListener("popstate",()=>{if(!mnFromHash())mnHide()});
+$("mn-x").onclick=mnClose;addEventListener("keydown",ev=>{if(ev.key==="Escape"&&$("mnu").classList.contains("o"))mnClose()});
+$("mn-b").addEventListener("scroll",()=>requestAnimationFrame(mnSpy),{passive:true});
+$("mn-tb").onclick=ev=>{const b=ev.target.closest("button");if(!b)return;const s=$("mc-"+b.dataset.c);if(s)$("mn-b").scrollTo({top:s.offsetTop-8})};
+$("lines").addEventListener("click",ev=>{const a=ev.target.closest(".ln");if(!a)return;const l=C.menu.lines[+a.dataset.i];if(l)mnOpen(l.name,lineCats(l))});
+$("lines").addEventListener("keydown",ev=>{if((ev.key==="Enter"||ev.key===" ")&&ev.target.classList.contains("ln")){ev.preventDefault();ev.target.click()}});
+$("mall").onclick=()=>mnOpen("",[]);
 }
 </script>
 </body>
