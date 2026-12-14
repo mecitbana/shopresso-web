@@ -316,20 +316,20 @@
     }
    },
    {
-    "img": "",
+    "img": "img/pc/shop-tumblers.webp",
     "icon": "tumbler",
     "color": "#E3E8F4",
     "name": {
-     "tr": "Termos & Tumbler",
-     "en": "Thermos & Tumbler"
+     "tr": "Termos Bardak",
+     "en": "Insulated Tumbler"
     },
     "desc": {
-     "tr": "Gün boyu sıcak ya da soğuk.",
-     "en": "Hot or cold, all day."
+     "tr": "Beyaz ve lacivert; gün boyu sıcak ya da soğuk.",
+     "en": "White and navy; hot or cold all day."
     }
    },
    {
-    "img": "",
+    "img": "img/pc/shop-caps.webp",
     "icon": "cap",
     "color": "#F7E3C6",
     "name": {
@@ -337,24 +337,31 @@
      "en": "Cap"
     },
     "desc": {
-     "tr": "Shopresso® logolu.",
-     "en": "With the Shopresso® logo."
+     "tr": "Lacivert ve açık mavi, işlemeli logo.",
+     "en": "Navy and light blue, embroidered logo."
     }
    },
    {
-    "img": "",
+    "img": "img/pc/shop-polo.webp",
     "icon": "tee",
     "color": "#D7ECF1",
     "name": {
-     "tr": "T-shirt",
-     "en": "T-shirt"
+     "tr": "Polo T-shirt",
+     "en": "Polo Shirt"
     },
     "desc": {
-     "tr": "İmza mavimizle, yumuşak pamuk.",
-     "en": "Soft cotton in our signature blue."
+     "tr": "İmza mavimiz; \"Good coffee, good matcha, good life\".",
+     "en": "Our signature blue; \"Good coffee, good matcha, good life\"."
     }
    }
-  ]
+  ],
+  "banner": {
+   "img": "img/shop-lifestyle.webp",
+   "caption": {
+    "tr": "Shopresso® koleksiyonu: şapka, polo ve daha fazlası.",
+    "en": "The Shopresso® collection: caps, polos and more."
+   }
+  }
  },
  "club": {
   "title": {
