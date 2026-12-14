@@ -61,9 +61,9 @@
      "en": "Ceremonial-grade matcha from Japan — from crème brûlée to mango, signature creations where tradition meets creativity."
     },
     "images": [
-     "img/pc/n-matcha-tiramisu.webp",
-     "img/pc/n-matcha-latte.webp",
-     "img/pc/n-matcha-caramel.webp"
+     "img/ph/matcha-tiramisu.webp",
+     "img/ph/matcha-latte.webp",
+     "img/ph/matcha-caramel.webp"
     ],
     "chips": [
      {
@@ -83,7 +83,8 @@
       "en": "Lotus"
      }
     ],
-    "dark": false
+    "dark": false,
+    "soon": false
    },
    {
     "key": "coffee",
@@ -99,9 +100,8 @@
      "en": "Espresso classics, signature iced creations, V60 filter and curated single origins."
     },
     "images": [
-     "img/pc/n-coffee-stack.webp",
-     "img/pc/n-coffee-latte.webp",
-     "img/pc/n-coffee-croissant.webp"
+     "img/ph/coffee-stack.webp",
+     "img/ph/latte.webp"
     ],
     "chips": [
      {
@@ -121,7 +121,8 @@
       "en": "Single origin"
      }
     ],
-    "dark": true
+    "dark": true,
+    "soon": false
    },
    {
     "key": "healthy",
@@ -138,8 +139,7 @@
      "en": "Granola, Shopresso Pure natural juices, colourful smoothies and protein shakes — choices that feel good all day."
     },
     "images": [
-     "img/pc/n-healthy-bowl.webp",
-     "img/pc/p76.webp"
+     "img/ph/granola-bowl.webp"
     ],
     "chips": [
      {
@@ -158,14 +158,15 @@
       "tr": "Protein shake",
       "en": "Protein shakes"
      }
-    ]
+    ],
+    "soon": false
    },
    {
     "key": "bakery",
     "name": "Shopresso Bakery",
-    "bg": "#F5EEE3",
-    "accent": "#3E8798",
-    "dark": true,
+    "bg": "#6E3520",
+    "accent": "#E8B98F",
+    "dark": false,
     "tag": {
      "tr": "Tat, doku ve sunumda özen.",
      "en": "Care in taste, texture and presentation."
@@ -175,9 +176,9 @@
      "en": "From our signature honey cake to Lotus cheesecake, classic tiramisu and Ferrero Rocher cake."
     },
     "images": [
-     "img/pc/n-cake-ferrero.webp",
-     "img/pc/n-cake-caramel.webp",
-     "img/pc/p96.webp"
+     "img/ph/cake-ferrero.webp",
+     "img/ph/tiramisu-boxes.webp",
+     "img/ph/cake-caramel.webp"
     ],
     "chips": [
      {
@@ -195,6 +196,40 @@
      {
       "tr": "Ferrero Rocher",
       "en": "Ferrero Rocher"
+     }
+    ],
+    "soon": false
+   },
+   {
+    "key": "brunch",
+    "name": "Shopresso Brunch",
+    "bg": "#F5EEE3",
+    "accent": "#C77A3A",
+    "dark": true,
+    "soon": true,
+    "tag": {
+     "tr": "Güne güzel bir başlangıç.",
+     "en": "A beautiful start to the day."
+    },
+    "text": {
+     "tr": "Tereyağlı kruvasan, sıcak tabaklar ve kahveyle mükemmel eşleşmeler. Çok yakında menümüzde.",
+     "en": "Buttery croissants, warm plates and perfect coffee pairings. Coming soon to our menu."
+    },
+    "images": [
+     "img/ph/croissant.webp"
+    ],
+    "chips": [
+     {
+      "tr": "Kruvasan",
+      "en": "Croissant"
+     },
+     {
+      "tr": "Sıcak tabaklar",
+      "en": "Warm plates"
+     },
+     {
+      "tr": "Kahve eşleşmeleri",
+      "en": "Coffee pairings"
      }
     ]
    }
