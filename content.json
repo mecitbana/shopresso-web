@@ -125,6 +125,44 @@
     "soon": false
    },
    {
+    "key": "tea",
+    "name": "Shopresso Tea",
+    "bg": "#33402E",
+    "accent": "#D9C38C",
+    "dark": false,
+    "soon": false,
+    "tag": {
+     "tr": "Her yaprakta bir yolculuk.",
+     "en": "A journey in every leaf."
+    },
+    "text": {
+     "tr": "Alman çay ustası Ronnefeldt'in özenle seçilmiş yaprak çayları: yeşil, siyah, oolong, rooibos ve meyve harmanları, her biri kendi süresinde demlenir.",
+     "en": "Hand-picked loose-leaf teas from German tea master Ronnefeldt: green, black, oolong, rooibos and fruit blends, each brewed for its own time."
+    },
+    "images": [
+     "img/ph/tea-ronnefeldt.webp",
+     "img/ph/tea-stand.webp"
+    ],
+    "chips": [
+     {
+      "tr": "Milky Oolong",
+      "en": "Milky Oolong"
+     },
+     {
+      "tr": "Irish Malt",
+      "en": "Irish Malt"
+     },
+     {
+      "tr": "Rooibos Cream Orange",
+      "en": "Rooibos Cream Orange"
+     },
+     {
+      "tr": "Tropical Sun",
+      "en": "Tropical Sun"
+     }
+    ]
+   },
+   {
     "key": "healthy",
     "name": "Shopresso Healthy",
     "bg": "#DCEFF3",

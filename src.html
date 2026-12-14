@@ -653,7 +653,7 @@ $("fc").onclick=ev=>{ev.preventDefault();fOpen()};
 const MT={tr:{soon:"Çok yakında",see:"Menüyü gör",all:"Tüm menüyü gör",full:"Tüm menü",sub:"Menü",load:"Menü yükleniyor…",err:"Menü şu anda yüklenemedi. Lütfen biraz sonra tekrar deneyin.",so:"Tükendi",note:"Menü kafemizdeki güncel menüyle aynıdır; fiyatlar ve stok durumu kafede geçerlidir."},
 en:{soon:"Coming soon",see:"See the menu",all:"See the full menu",full:"Full menu",sub:"Menu",load:"Loading the menu…",err:"The menu could not be loaded right now. Please try again shortly.",so:"Sold out",note:"This is the same menu as in our café; prices and availability apply in store."}};
 const mt=k=>MT[L][k];
-const LINE_CATS=[[/brunch/i,["bakery"]],[/matcha/i,["matcha"]],[/coffee|kahve/i,["hot","cold","v60"]],[/healthy|sağlıklı/i,["smoothie"]],[/bakery|fırın|pastane/i,["bakery","dessert"]]];
+const LINE_CATS=[[/brunch/i,["bakery"]],[/\btea\b|çay/i,["tea"]],[/matcha/i,["matcha"]],[/coffee|kahve/i,["hot","cold","v60"]],[/healthy|sağlıklı/i,["smoothie"]],[/bakery|fırın|pastane/i,["bakery","dessert"]]];
 const lineCats=l=>(Array.isArray(l.cats)&&l.cats.length?l.cats:(LINE_CATS.find(([r])=>r.test(l.name))||[0,[]])[1]);
 let MENU=null,menuP=null,mnCats=[],mnTitle="",mnPush=false;
 function loadMenu(){if(MENU)return Promise.resolve(MENU);if(!menuP)menuP=fetch(API+"/api/menu").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>MENU=j).catch(e=>{menuP=null;throw e});return menuP}
