@@ -272,22 +272,23 @@
    "en": "Take Shopresso home."
   },
   "text": {
-   "tr": "Seremonik matcha, matcha setleri, kahve çekirdekleri ve Shopresso® koleksiyonu. Online mağazamız çok yakında; o zamana kadar tüm ürünler kafemizde.",
-   "en": "Ceremonial matcha, matcha sets, coffee beans and the Shopresso® collection. Our online shop opens soon — until then, everything is at our café."
+   "tr": "Seremonik matcha, matcha setleri ve Shopresso® koleksiyonu. Online mağazamız çok yakında; o zamana kadar tüm ürünler kafemizde.",
+   "en": "Ceremonial matcha, matcha sets and the Shopresso® collection. Our online shop opens soon — until then, everything is at our café."
   },
   "items": [
    {
-    "img": "",
+    "img": "img/shop-matcha-set.webp",
     "icon": "set",
-    "color": "#DCEBD3",
+    "color": "#EEEFEE",
     "name": {
      "tr": "Matcha Seti",
      "en": "Matcha Set"
     },
     "desc": {
-     "tr": "Chawan, bambu chasen ve chashaku.",
-     "en": "Chawan, bamboo chasen and chashaku."
-    }
+     "tr": "Chawan, chasen, chashaku, süzgeç ve chasen tutucu.",
+     "en": "Chawan, chasen, chashaku, sifter and whisk holder."
+    },
+    "fit": "cover"
    },
    {
     "img": "img/pc/n-shop-matcha-tin.webp",
@@ -300,19 +301,6 @@
     "desc": {
      "tr": "Shopresso® tenekesinde.",
      "en": "In a Shopresso® tin."
-    }
-   },
-   {
-    "img": "",
-    "icon": "beans",
-    "color": "#EFE1CF",
-    "name": {
-     "tr": "Kahve Çekirdeği",
-     "en": "Coffee Beans"
-    },
-    "desc": {
-     "tr": "Tek köken ve imza harman.",
-     "en": "Single origins and our signature blend."
     }
    },
    {
