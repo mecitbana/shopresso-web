@@ -76,6 +76,30 @@ td.num,th.num{text-align:end;white-space:nowrap}
 .tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:12px;cursor:pointer}
 .tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .warn{background:#FFF4DB;border:1px solid #F0D79A;color:#7A5A12;border-radius:14px;padding:10px 14px;font-size:13px;margin:0 0 14px}
+.views{max-width:1240px;margin:0 auto;padding:0 18px 10px;display:flex;gap:4px;overflow-x:auto}
+.vt{background:none;border:0;color:rgba(255,255,255,.6);padding:6px 12px;cursor:pointer;font-weight:600;border-bottom:2px solid transparent;white-space:nowrap}
+.vt.on{color:#fff;border-color:var(--blue)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.sel{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px}
+.lab{font-size:12px;color:var(--mute)}
+.pick{position:relative;flex:1;min-width:220px}
+.pick input{width:100%;border:1px solid var(--line);border-radius:999px;padding:9px 14px;background:#fff}
+.dd{position:absolute;inset-inline:0;top:44px;background:#fff;border:1px solid var(--line);border-radius:14px;max-height:300px;overflow:auto;z-index:8;box-shadow:0 12px 30px -12px rgba(0,0,0,.25)}
+.dd div{padding:8px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;font-size:13px}
+.dd div:hover{background:var(--cream)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.pc{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 10px;font-size:12px;color:#fff}
+.pc button{background:none;border:0;color:#fff;cursor:pointer;padding:0;font-size:14px;line-height:1}
+.gbtn{border:1px dashed var(--line);background:none;border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer;color:var(--mute)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-inline-end:5px}
+.st{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:6px}
+.ed{background:var(--cream);border-radius:14px;padding:12px;margin:6px 0 10px}
+.ed .rl{display:grid;grid-template-columns:1fr 110px 40px;gap:8px;margin-bottom:6px}
+.ed select,.ed input{border:1px solid var(--line);border-radius:10px;padding:7px 9px;background:#fff;width:100%}
+.x{background:none;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+tr.click{cursor:pointer}tr.click:hover td{background:#FBF7F0}
+.sub td{background:#FBF7F0;font-size:12px;color:var(--mute)}
 .note{font-size:12px;color:var(--mute);margin-top:18px;line-height:1.7}
 .empty{color:var(--mute);text-align:center;padding:30px 0}
 .loading{opacity:.45;pointer-events:none;transition:opacity .2s}
@@ -143,9 +167,13 @@ td.num,th.num{text-align:end;white-space:nowrap}
       <button class="hbtn" id="lang2">TR</button>
       <button class="hbtn" id="out" data-t="logout"></button>
     </div>
+    <nav class="views" id="views"></nav>
     <div class="periods" id="periods"></div>
   </header>
-  <main id="main">
+  <main id="vCompare" class="view" style="display:none"></main>
+  <main id="vUse" class="view" style="display:none"></main>
+  <main id="vRecipes" class="view" style="display:none"></main>
+  <main id="main" class="view">
     <p class="range" id="range"></p>
     <div class="warn" id="warn" style="display:none"></div>
     <section class="kpis" id="kpis"></section>
@@ -182,14 +210,20 @@ td.num,th.num{text-align:end;white-space:nowrap}
 <script>
 const API='https://shopresso-backend-production.up.railway.app/api';
 const TK='shopresso_dash_token',DV='shopresso_dash_device',LG='shopresso_dash_lang';
-let lang=localStorage.getItem(LG)||'ar', me=null, period='today', custom={from:'',to:''}, data=null, ptab='top';
+let view='over', lang=localStorage.getItem(LG)||'ar', me=null, period='today', custom={from:'',to:''}, data=null, ptab='top';
 const D={
  ar:{title:'لوحة إدارة الكافيه',tag:'الإدارة',email:'البريد الإلكتروني',password:'كلمة المرور',signin:'دخول',orTeam:'أو دخول الفريق',logout:'خروج',refresh:'تحديث',settings:'الإعدادات',
   today:'اليوم',yesterday:'أمس',d7:'7 أيام',d30:'30 يوماً',month:'هذا الشهر',lmonth:'الشهر الماضي',year:'هذه السنة',custom:'فترة',
   revenue:'المبيعات',checks:'الفواتير',avg:'متوسط الفاتورة',items:'القطع المباعة',vsPrev:'مقابل الفترة السابقة',
   byDay:'المبيعات اليومية',byGroup:'حسب القسم',byHour:'حسب الساعة',byHourNote:'(ساعة إغلاق الفاتورة)',byWeekday:'حسب يوم الأسبوع',avgDay:'(متوسط اليوم)',
   products:'الأصناف',top:'الأكثر مبيعاً',bottom:'الأقل مبيعاً',extras:'الإضافات',all:'الكل',product:'الصنف',group:'القسم',qty:'الكمية',share:'الحصة',
-  empty:'لا توجد مبيعات في هذه الفترة.',incomplete:'⏳ الأرقام غير مكتملة بعد: مبيعات {a} إلى {b} ما زالت تُنسخ من Simpra الآن. حدّث الصفحة بعد دقائق.',syncing:'جارٍ نسخ المبيعات القديمة من Simpra — وصلنا إلى',synced:'كل المبيعات منذ 1 يناير منسوخة.',lastSync:'آخر تحديث من Simpra',
+  empty:'لا توجد مبيعات في هذه الفترة.',vOver:'نظرة عامة',vCompare:'مقارنة',vUse:'الاستهلاك',vRecipes:'الوصفات والمواد',
+  pickHint:'اكتب اسم صنف لإضافته…',addGroup:'أضف قسماً كاملاً:',periodA:'الفترة',periodB:'مقارنةً بـ',prevPeriod:'الفترة السابقة',lastYear:'نفس الفترة قبل شهر',noB:'بدون مقارنة',
+  step:'التجميع',day:'يومي',week:'أسبوعي',mo:'شهري',metric:'القياس',choose:'اختر صنفاً واحداً على الأقل لتبدأ المقارنة.',total:'المجموع',change:'التغيّر',
+  material:'المادة',used:'المستهلك',cost:'التكلفة',coverage:'الوصفات تغطي {p}% من المبيعات في هذه الفترة.',noRecipe:'أصناف بيعت وليس لها وصفة بعد',addRecipe:'أضف وصفة',compareToggle:'قارن بالفترة السابقة',
+  materials:'المواد',newMat:'مادة جديدة',name:'الاسم',unit:'الوحدة',costUnit:'التكلفة للوحدة ₺',save:'حفظ',add:'إضافة',del:'حذف',recipeFor:'وصفة',status:'الحالة',
+  reviewed:'مُراجَعة',proposed:'مقترحة — راجعها',none:'بلا وصفة',search:'بحث…',saved:'تم الحفظ ✓',inUse:'المادة مستخدمة في وصفات',noUse:'لا توجد وصفات بعد — أضفها من «الوصفات والمواد».',
+  perUnit:'لكل قطعة واحدة',incShort:'⏳ جزء من هذه الفترة ما زال يُنسخ من Simpra — الأرقام ستكتمل خلال دقائق.',incomplete:'⏳ الأرقام غير مكتملة بعد: مبيعات {a} إلى {b} ما زالت تُنسخ من Simpra الآن. حدّث الصفحة بعد دقائق.',syncing:'جارٍ نسخ المبيعات القديمة من Simpra — وصلنا إلى',synced:'كل المبيعات منذ 1 يناير منسوخة.',lastSync:'آخر تحديث من Simpra',
   wrong:'البريد أو كلمة المرور غير صحيحة',noAccess:'هذا الحساب لا يملك صلاحية هذه اللوحة.',pinWrong:'الرمز غير صحيح',net:'تعذّر الاتصال — حاول مرة أخرى',
   deviceHelp:'اعتماد هذا الجهاز يسمح لطارق ولك بالدخول برمز PIN من هذا الجهاز بدل البريد. لا تعتمد إلا جهازاً تملكه.',approve:'اعتماد هذا الجهاز',approved:'تم اعتماد الجهاز ✓',close:'إغلاق',
   wd:['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],to:'إلى',from:'من',days:'يوم'},
@@ -198,7 +232,13 @@ const D={
   revenue:'Satış',checks:'Adisyon',avg:'Ort. adisyon',items:'Satılan ürün',vsPrev:'önceki döneme göre',
   byDay:'Günlük satış',byGroup:'Gruba göre',byHour:'Saate göre',byHourNote:'(adisyon kapanış saati)',byWeekday:'Haftanın günü',avgDay:'(günlük ort.)',
   products:'Ürünler',top:'En çok satan',bottom:'En az satan',extras:'Ekstralar',all:'Tümü',product:'Ürün',group:'Grup',qty:'Adet',share:'Pay',
-  empty:'Bu dönemde satış yok.',incomplete:'⏳ Rakamlar henüz eksik: {a} – {b} satışları şu an Simpra’dan kopyalanıyor. Birkaç dakika sonra yenileyin.',syncing:'Eski satışlar Simpra’dan kopyalanıyor — gelinen gün',synced:'1 Ocak’tan beri tüm satışlar kopyalandı.',lastSync:'Simpra’dan son güncelleme',
+  empty:'Bu dönemde satış yok.',vOver:'Genel bakış',vCompare:'Karşılaştır',vUse:'Tüketim',vRecipes:'Reçeteler ve malzemeler',
+  pickHint:'Eklemek için ürün adı yazın…',addGroup:'Tüm grubu ekle:',periodA:'Dönem',periodB:'Karşılaştır',prevPeriod:'Önceki dönem',lastYear:'Bir ay önce aynı dönem',noB:'Karşılaştırma yok',
+  step:'Gruplama',day:'Günlük',week:'Haftalık',mo:'Aylık',metric:'Ölçü',choose:'Karşılaştırmak için en az bir ürün seçin.',total:'Toplam',change:'Değişim',
+  material:'Malzeme',used:'Tüketilen',cost:'Maliyet',coverage:'Reçeteler bu dönemdeki satışların %{p} kadarını kapsıyor.',noRecipe:'Satılan ama reçetesi olmayan ürünler',addRecipe:'Reçete ekle',compareToggle:'Önceki dönemle karşılaştır',
+  materials:'Malzemeler',newMat:'Yeni malzeme',name:'Ad',unit:'Birim',costUnit:'Birim maliyet ₺',save:'Kaydet',add:'Ekle',del:'Sil',recipeFor:'Reçete',status:'Durum',
+  reviewed:'Kontrol edildi',proposed:'Öneri — kontrol edin',none:'Reçete yok',search:'Ara…',saved:'Kaydedildi ✓',inUse:'Malzeme reçetelerde kullanılıyor',noUse:'Henüz reçete yok — «Reçeteler» sekmesinden ekleyin.',
+  perUnit:'1 adet için',incShort:'⏳ Bu dönemin bir kısmı hâlâ Simpra’dan kopyalanıyor — rakamlar birkaç dakikada tamamlanır.',incomplete:'⏳ Rakamlar henüz eksik: {a} – {b} satışları şu an Simpra’dan kopyalanıyor. Birkaç dakika sonra yenileyin.',syncing:'Eski satışlar Simpra’dan kopyalanıyor — gelinen gün',synced:'1 Ocak’tan beri tüm satışlar kopyalandı.',lastSync:'Simpra’dan son güncelleme',
   wrong:'E-posta veya şifre hatalı',noAccess:'Bu hesabın bu panele yetkisi yok.',pinWrong:'PIN hatalı',net:'Bağlanılamadı — tekrar deneyin',
   deviceHelp:'Bu cihazı onaylarsanız Tarık ve siz bu cihazdan e-posta yerine PIN ile girebilirsiniz. Yalnızca size ait bir cihazı onaylayın.',approve:'Bu cihazı onayla',approved:'Cihaz onaylandı ✓',close:'Kapat',
   wd:['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'],to:'–',from:'',days:'gün'}
@@ -215,7 +255,7 @@ function applyLang(){
   document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
   $('lang1').textContent=$('lang2').textContent=lang==='ar'?'TR':'ع';
-  renderPeriods(); if(data) render();
+  renderPeriods(); renderViews(); if(data) render(); if(me&&view!=='over') showView(view);
 }
 function toggleLang(){lang=lang==='ar'?'tr':'ar';localStorage.setItem(LG,lang);applyLang()}
 
@@ -270,7 +310,7 @@ async function start(){
   load();
 }
 function logout(){localStorage.removeItem(TK);me=null;data=null;$('app').style.display='none';$('login').style.display='grid';loadTiles()}
-$('out').onclick=logout;$('lang1').onclick=$('lang2').onclick=toggleLang;$('refresh').onclick=()=>load();
+$('out').onclick=logout;$('lang1').onclick=$('lang2').onclick=toggleLang;$('refresh').onclick=()=>view==='over'?load():showView(view);
 $('setBtn').onclick=()=>{$('serr').textContent=localStorage.getItem(DV)?t('approved'):'';$('settings').style.display='grid'};
 $('sClose').onclick=()=>$('settings').style.display='none';
 $('sApprove').onclick=async()=>{try{const r=await api('/staff-auth/devices',{method:'POST',body:JSON.stringify({name:'Dashboard · '+(navigator.platform||'device')})});localStorage.setItem(DV,r.deviceToken);$('serr').textContent=t('approved')}catch(e){$('serr').textContent=t('net')}};
@@ -291,8 +331,9 @@ function renderPeriods(){
   const ps=['today','yesterday','d7','d30','month','lmonth','year','custom'];
   $('periods').innerHTML=ps.map(p=>`<button class="chip${p===period?' on':''}" data-p="${p}">${t(p)}</button>`).join('')+
     (period==='custom'?`<input type="date" id="cf" value="${custom.from}"> <input type="date" id="ct" value="${custom.to}">`:'');
-  $('periods').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{period=b.dataset.p;if(period==='custom'&&!custom.from){custom.from=istToday(-13);custom.to=istToday()}renderPeriods();load()});
-  if(period==='custom'){$('cf').onchange=e=>{custom.from=e.target.value;load()};$('ct').onchange=e=>{custom.to=e.target.value;load()}}
+  const go=()=>view==='use'?loadUse():load();
+  $('periods').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{period=b.dataset.p;if(period==='custom'&&!custom.from){custom.from=istToday(-13);custom.to=istToday()}renderPeriods();go()});
+  if(period==='custom'){$('cf').onchange=e=>{custom.from=e.target.value;go()};$('ct').onchange=e=>{custom.to=e.target.value;go()}}
 }
 
 /* ---------- data ---------- */
@@ -350,6 +391,172 @@ function barChart(svg,pts){
   svg.innerHTML=s;svg.querySelectorAll('rect').forEach(r=>hover(r,pts[r.dataset.i].lab));
 }
 addEventListener('resize',()=>{if(data)render()});
+
+/* ---------- views ---------- */
+const COLORS=['#4E9AAB','#C27C3A','#2E8B57','#8E5BB5','#C0392B','#3D5A80','#B8860B','#D35D8A','#5F7F3A','#7A6A5A','#1F7A7A','#A0522D'];
+function renderViews(){
+  $('views').innerHTML=[['over','vOver'],['compare','vCompare'],['use','vUse'],['recipes','vRecipes']].map(([v,k])=>`<button class="vt${v===view?' on':''}" data-v="${v}">${t(k)}</button>`).join('');
+  $('views').querySelectorAll('.vt').forEach(b=>b.onclick=()=>showView(b.dataset.v));
+}
+function showView(v){
+  view=v;renderViews();
+  document.querySelectorAll('.view').forEach(m=>m.style.display='none');
+  $('periods').style.display=(v==='over'||v==='use')?'':'none';
+  if(v==='over'){$('main').style.display='';load()}
+  if(v==='compare'){$('vCompare').style.display='';initCompare()}
+  if(v==='use'){$('vUse').style.display='';loadUse()}
+  if(v==='recipes'){$('vRecipes').style.display='';loadRecipes()}
+}
+let products=null;
+async function getProducts(force){if(!products||force)products=(await api('/admin/dash/products')).products;return products}
+const fmtQty=(q,u)=>u==='g'?(q>=1000?num(q/1000)+' kg':num(q)+' g'):u==='ml'?(q>=1000?num(q/1000)+' L':num(q)+' ml'):num(q);
+const pct=(a,b)=>{if(!b)return a?'<span class="up">جديد</span>':'—';const p=(a-b)/b*100;return`<span class="${Math.abs(p)<.5?'flat':p>0?'up':'down'}">${p>0?'▲':p<0?'▼':''} ${Math.abs(p).toFixed(1)}%</span>`};
+
+/* ---------- compare ---------- */
+const cmp={items:[],a:'month',b:'prev',step:'day',metric:'qty',aC:{from:'',to:''},bC:{from:'',to:''}};
+function bRange(aFrom,aTo){
+  const days=Math.round((Date.parse(aTo)-Date.parse(aFrom))/864e5)+1,sh=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*864e5).toISOString().slice(0,10);
+  if(cmp.b==='prev')return[sh(aFrom,-days),sh(aFrom,-1)];
+  if(cmp.b==='month'){const m=d=>{const x=new Date(d+'T00:00:00Z');x.setUTCMonth(x.getUTCMonth()-1);return x.toISOString().slice(0,10)};return[m(aFrom),m(aTo)]}
+  if(cmp.b==='custom')return[cmp.bC.from,cmp.bC.to];
+  return null;
+}
+async function initCompare(){
+  const el=$('vCompare');
+  el.innerHTML=`<div class="card" style="margin-bottom:14px">
+    <div class="row"><div class="pick"><input id="pq" placeholder="${t('pickHint')}" autocomplete="off"><div class="dd" id="pdd" style="display:none"></div></div></div>
+    <div class="chips" id="pchips"></div>
+    <div class="row" id="pgroups"></div>
+    <div class="row">
+      <span class="lab">${t('periodA')}</span><select class="sel" id="ca">${['today','yesterday','d7','d30','month','lmonth','year','custom'].map(p=>`<option value="${p}"${p===cmp.a?' selected':''}>${t(p)}</option>`).join('')}</select>
+      <span id="caC"></span>
+      <span class="lab">${t('periodB')}</span><select class="sel" id="cb">${[['prev','prevPeriod'],['month','lastYear'],['custom','custom'],['none','noB']].map(([v,k])=>`<option value="${v}"${v===cmp.b?' selected':''}>${t(k)}</option>`).join('')}</select>
+      <span id="cbC"></span>
+      <span class="lab">${t('step')}</span><select class="sel" id="cs">${[['day','day'],['week','week'],['month','mo']].map(([v,k])=>`<option value="${v}"${v===cmp.step?' selected':''}>${t(k)}</option>`).join('')}</select>
+      <span class="lab">${t('metric')}</span><select class="sel" id="cm"><option value="qty"${cmp.metric==='qty'?' selected':''}>${t('qty')}</option><option value="revenue"${cmp.metric==='revenue'?' selected':''}>${t('revenue')}</option></select>
+    </div></div>
+    <div id="cOut"></div>`;
+  const dates=(id,o)=>{$(id).innerHTML=`<input type="date" class="sel" value="${o.from}"> <input type="date" class="sel" value="${o.to}">`;const [f,tt]=$(id).querySelectorAll('input');f.onchange=()=>{o.from=f.value;runCompare()};tt.onchange=()=>{o.to=tt.value;runCompare()}};
+  const sync=()=>{$('caC').innerHTML='';$('cbC').innerHTML='';if(cmp.a==='custom'){if(!cmp.aC.from){cmp.aC.from=istToday(-13);cmp.aC.to=istToday()}dates('caC',cmp.aC)}if(cmp.b==='custom'){if(!cmp.bC.from){cmp.bC.from=istToday(-27);cmp.bC.to=istToday(-14)}dates('cbC',cmp.bC)}};
+  $('ca').onchange=e=>{cmp.a=e.target.value;sync();runCompare()};$('cb').onchange=e=>{cmp.b=e.target.value;sync();runCompare()};
+  $('cs').onchange=e=>{cmp.step=e.target.value;runCompare()};$('cm').onchange=e=>{cmp.metric=e.target.value;runCompare()};
+  sync();
+  const ps=await getProducts();
+  const groups=[...new Set(ps.filter(p=>p.group&&!p.extra).map(p=>p.group))];
+  $('pgroups').innerHTML=groups.length?`<span class="lab">${t('addGroup')}</span>`+groups.map(g=>`<button class="gbtn" data-g="${esc(g)}">+ ${esc(g)}</button>`).join(''):'';
+  $('pgroups').querySelectorAll('.gbtn').forEach(b=>b.onclick=()=>{ps.filter(p=>p.group===b.dataset.g&&!p.extra).slice(0,12).forEach(p=>{if(!cmp.items.find(i=>i.itemId===p.itemId)&&cmp.items.length<12)cmp.items.push(p)});chips();runCompare()});
+  const q=$('pq'),dd=$('pdd');
+  q.oninput=()=>{const v=q.value.trim().toLocaleLowerCase('tr');if(!v){dd.style.display='none';return}
+    const hits=ps.filter(p=>p.name.toLocaleLowerCase('tr').includes(v)&&!cmp.items.find(i=>i.itemId===p.itemId)).slice(0,30);
+    dd.innerHTML=hits.map(p=>`<div data-id="${esc(p.itemId)}"><span>${esc(p.name)}</span><span class="lab">${esc(p.group||'')} · ${num(p.qty)}</span></div>`).join('')||`<div class="lab">—</div>`;dd.style.display='';
+    dd.querySelectorAll('[data-id]').forEach(x=>x.onclick=()=>{const p=ps.find(p=>p.itemId===x.dataset.id);if(cmp.items.length<12)cmp.items.push(p);q.value='';dd.style.display='none';chips();runCompare()})};
+  q.onblur=()=>setTimeout(()=>dd.style.display='none',200);
+  chips();runCompare();
+}
+function chips(){
+  $('pchips').innerHTML=cmp.items.map((p,i)=>`<span class="pc" style="background:${COLORS[i%COLORS.length]}">${esc(p.name)}<button data-i="${i}">×</button></span>`).join('');
+  $('pchips').querySelectorAll('button').forEach(b=>b.onclick=()=>{cmp.items.splice(+b.dataset.i,1);chips();runCompare()});
+}
+async function runCompare(){
+  const out=$('cOut');if(!out)return;
+  if(!cmp.items.length){out.innerHTML=`<div class="card empty">${t('choose')}</div>`;return}
+  const [aFrom,aTo]=cmp.a==='custom'?[cmp.aC.from,cmp.aC.to]:rangeOf(cmp.a),b=bRange(aFrom,aTo);
+  if(!aFrom||!aTo||aFrom>aTo)return;
+  out.classList.add('loading');
+  try{
+    const r=await api(`/admin/dash/compare?items=${encodeURIComponent(cmp.items.map(i=>i.itemId).join(','))}&aFrom=${aFrom}&aTo=${aTo}${b&&b[0]&&b[1]?`&bFrom=${b[0]}&bTo=${b[1]}`:''}&step=${cmp.step}`);
+    const M=cmp.metric,f=M==='qty'?num:money;
+    const label=(p)=>p.from===p.to?fmtD(p.from):`${fmtD(p.from)} ${t('to')} ${fmtD(p.to)}`;
+    let rows='',ta=0,tb=0,ra=0,rb=0;
+    cmp.items.forEach((it,i)=>{const A=r.a.rows[i]||{qty:0,revenue:0},B=r.b?r.b.rows[i]:null;ta+=A.qty;ra+=A.revenue;if(B){tb+=B.qty;rb+=B.revenue}
+      rows+=`<tr><td><span class="st" style="background:${COLORS[i%COLORS.length]}"></span>${esc(it.name)}</td><td class="num">${num(A.qty)}</td>${r.b?`<td class="num">${num(B.qty)}</td><td class="num">${pct(A.qty,B.qty)}</td>`:''}<td class="num">${money(A.revenue)}</td>${r.b?`<td class="num">${money(B.revenue)}</td><td class="num">${pct(A.revenue,B.revenue)}</td>`:''}</tr>`});
+    rows+=`<tr style="font-weight:700"><td>${t('total')}</td><td class="num">${num(ta)}</td>${r.b?`<td class="num">${num(tb)}</td><td class="num">${pct(ta,tb)}</td>`:''}<td class="num">${money(ra)}</td>${r.b?`<td class="num">${money(rb)}</td><td class="num">${pct(ra,rb)}</td>`:''}</tr>`;
+    const A='A',B='B';
+    out.innerHTML=`${r.incomplete?`<div class="warn">${t('incShort')}</div>`:''}
+      <div class="card" style="margin-bottom:14px"><h2>${t(M==='qty'?'qty':'revenue')} <small>${t(cmp.step==='day'?'day':cmp.step==='week'?'week':'mo')}</small></h2><svg class="chart" id="cmpChart" style="height:260px"></svg>
+      <div class="legend"><span><i style="border-color:#555"></i>${label(r.a)}</span>${r.b?`<span><i style="border-color:#555;border-top-style:dashed"></i>${label(r.b)}</span>`:''}</div></div>
+      <div class="card"><table><thead><tr><th>${t('product')}</th><th class="num">${t('qty')} · ${label(r.a)}</th>${r.b?`<th class="num">${label(r.b)}</th><th class="num">${t('change')}</th>`:''}<th class="num">${t('revenue')} · ${label(r.a)}</th>${r.b?`<th class="num">${label(r.b)}</th><th class="num">${t('change')}</th>`:''}</tr></thead><tbody>${rows}</tbody></table></div>`;
+    multiLine($('cmpChart'),r,M,cmp.items);
+  }catch(e){out.innerHTML=`<div class="card empty">${t('net')}</div>`}
+  finally{out.classList.remove('loading')}
+}
+function multiLine(svg,r,M,items){
+  const W=svg.clientWidth||700,H=260,pad={l:44,r:28,t:12,b:26};svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const n=Math.max(r.a.buckets.length,r.b?r.b.buckets.length:0),iw=W-pad.l-pad.r,ih=H-pad.t-pad.b;
+  let max=1;items.forEach(it=>{[r.a,r.b].forEach(p=>{if(p)(p.series[it.itemId]||[]).forEach(v=>max=Math.max(max,v[M]))})});max*=1.1;
+  const X=i=>pad.l+(n<=1?iw/2:iw*i/(n-1)),Y=v=>pad.t+ih*(1-v/max);
+  let s='';for(let i=0;i<=3;i++){const y=pad.t+ih*(1-i/3),v=max*i/3;s+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${y}" y2="${y}" stroke="#EAE3D7"/><text x="${pad.l-6}" y="${y+4}" font-size="10" fill="#8A9A9E" text-anchor="end">${v>=1000?Math.round(v/100)/10+'k':Math.round(v)}</text>`}
+  const lab=(b,p)=>b.startsWith('d')&&r.a.from?fmtD(new Date(Date.parse(p.from+'T00:00:00Z')+(+b.slice(1)-1)*864e5).toISOString().slice(0,10)):b.startsWith('w')?(lang==='tr'?'H':'أ')+b.slice(1):b;
+  const step=Math.ceil(n/Math.max(2,Math.floor(iw/80)));
+  r.a.buckets.forEach((b,i)=>{if(i%step===0||i===n-1)s+=`<text x="${X(i)}" y="${H-7}" font-size="10" fill="#8A9A9E" text-anchor="middle">${esc(lab(b,r.a))}</text>`});
+  const tips=[];
+  items.forEach((it,k)=>{const c=COLORS[k%COLORS.length];[[r.a,''],[r.b,'5 4']].forEach(([p,dash])=>{if(!p)return;const v=p.series[it.itemId]||[];if(!v.length)return;
+    s+=`<path d="${v.map((x,i)=>`${i?'L':'M'}${X(i)},${Y(x[M])}`).join('')}" fill="none" stroke="${c}" stroke-width="2" ${dash?`stroke-dasharray="${dash}" opacity=".75"`:''}/>`;
+    v.forEach((x,i)=>{tips.push(`${it.name} · ${lab(p.buckets[i],p)} · ${M==='qty'?num(x.qty):money(x.revenue)}`);s+=`<circle cx="${X(i)}" cy="${Y(x[M])}" r="${n>45?2:3}" fill="${dash?'#fff':c}" stroke="${c}" data-t="${tips.length-1}"/>`})})});
+  svg.innerHTML=s;svg.querySelectorAll('circle').forEach(c=>hover(c,tips[c.dataset.t]));
+}
+
+/* ---------- consumption ---------- */
+let useB=true,openMat=null;
+async function loadUse(){
+  const el=$('vUse'),[from,to]=rangeOf(period),days=Math.round((Date.parse(to)-Date.parse(from))/864e5)+1;
+  const sh=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*864e5).toISOString().slice(0,10);
+  el.classList.add('loading');
+  try{
+    const r=await api(`/admin/dash/consumption?from=${from}&to=${to}${useB?`&bFrom=${sh(from,-days)}&bTo=${sh(from,-1)}`:''}`);
+    const a=r.a,b=r.b,bm=new Map((b?b.materials:[]).map(m=>[m.materialId,m]));
+    const head=`<p class="range">${from===to?fmtD(from):`${fmtD(from)} ${t('to')} ${fmtD(to)}`}</p>
+      <div class="row"><label class="lab"><input type="checkbox" id="ub"${useB?' checked':''}> ${t('compareToggle')}</label></div>
+      <div class="warn">${t('coverage').replace('{p}',a.coverage)}</div>`;
+    const rows=a.materials.map(m=>{const B=bm.get(m.materialId);const open=openMat===m.materialId;
+      return`<tr class="click" data-m="${m.materialId}"><td>${esc(m.name)}</td><td style="color:var(--mute)" class="g">${esc(m.group)}</td><td class="num"><b>${fmtQty(m.qty,m.unit)}</b></td>${b?`<td class="num">${B?fmtQty(B.qty,m.unit):'—'}</td><td class="num">${pct(m.qty,B?B.qty:0)}</td>`:''}<td class="num">${m.cost?money(m.cost):'—'}</td></tr>`+
+      (open?m.byItem.map(x=>`<tr class="sub"><td colspan="2">↳ ${esc(x.name)}</td><td class="num">${fmtQty(x.qty,m.unit)}</td><td colspan="${b?3:1}"></td></tr>`).join(''):'')}).join('');
+    const tot=a.materials.reduce((s,m)=>s+m.cost,0);
+    el.innerHTML=head+`<div class="card" style="margin-bottom:14px"><h2>${t('vUse')}</h2>${a.materials.length?`<table><thead><tr><th>${t('material')}</th><th class="g">${t('group')}</th><th class="num">${t('used')}</th>${b?`<th class="num">${t('prevPeriod')}</th><th class="num">${t('change')}</th>`:''}<th class="num">${t('cost')}</th></tr></thead><tbody>${rows}${tot?`<tr style="font-weight:700"><td colspan="${b?5:3}">${t('total')}</td><td class="num">${money(tot)}</td></tr>`:''}</tbody></table>`:`<div class="empty">${t('noUse')}</div>`}</div>
+      ${a.missing.length?`<div class="card"><h2>${t('noRecipe')} <small>${a.missing.length}</small></h2><table><tbody>${a.missing.slice(0,25).map(x=>`<tr><td>${esc(x.name)}</td><td class="num">${num(x.qty)}</td><td class="num">${money(x.revenue)}</td><td class="num"><button class="gbtn" data-r="${esc(x.itemId)}">${t('addRecipe')}</button></td></tr>`).join('')}</tbody></table></div>`:''}`;
+    $('ub').onchange=e=>{useB=e.target.checked;loadUse()};
+    el.querySelectorAll('tr.click').forEach(tr=>tr.onclick=()=>{openMat=openMat===tr.dataset.m?null:tr.dataset.m;loadUse()});
+    el.querySelectorAll('[data-r]').forEach(bt=>bt.onclick=()=>{recipeOpen=bt.dataset.r;showView('recipes')});
+  }catch(e){el.innerHTML=`<div class="card empty">${t('net')}</div>`}
+  finally{el.classList.remove('loading')}
+}
+
+/* ---------- recipes & materials ---------- */
+let recipeOpen=null,recFilter='',mats=[],recs=new Map();
+async function loadRecipes(){
+  const el=$('vRecipes');el.classList.add('loading');
+  try{
+    const [ps,m,r]=await Promise.all([getProducts(),api('/admin/dash/materials'),api('/admin/dash/recipes')]);
+    mats=m.materials;recs=new Map(r.recipes.map(x=>[x.itemId,x]));
+    const U={g:'g',ml:'ml',pcs:lang==='tr'?'adet':'قطعة'};
+    const matRows=mats.map(x=>`<tr><td>${esc(x.name)}</td><td class="g" style="color:var(--mute)">${esc(x.group)}</td><td>${U[x.unit]}</td><td class="num">${x.costPerUnit?x.costPerUnit:'—'}</td><td class="num"><button class="gbtn" data-del="${x._id}">${t('del')}</button></td></tr>`).join('');
+    const list=ps.filter(p=>!recFilter||p.name.toLocaleLowerCase('tr').includes(recFilter.toLocaleLowerCase('tr')));
+    const st=p=>{const x=recs.get(p.itemId);return x?(x.reviewed?`<span class="up">✓ ${t('reviewed')}</span>`:`<span style="color:#B8860B">~ ${t('proposed')}</span>`):`<span class="flat">${t('none')}</span>`};
+    const editor=p=>{const x=recs.get(p.itemId),lines=(x?x.lines:[]).concat([{materialId:'',qty:''}]);
+      return`<tr><td colspan="4"><div class="ed" data-ed="${esc(p.itemId)}"><div class="lab" style="margin-bottom:6px">${t('recipeFor')}: <b>${esc(p.name)}</b> — ${t('perUnit')}</div>${lines.map(l=>`<div class="rl"><select><option value="">—</option>${mats.map(m=>`<option value="${m._id}"${String(l.materialId)===m._id?' selected':''}>${esc(m.name)} (${U[m.unit]})</option>`).join('')}</select><input type="number" min="0" step="any" value="${l.qty}"><button class="x" data-rm>×</button></div>`).join('')}
+        <div class="row" style="margin:8px 0 0"><button class="gbtn" data-more>+ ${t('add')}</button><span class="sp"></span><span class="lab" data-ok></span><button class="btn" data-save>${t('save')}</button></div></div></td></tr>`};
+    el.innerHTML=`<div class="grid2" style="grid-template-columns:3fr 2fr">
+      <div class="card"><h2>${t('vRecipes')}</h2><div class="row"><input class="sel" id="rq" placeholder="${t('search')}" value="${esc(recFilter)}" style="flex:1"></div>
+        <table><thead><tr><th>${t('product')}</th><th class="g">${t('group')}</th><th class="num">${t('qty')}</th><th>${t('status')}</th></tr></thead><tbody>
+        ${list.map(p=>`<tr class="click" data-p="${esc(p.itemId)}"><td>${esc(p.name)}${p.extra?' <span class="lab">(+)</span>':''}</td><td class="g" style="color:var(--mute)">${esc(p.group)}</td><td class="num">${num(p.qty)}</td><td>${st(p)}</td></tr>${recipeOpen===p.itemId?editor(p):''}`).join('')}</tbody></table></div>
+      <div class="card"><h2>${t('materials')} <small>${mats.length}</small></h2>
+        <div class="ed"><div class="rl" style="grid-template-columns:1fr 1fr"><input id="mn" placeholder="${t('name')}"><input id="mg" placeholder="${t('group')}"></div>
+        <div class="rl" style="grid-template-columns:1fr 1fr 80px"><select id="mu"><option value="g">g</option><option value="ml">ml</option><option value="pcs">${U.pcs}</option></select><input id="mc" type="number" min="0" step="any" placeholder="${t('costUnit')}"><button class="btn" id="madd">${t('add')}</button></div><div class="err" id="merr"></div></div>
+        <table><thead><tr><th>${t('name')}</th><th class="g">${t('group')}</th><th>${t('unit')}</th><th class="num">₺</th><th></th></tr></thead><tbody>${matRows}</tbody></table></div></div>`;
+    $('rq').oninput=e=>{recFilter=e.target.value;clearTimeout(window._rq);window._rq=setTimeout(()=>{const pos=e.target.selectionStart;loadRecipes().then(()=>{const q=$('rq');q.focus();q.setSelectionRange(pos,pos)})},300)};
+    el.querySelectorAll('tr[data-p]').forEach(tr=>tr.onclick=()=>{recipeOpen=recipeOpen===tr.dataset.p?null:tr.dataset.p;loadRecipes()});
+    el.querySelectorAll('[data-ed]').forEach(ed=>{
+      ed.querySelector('[data-more]').onclick=()=>{const r=ed.querySelector('.rl').cloneNode(true);r.querySelector('select').value='';r.querySelector('input').value='';ed.insertBefore(r,ed.querySelector('.row'));r.querySelector('[data-rm]').onclick=()=>r.remove()};
+      ed.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>b.closest('.rl').remove());
+      ed.querySelector('[data-save]').onclick=async()=>{const lines=[...ed.querySelectorAll('.rl')].map(r=>({materialId:r.querySelector('select').value,qty:Number(r.querySelector('input').value)})).filter(l=>l.materialId&&l.qty>0);
+        const p=products.find(p=>p.itemId===ed.dataset.ed);
+        try{await api('/admin/dash/recipes/'+encodeURIComponent(ed.dataset.ed),{method:'PUT',body:JSON.stringify({itemName:p?p.name:'',lines,reviewed:true})});ed.querySelector('[data-ok]').textContent=t('saved');setTimeout(()=>{recipeOpen=null;loadRecipes()},600)}catch(e){ed.querySelector('[data-ok]').textContent=t('net')}};
+    });
+    $('madd').onclick=async()=>{const name=$('mn').value.trim();if(!name)return;try{await api('/admin/dash/materials',{method:'POST',body:JSON.stringify({name,group:$('mg').value,unit:$('mu').value,costPerUnit:$('mc').value})});loadRecipes()}catch(e){$('merr').textContent=t('net')}};
+    el.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{try{await api('/admin/dash/materials/'+b.dataset.del,{method:'DELETE'});loadRecipes()}catch(e){$('merr').textContent=e.status===409?t('inUse'):t('net')}});
+  }catch(e){el.innerHTML=`<div class="card empty">${t('net')}</div>`}
+  finally{el.classList.remove('loading')}
+}
 
 applyLang();
 if(localStorage.getItem(TK))start();else loadTiles();
