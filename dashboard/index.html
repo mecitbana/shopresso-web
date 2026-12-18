@@ -75,6 +75,7 @@ td.num,th.num{text-align:end;white-space:nowrap}
 .tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
 .tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:12px;cursor:pointer}
 .tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.warn{background:#FFF4DB;border:1px solid #F0D79A;color:#7A5A12;border-radius:14px;padding:10px 14px;font-size:13px;margin:0 0 14px}
 .note{font-size:12px;color:var(--mute);margin-top:18px;line-height:1.7}
 .empty{color:var(--mute);text-align:center;padding:30px 0}
 .loading{opacity:.45;pointer-events:none;transition:opacity .2s}
@@ -146,6 +147,7 @@ td.num,th.num{text-align:end;white-space:nowrap}
   </header>
   <main id="main">
     <p class="range" id="range"></p>
+    <div class="warn" id="warn" style="display:none"></div>
     <section class="kpis" id="kpis"></section>
     <section class="grid2">
       <div class="card"><h2><span data-t="byDay"></span><small id="byDayNote"></small></h2><svg class="chart" id="cDay"></svg></div>
@@ -187,7 +189,7 @@ const D={
   revenue:'المبيعات',checks:'الفواتير',avg:'متوسط الفاتورة',items:'القطع المباعة',vsPrev:'مقابل الفترة السابقة',
   byDay:'المبيعات اليومية',byGroup:'حسب القسم',byHour:'حسب الساعة',byHourNote:'(ساعة إغلاق الفاتورة)',byWeekday:'حسب يوم الأسبوع',avgDay:'(متوسط اليوم)',
   products:'الأصناف',top:'الأكثر مبيعاً',bottom:'الأقل مبيعاً',extras:'الإضافات',all:'الكل',product:'الصنف',group:'القسم',qty:'الكمية',share:'الحصة',
-  empty:'لا توجد مبيعات في هذه الفترة.',syncing:'جارٍ نسخ المبيعات القديمة من Simpra — وصلنا إلى',synced:'كل المبيعات منذ 1 يناير منسوخة.',lastSync:'آخر تحديث من Simpra',
+  empty:'لا توجد مبيعات في هذه الفترة.',incomplete:'⏳ الأرقام غير مكتملة بعد: مبيعات {a} إلى {b} ما زالت تُنسخ من Simpra الآن. حدّث الصفحة بعد دقائق.',syncing:'جارٍ نسخ المبيعات القديمة من Simpra — وصلنا إلى',synced:'كل المبيعات منذ 1 يناير منسوخة.',lastSync:'آخر تحديث من Simpra',
   wrong:'البريد أو كلمة المرور غير صحيحة',noAccess:'هذا الحساب لا يملك صلاحية هذه اللوحة.',pinWrong:'الرمز غير صحيح',net:'تعذّر الاتصال — حاول مرة أخرى',
   deviceHelp:'اعتماد هذا الجهاز يسمح لطارق ولك بالدخول برمز PIN من هذا الجهاز بدل البريد. لا تعتمد إلا جهازاً تملكه.',approve:'اعتماد هذا الجهاز',approved:'تم اعتماد الجهاز ✓',close:'إغلاق',
   wd:['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],to:'إلى',from:'من',days:'يوم'},
@@ -196,7 +198,7 @@ const D={
   revenue:'Satış',checks:'Adisyon',avg:'Ort. adisyon',items:'Satılan ürün',vsPrev:'önceki döneme göre',
   byDay:'Günlük satış',byGroup:'Gruba göre',byHour:'Saate göre',byHourNote:'(adisyon kapanış saati)',byWeekday:'Haftanın günü',avgDay:'(günlük ort.)',
   products:'Ürünler',top:'En çok satan',bottom:'En az satan',extras:'Ekstralar',all:'Tümü',product:'Ürün',group:'Grup',qty:'Adet',share:'Pay',
-  empty:'Bu dönemde satış yok.',syncing:'Eski satışlar Simpra’dan kopyalanıyor — gelinen gün',synced:'1 Ocak’tan beri tüm satışlar kopyalandı.',lastSync:'Simpra’dan son güncelleme',
+  empty:'Bu dönemde satış yok.',incomplete:'⏳ Rakamlar henüz eksik: {a} – {b} satışları şu an Simpra’dan kopyalanıyor. Birkaç dakika sonra yenileyin.',syncing:'Eski satışlar Simpra’dan kopyalanıyor — gelinen gün',synced:'1 Ocak’tan beri tüm satışlar kopyalandı.',lastSync:'Simpra’dan son güncelleme',
   wrong:'E-posta veya şifre hatalı',noAccess:'Bu hesabın bu panele yetkisi yok.',pinWrong:'PIN hatalı',net:'Bağlanılamadı — tekrar deneyin',
   deviceHelp:'Bu cihazı onaylarsanız Tarık ve siz bu cihazdan e-posta yerine PIN ile girebilirsiniz. Yalnızca size ait bir cihazı onaylayın.',approve:'Bu cihazı onayla',approved:'Cihaz onaylandı ✓',close:'Kapat',
   wd:['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'],to:'–',from:'',days:'gün'}
@@ -306,6 +308,7 @@ function delta(a,b){if(!b)return'<span class="d flat">—</span>';const p=(a-b)/
 function render(){
   const d=data,k=d.kpis,p=d.previous;
   $('range').textContent=d.from===d.to?fmtD(d.from):`${fmtD(d.from)} ${t('to')} ${fmtD(d.to)} · ${d.days} ${t('days')}`;
+  const inc=d.incomplete;$('warn').style.display=inc?'':'none';if(inc)$('warn').textContent=t('incomplete').replace('{a}',fmtD(inc.from)).replace('{b}',fmtD(inc.to));
   $('kpis').innerHTML=[['revenue',money(k.revenue),k.revenue,p.revenue],['checks',num(k.checks),k.checks,p.checks],['avg',money(k.avg),k.avg,p.avg],['items',num(k.items),k.items,p.items]]
     .map(([l,v,a,b])=>`<div class="card kpi"><div class="l">${t(l)}</div><div class="v">${v}</div>${delta(a,b)}</div>`).join('');
   lineChart($('cDay'),d.byDay.map(x=>({x:x.date,y:x.revenue,lab:fmtD(x.date)+' · '+money(x.revenue)+' · '+x.checks+' '+t('checks')})),d.days>1);
@@ -321,7 +324,7 @@ function render(){
   const main=d.items.filter(i=>!i.extra&&i.qty>0),tot=main.reduce((a,i)=>a+i.revenue,0)||1;
   let rows=ptab==='top'?main.slice(0,20):ptab==='bottom'?main.slice().sort((a,b)=>a.qty-b.qty).slice(0,20):ptab==='extras'?d.items.filter(i=>i.extra):d.items;
   $('items').innerHTML=rows.length?rows.map((i,n)=>`<tr><td>${n+1}</td><td>${esc(i.name)}</td><td class="g" style="color:var(--mute)">${esc(i.group)}</td><td class="num">${num(i.qty)}</td><td class="num">${money(i.revenue)}</td><td class="num">${i.extra?'—':(i.revenue/tot*100).toFixed(1)+'%'}</td></tr>`).join(''):`<tr><td colspan="6" class="empty">${t('empty')}</td></tr>`;
-  const s=d.sync;$('sync').innerHTML=s?((s.backfillDone?t('synced'):`${t('syncing')} ${fmtD(s.backfillNext||'2026-01-01')}…`)+(s.lastOkAt?` · ${t('lastSync')}: ${new Date(s.lastOkAt).toLocaleTimeString(lang==='tr'?'tr-TR':'ar-EG-u-nu-latn',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'})}`:'')):'';
+  const s=d.sync;$('sync').innerHTML=s?((s.backfillDone?t('synced'):`${t('syncing')} ${fmtD(s.backNext||s.backfillNext||'2026-01-01')}…`)+(s.lastOkAt?` · ${t('lastSync')}: ${new Date(s.lastOkAt).toLocaleTimeString(lang==='tr'?'tr-TR':'ar-EG-u-nu-latn',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'})}`:'')):'';
 }
 
 /* ---------- small SVG charts ---------- */
