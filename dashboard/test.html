@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shopresso · الإدارة المالية</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a café owner's finance desk — calm, exact, decisions first.
+   IDEA: the monthly P&L sheet he already keeps, made live: results row on top, every cell correctable.
+   PICTURE: sales vs net profit bars at the top of Results; the 2027 cash runway line in Plan.
+   COLOUR and TYPE: Shopresso teal fields, white panels, ink text, one yellow slab for the key result; Manrope + IBM Plex Sans Arabic.
+   LAYOUT: sticky tab bar, figure-first panels, tables in scrollers, stacks below 600px. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f8f9,#0d1a1d);--pan:light-dark(#fff,#13262a);--ink:light-dark(#101418,#e8f1f3);--mut:light-dark(#5b6b70,#9db3b8);--line:light-dark(#dbe6e8,#24393e);--teal:#2f7f8f;--sky:#7ABDCC;--deep:light-dark(#173f48,#bfe2ea);--yel:#ffd84a;--red:light-dark(#c0362c,#ff8a7f);--grn:light-dark(#1d7a4d,#6fd3a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,"IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+[dir=rtl] body{font-family:"IBM Plex Sans Arabic",Manrope,system-ui,sans-serif}
+header{background:var(--teal);color:#fff;position:sticky;top:0;z-index:20}
+.hb{display:flex;align-items:center;gap:12px;padding:12px max(4vw,14px) 0;flex-wrap:wrap}
+.brand{font-weight:800;font-size:20px;margin-inline-end:auto;letter-spacing:.2px}.brand small{font-weight:400;opacity:.85;font-size:13px;margin-inline-start:8px}
+.st{font-size:13px;opacity:.9}
+nav{display:flex;gap:4px;overflow-x:auto;padding:10px max(4vw,14px) 0}
+nav button{flex:none;border:0;background:transparent;color:#e6f6fa;padding:10px 14px;border-radius:12px 12px 0 0;font:600 15px inherit;font-family:inherit;cursor:pointer;min-height:44px}
+nav button.on{background:var(--bg);color:var(--ink)}
+.lg{border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:999px;padding:6px 14px;font:600 14px inherit;font-family:inherit;cursor:pointer;min-height:36px}
+main{max-width:1240px;margin:0 auto;padding:22px max(4vw,14px) 60px}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h2{font-size:20px;margin:0 0 12px}
+.sub{color:var(--mut);font-size:14px;margin:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.sp{flex:1}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0}
+.k{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px}
+.k span{font-size:13px;color:var(--mut)}.k b{display:block;font-size:clamp(20px,2.4vw,28px);white-space:nowrap}.k small{font-size:13px}
+.k.hi{background:var(--yel);color:#101418;border-color:var(--yel)}.k.hi span{color:#3d3a2a}
+.up{color:var(--grn)}.dn{color:var(--red)}.k.hi .up{color:#145c38}.k.hi .dn{color:#8f1d14}
+.btn{border:1px solid var(--line);background:var(--pan);color:var(--ink);border-radius:999px;padding:9px 16px;font:600 15px inherit;font-family:inherit;cursor:pointer;min-height:44px}
+.btn.p{background:var(--teal);border-color:var(--teal);color:#fff}.btn.d{color:var(--red)}.btn.s{min-height:36px;padding:5px 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+input,select,textarea{font:16px inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px;max-width:100%}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}
+th{color:var(--mut);font-weight:600;background:var(--pan);position:sticky;top:0}
+td.n,th.n{text-align:end;font-variant-numeric:tabular-nums}
+tr.g td{font-weight:700;background:light-dark(#eef5f6,#182f34)}tr.t td{font-weight:800}
+tr.res td{font-weight:800}td.c{cursor:pointer}td.c:hover{background:light-dark(#fff6cc,#3a3413)}
+.scroll{overflow-x:auto}
+.fig{position:relative;min-height:280px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;background:var(--line)}
+.tag.r{background:#ffe1dd;color:#8f1d14}.tag.a{background:#fff1bf;color:#6b5200}.tag.g{background:#d6f3e3;color:#145c38}
+.ov{position:fixed;inset:0;background:rgba(10,30,35,.55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
+.ov[hidden]{display:none}
+.modal{background:var(--pan);border-radius:18px;padding:20px;width:min(760px,100%);max-height:90vh;overflow:auto}
+.verdict{border-radius:16px;padding:18px;margin-bottom:16px;border:2px solid var(--line)}
+.verdict.go{border-color:var(--grn)}.verdict.wait{border-color:#e0a800;background:light-dark(#fffaeb,#2a240d)}.verdict.no{border-color:var(--red)}
+.verdict b{font-size:22px;display:block}
+.note{font-size:13px;color:var(--mut)}
+.err{color:var(--red);font-weight:600}
+ul.iss{padding-inline-start:20px;margin:0}ul.iss li{margin-bottom:10px}
+.lgd{display:flex;gap:14px;font-size:13px;color:var(--mut);flex-wrap:wrap}.lgd i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.k b{transition:color .3s}}
+#login{position:fixed;inset:0;z-index:80;background:var(--bg);display:grid;place-items:center;padding:20px}
+#login .lbox{width:100%;max-width:380px;background:var(--pan);border:1px solid var(--line);border-radius:20px;padding:26px}
+#login .lbrand{font-weight:800;font-size:24px;text-align:center;color:var(--teal)}
+#login h1{font-size:16px;text-align:center;color:var(--mut);margin:4px 0 18px}
+#login label{margin-bottom:12px}#login input{width:100%}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tile{border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:10px 4px;cursor:pointer;font:inherit;color:var(--ink)}.tile b{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--teal);color:#fff;margin:0 auto 4px}
+.pin{display:flex;gap:8px;justify-content:center;direction:ltr;margin-top:10px}.pin input{width:46px;text-align:center;font-size:22px}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const h=c.closest('table').rows[0];c.dataset.l=(h&&h.cells[i]&&h.cells[i].textContent)||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+ <div class="hb"><div class="brand">Shopresso <small id="bsub">الإدارة المالية</small></div><span class="st" id="st">…</span><button class="lg" id="lgb">English</button></div>
+ <nav id="nav"></nav>
+</header>
+<main id="app"><p class="sub">…</p></main>
+<div class="ov" id="ov" hidden><div class="modal" id="md" role="dialog"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>/* ---- shopresso.com/dashboard: sign-in + the finance program's data, served by our server ---- */
+(function(){
+const API='https://shopresso-backend-production.up.railway.app/api',TK='shopresso_dash_token',DV='shopresso_dash_device';
+const $i=id=>document.getElementById(id);
+const L=()=>{try{return localStorage.getItem('fin_lang')||'ar'}catch(e){return'ar'}};
+const W={ar:{t:'الإدارة المالية',email:'البريد الإلكتروني',pw:'كلمة المرور',go:'دخول',team:'أو دخول الفريق',wrong:'البريد أو كلمة المرور غير صحيحة',net:'تعذّر الاتصال — حاول مرة أخرى',no:'هذا الحساب لا يملك صلاحية الإدارة المالية.',pin:'الرمز غير صحيح',out:'خروج',sales:'المبيعات (Simpra)'},
+ en:{t:'Finance',email:'Email',pw:'Password',go:'Sign in',team:'or team sign-in',wrong:'Wrong email or password',net:'Could not connect — try again',no:'This account cannot open the finance program.',pin:'Wrong PIN',out:'Sign out',sales:'Sales (Simpra)'}};
+const w=k=>(W[L()]||W.ar)[k];
+let tok=null;try{tok=localStorage.getItem(TK)}catch(e){}
+async function api(path,opt={}){const h={'Content-Type':'application/json',...(opt.headers||{})};if(tok&&!opt.noAuth)h.Authorization='Bearer '+tok;
+ const r=await fetch(API+path,{...opt,headers:h});const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.message||('HTTP '+r.status));e.status=r.status;if(r.status===401&&!opt.noAuth)signOut();throw e}return j}
+function signOut(){try{localStorage.removeItem(TK)}catch(e){}tok=null;location.reload()}
+/* the data store the program used before, now over our server */
+function makeDb(){const cache={},colL={},docL={};let loaded=false;
+ const snapCol=c=>({docs:Object.entries(cache[c]||{}).map(([id,d])=>({id,data:()=>d})),metadata:{fromCache:false}});
+ const snapDoc=p=>{const i=p.indexOf('/'),c=p.slice(0,i),id=p.slice(i+1),d=(cache[c]||{})[id];return{exists:d!=null,id,data:()=>d}};
+ const emit=c=>{(colL[c]||[]).forEach(f=>f(snapCol(c)));Object.keys(docL).filter(p=>p.startsWith(c+'/')).forEach(p=>docL[p].forEach(f=>f(snapDoc(p))))};
+ async function refresh(){const r=await api('/admin/fin/all');for(const c of Object.keys(r.cols)){const nv=r.cols[c];if(!loaded||JSON.stringify(nv)!==JSON.stringify(cache[c]||{})){cache[c]=nv;emit(c)}}loaded=true}
+ const path=p=>{const i=p.indexOf('/');return[p.slice(0,i),p.slice(i+1)]};
+ return{refresh,
+  collection:c=>({onSnapshot(cb){(colL[c]=colL[c]||[]).push(cb);if(loaded)cb(snapCol(c));return()=>{}}}),
+  doc:p=>({onSnapshot(cb){(docL[p]=docL[p]||[]).push(cb);if(loaded)cb(snapDoc(p));return()=>{}},
+   async set(data){const[c,id]=path(p);const copy=JSON.parse(JSON.stringify(data));await api(`/admin/fin/doc/${c}/${encodeURIComponent(id)}`,{method:'PUT',body:JSON.stringify(copy)});(cache[c]=cache[c]||{})[id]=copy;emit(c)},
+   async delete(){const[c,id]=path(p);await api(`/admin/fin/doc/${c}/${encodeURIComponent(id)}`,{method:'DELETE'});if(cache[c])delete cache[c][id];emit(c)}})}}
+/* phone photos are large: send at most 2000 px on the long side */
+const toData=f=>new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const k=Math.min(1,2000/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.85))};img.onerror=()=>rej(new Error('image'));img.src=u});
+async function sample(prompt,opt={}){const images=[];for(const f of (opt.images||[]).slice(0,6))images.push(await toData(f));return api('/admin/fin/ai',{method:'POST',body:JSON.stringify({prompt,images})})}
+let db=null,ready=null;
+window.FIN={api,db:async()=>{if(!db){db=makeDb();await db.refresh();setInterval(()=>db.refresh().catch(()=>{}),60000);addEventListener('focus',()=>db.refresh().catch(()=>{}))}return db},sample,whenReady:fn=>{ready=fn;start()}};
+/* ---- sign-in ---- */
+function loginUI(){const el=document.createElement('div');el.id='login';el.innerHTML=`<div class="lbox"><div class="lbrand">Shopresso</div><h1>${w('t')}</h1>
+ <form id="lf"><label>${w('email')}<input id="le" type="email" autocomplete="username" required></label><label>${w('pw')}<input id="lp" type="password" autocomplete="current-password" required></label><p class="err" id="lerr"></p><button class="btn p" id="lb" style="width:100%">${w('go')}</button></form>
+ <div id="teamBox" hidden><p class="note" style="text-align:center;margin:16px 0 8px">${w('team')}</p><div class="tiles" id="tiles"></div><div class="pin" id="pins" hidden></div><p class="err" id="perr"></p></div></div>`;document.body.appendChild(el);
+ $i('lf').onsubmit=async e=>{e.preventDefault();$i('lerr').textContent='';$i('lb').disabled=true;
+  try{const r=await api('/auth/login',{method:'POST',noAuth:true,body:JSON.stringify({email:$i('le').value.trim(),password:$i('lp').value})});if(r.user?.role!=='admin')throw Object.assign(new Error('no'),{status:403});tok=r.token;localStorage.setItem(TK,tok);$i('lp').value='';start()}
+  catch(err){$i('lerr').textContent=err.status===403?w('no'):err.status===400||err.status===401?w('wrong'):w('net')}finally{$i('lb').disabled=false}};
+ const dev=(()=>{try{return localStorage.getItem(DV)}catch(e){return null}})();
+ if(dev)api('/staff-auth/tiles',{noAuth:true,headers:{'X-Device-Token':dev}}).then(r=>{const list=(r.staff||[]).filter(s=>s.active!==false&&s.role==='owner');if(!list.length)return;$i('teamBox').hidden=false;
+  $i('tiles').innerHTML=list.map(s=>`<button class="tile" data-id="${s.id}" data-new="${s.hasPin?0:1}"><b>${(s.name||'?')[0]}</b>${s.name}</button>`).join('');
+  $i('tiles').querySelectorAll('.tile').forEach(b=>b.onclick=()=>pin(b.dataset.id,b.dataset.new==='1',dev))}).catch(()=>{})}
+function pin(id,isNew,dev){const box=$i('pins');box.hidden=false;$i('perr').textContent='';box.innerHTML=[0,1,2,3].map(()=>'<input inputmode="numeric" maxlength="1" type="password">').join('');const ins=[...box.querySelectorAll('input')];ins[0].focus();
+ ins.forEach((inp,i)=>{inp.oninput=async()=>{inp.value=inp.value.replace(/\D/g,'');if(inp.value&&i<3)ins[i+1].focus();const p=ins.map(x=>x.value).join('');if(p.length<4)return;
+  try{const r=await api('/staff-auth/login',{method:'POST',noAuth:true,headers:{'X-Device-Token':dev},body:JSON.stringify(isNew?{staffId:id,newPin:p}:{staffId:id,pin:p})});tok=r.token;localStorage.setItem(TK,tok);start()}catch(e){$i('perr').textContent=w('pin');ins.forEach(x=>x.value='');ins[0].focus()}};
+  inp.onkeydown=e=>{if(e.key==='Backspace'&&!inp.value&&i>0)ins[i-1].focus()}})}
+async function start(){if(!tok){if(!$i('login'))loginUI();return}
+ let me;try{me=await api('/admin/staff/me')}catch(e){if(!$i('login'))loginUI();return}
+ if(me.role!=='owner'){try{localStorage.removeItem(TK)}catch(e){}tok=null;if(!$i('login'))loginUI();$i('lerr').textContent=w('no');return}
+ $i('login')?.remove();const hb=document.querySelector('.hb');if(hb&&!$i('who')){hb.insertAdjacentHTML('beforeend',`<span class="st" id="who">${me.name||''}</span><button class="lg" id="outb">${w('out')}</button>`);$i('outb').onclick=signOut}
+ ready&&ready();ready=null}
+})();
+</script>
+<script>
+{
+/* ---------- categories: [key, group, ar, en, recurring] ---------- */
+const CATS=[
+['sales','sales','المبيعات','Sales',1],
+['cogs','cogsw','تكلفة البضاعة (المشتريات)','Cost of goods (purchases)',1],['salaries','cogsw','الرواتب والأجور','Salaries & wages',1],['food','cogsw','بدل الطعام','Food allowances',1],['bonus','cogsw','مكافآت (prim)','Bonuses (prim)',0],
+['rent','opex','إيجار المحل','Shop rent',1],['electricity','opex','الكهرباء','Electricity',1],['water','opex','المياه','Water',1],['gas','opex','الغاز','Gas',0],['internet','opex','الإنترنت','Internet',1],['pos','opex','رسوم POS','POS fees',1],['aidat','opex','عائدات المبنى (aidat)','Building fee (aidat)',1],['accounting','opex','المحاسب','Accountant',1],['hygiene','opex','مواد النظافة','Hygiene products',1],['car','opex','السيارة (kasko)','Car (kasko)',1],['maintenance','opex','الصيانة','Maintenance',0],['filter','opex','فلتر المياه','Water filter',0],['ice','opex','الثلج','Ice',0],['events','opex','فعاليات ومعارض','Events & fairs',0],['other_exp','opex','مصاريف أخرى','Other expenses',0],['depreciation','opex','الإهلاك (غير نقدي)','Depreciation (non-cash)',1],
+['kdv','taxes','ضريبة القيمة المضافة KDV','VAT (KDV)',0],['withholding','taxes','الاستقطاع (Stopaj/Muhtasar)','Withholding (Stopaj/Muhtasar)',1],['sgk','taxes','تأمينات الموظفين SGK','Staff insurance (SGK)',1],['stamp','taxes','ضريبة الدمغة','Stamp duty',1],['corp_temp','taxes','ضريبة الشركات المؤقتة','Corporate tax (provisional)',0],['corp_tax','taxes','ضريبة الشركات','Corporate tax',0],['municipal','taxes','رسوم البلدية','Municipal fees',0],['penalty','taxes','غرامات','Penalties',0],
+['marketing','other','الإعلان والتسويق','Advertising & marketing',0],['writeoff','other','شطب تجهيزات المحل السابق (لمرة واحدة، غير نقدي)','Previous shop write-off (one-off, non-cash)',0],
+['interest','fin','فوائد القروض والبطاقات','Loan & card interest',0],
+['draw_card','draws','مسحوبات العائلة — مشتريات وسحب بالبطاقة','Family draws — card purchases & withdrawals',0],['draw_cash','draws','مسحوبات العائلة — نقداً','Family draws — cash',0],['draw_transfer','draws','مسحوبات العائلة — تحويلات','Family draws — transfers',0]];
+const DRAWC=['draw_card','draw_cash','draw_transfer'];
+const CAT={};CATS.forEach(c=>CAT[c[0]]={k:c[0],g:c[1],ar:c[2],en:c[3],rec:c[4]});
+const GROUPS=[['cogsw','تكلفة البضاعة + الرواتب','COGS + salaries & wages'],['opex','المصاريف التشغيلية','Operational expenses'],['taxes','الضرائب والتأمينات','Taxes & insurance'],['other','أخرى','Others'],['fin','مصاريف التمويل','Finance costs']];
+const BANKX=[['income','إيراد (لا يُرحّل)','Income (not posted)'],['transfer','تحويل داخلي (تجاهل)','Internal transfer (ignore)'],['loan_pay','قسط قرض','Loan installment'],['card_pay','سداد بطاقة','Card payment'],['ignore','تجاهل','Ignore']];
+/* ---------- text ---------- */
+const TX={
+ar:{dir:'rtl',sub:'الإدارة المالية',tabs:{results:'النتائج',sales:'المبيعات',expenses:'النفقات',cash:'التدفق النقدي',sim:'محاكي القرار',ledger:'القيود والتصحيح',invoices:'إدخال الفواتير والمصاريف',bank:'كشف البنك',debts:'القروض والبطاقات',plan:'خطة 2027',checks:'مراجعة الملف'},
+loading:'جارٍ تحميل البيانات…',noDb:'تعذّر الاتصال بالخادم — حدّث الصفحة.',live:'متصل ✓',offlineNote:'لم تصل البيانات بعد — قد تكون قديمة',
+RESULTS:'النتيجة',netx:'صافي الربح قبل البنود الاستثنائية',cashp:'الربح النقدي (قبل الإهلاك والبنود الاستثنائية)',gains:'ربح',loss:'خسارة',pct:'هامش صافي الربح %',net:'صافي الربح',op:'الربح التشغيلي',gross:'إجمالي الربح',sales:'إجمالي المبيعات',texp:'إجمالي المصاريف',total:'الإجمالي',
+from:'من',to:'إلى',vsPrev:'مقابل الفترة السابقة',avgM:'متوسط شهري',chart:'المبيعات وصافي الربح شهرياً',clickCell:'اضغط أي خانة لتصحيحها أو إضافة بند.',
+ledT:'القيود الشهرية',ledS:'كل مبلغ مصدره ظاهر: من الملف أو يدوي أو فاتورة أو البنك. صحّح أي رقم واحفظ.',month:'الشهر',cat:'البند',amt:'المبلغ ₺',note:'ملاحظة',src:'المصدر',add:'+ إضافة بند',save:'حفظ',cancel:'إلغاء',del:'حذف',saved:'تم الحفظ ✓',copyRec:'نسخ المصاريف الثابتة من الشهر السابق',newMonth:'شهر جديد',copied:'نُسخت {n} بنود — راجع المبالغ ثم احفظ',
+srcN:{excel:'الملف',manual:'يدوي',invoice:'فاتورة',bank:'البنك'},
+invT:'إدخال الفواتير والمصاريف والمشتريات',invS:'صوّر الفاتورة أو ارفع صورتها فيملأ Claude الحقول تلقائياً — أو أدخلها يدوياً. راجع ثم احفظ، فتظهر فوراً في النتائج.',pick:'صوّر أو ارفع فاتورة',reading:'جارٍ قراءة الفاتورة…',vendor:'المورد',date:'التاريخ',invNo:'رقم الفاتورة',vat:'الضريبة',lines:'البنود',saveInv:'حفظ',dupInv:'هذه الفاتورة مسجّلة سابقاً',noAI:'القراءة الذكية غير متاحة الآن',
+bankT:'تحليل كشف الحساب البنكي',bankS:'ارفع ملف Excel أو CSV من البنك. يتعرف البرنامج على الأعمدة، ويصنّف الحركات، ثم ترحّل المصاريف إلى القيود.',pickX:'اختر ملف الكشف',colDate:'عمود التاريخ',colDesc:'عمود الوصف',colAmt:'عمود المبلغ (± )',colOut:'عمود السحب/المدين',colIn:'عمود الإيداع/الدائن',none:'—',apply:'تطبيق',rows:'حركة',inT:'إيداعات',outT:'سحوبات',byCat:'حسب التصنيف',aiCat:'تصنيف بالذكاء',post:'ترحيل المصاريف المحددة إلى القيود',posted:'رُحّلت {n} مجموعة إلى القيود',dblWarn:'تنبيه: لا ترحّل مصاريف سبق إدخالها من فاتورة أو من الملف، حتى لا تُحسب مرتين.',savedImp:'الكشوف المحفوظة',
+debtT:'القروض وبطاقات الائتمان',debtS:'أدخل كل قرض وبطاقة — بدون أرقام البطاقات. يحسب البرنامج الفوائد وموعد الانتهاء وأفضل ترتيب للسداد.',addLoan:'+ قرض',addCard:'+ بطاقة ائتمان',kind:'النوع',loan:'قرض',card:'بطاقة',name:'الاسم',bankN:'البنك',bal:'الرصيد المتبقي ₺',rate:'الفائدة الشهرية %',inst:'القسط الشهري ₺',left:'الأقساط المتبقية',minp:'الحد الأدنى للسداد %',plannedPay:'سداد شهري مخطط ₺',due:'يوم الاستحقاق',limit:'الحد ₺',noDebts:'لم تُدخل قروضاً أو بطاقات بعد.',totDebt:'إجمالي الديون',monthly:'الالتزام الشهري',intYear:'فوائد 2027',freeOn:'خالٍ من الديون في',never:'بعد 2027',extra:'مبلغ إضافي شهري للسداد ₺',avalanche:'الترتيب الموصى به: الأعلى فائدة أولاً (يوفّر أكثر)',saves:'يوفّر {x} من الفوائد',
+planT:'خطة 2027 واختبار القرارات',planS:'خط الأساس من متوسط آخر الأشهر الفعلية. أضف احتمالات — موظف جديد، جهاز، تغيّر المبيعات — وشاهد أثرها على الربح والسيولة والديون.',baseN:'الأساس: متوسط آخر',mths:'أشهر',growth:'نمو المبيعات السنوي %',cash:'النقد المتاح الآن ₺',reserveM:'احتياطي الأمان (أشهر مصاريف ثابتة)',addHire:'+ موظف',addEquip:'+ جهاز/شراء',addSales:'+ تغيّر مبيعات',addExp:'+ مصروف شهري',addOne:'+ دفعة لمرة واحدة',
+hire:'موظف جديد',count:'العدد',salary:'الراتب الإجمالي ₺',emp:'تكلفة صاحب العمل %',start:'يبدأ في شهر',equip:'جهاز / استثمار',price:'السعر ₺',pay:'الدفع',cashP:'نقداً',loanP:'بقرض',lm:'مدة القرض (شهر)',lr:'فائدة شهرية %',xs:'مبيعات إضافية شهرياً ₺',life:'عمر الإهلاك (سنة)',salesCh:'تغيّر المبيعات',pctCh:'التغيّر %',expM:'مصروف شهري جديد',oneOff:'دفعة لمرة واحدة',label:'الوصف',
+base:'الأساس',scen:'مع الاحتمالات',netY:'صافي ربح 2027',minCash:'أدنى رصيد نقدي',endCash:'النقد نهاية 2027',debtEnd:'الديون نهاية 2027',cumCash:'النقد التراكمي 2027',
+vGo:'نفّذ',vWait:'أجّل',vNo:'لا يُنصح في 2027',vCare:'نفّذ بحذر',why:'السبب',scSave:'حفظ الاحتمال',scName:'اسم الاحتمال',scSaved:'الاحتمالات المحفوظة',load:'فتح',ask:'اطلب رأي Claude',asking:'Claude يحلل…',
+mm:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],
+chkT:'مراجعة ملف Excel',chkS:'أخطاء وجدتها في الملف الأصلي. صحّحت الإشارات والأخطاء الواضحة عند الاستيراد؛ البنود المعلّمة «راجع» تحتاج قرارك.',auto:'فحص تلقائي للبيانات الحالية',autoS:'بنود ثابتة غائبة، أو مبالغ بعيدة جداً عن المعتاد.',missing:'غائب',high:'مرتفع جداً',low:'منخفض جداً',fix:'تصحيح',review:'راجع',fixed:'صُحّح',okAll:'لا ملاحظات ✓'},
+en:{dir:'ltr',sub:'Finance',tabs:{results:'Results',sales:'Sales',expenses:'Expenses',cash:'Cash flow',sim:'What-if simulator',ledger:'Ledger & fixes',invoices:'Invoices & expenses',bank:'Bank statement',debts:'Loans & cards',plan:'2027 plan',checks:'File review'},
+loading:'Loading data…',noDb:'Could not reach the server — reload the page.',live:'Live ✓',offlineNote:'Data not confirmed yet — may be out of date',
+RESULTS:'RESULTS',netx:'NET PROFIT before one-offs',cashp:'CASH PROFIT (before depreciation & one-offs)',gains:'Gains',loss:'Loss',pct:'Net margin %',net:'NET PROFIT',op:'OPERATING PROFIT',gross:'GROSS PROFIT',sales:'TOTAL SALES',texp:'Total Expenses',total:'Total',
+from:'From',to:'To',vsPrev:'vs previous period',avgM:'monthly average',chart:'Sales and net profit by month',clickCell:'Click any cell to correct it or add a line.',
+ledT:'Monthly ledger',ledS:'Every amount shows its source: file, manual, invoice or bank. Correct any number and save.',month:'Month',cat:'Line',amt:'Amount ₺',note:'Note',src:'Source',add:'+ Add line',save:'Save',cancel:'Cancel',del:'Delete',saved:'Saved ✓',copyRec:'Copy fixed costs from previous month',newMonth:'New month',copied:'Copied {n} lines — check the amounts, then save',
+srcN:{excel:'File',manual:'Manual',invoice:'Invoice',bank:'Bank'},
+invT:'Invoices, expenses and purchases',invS:'Photograph or upload an invoice and Claude fills the form — or enter it by hand. Review, save, and it shows in Results at once.',pick:'Photograph or upload an invoice',reading:'Reading the invoice…',vendor:'Vendor',date:'Date',invNo:'Invoice no.',vat:'VAT',lines:'Lines',saveInv:'Save',dupInv:'This invoice is already recorded',noAI:'AI reading is not available in this view',
+bankT:'Bank statement analysis',bankS:'Upload the bank’s Excel or CSV export. Columns are detected, transactions categorised, then you post the expenses to the ledger.',pickX:'Choose statement file',colDate:'Date column',colDesc:'Description column',colAmt:'Amount column (±)',colOut:'Debit / withdrawal column',colIn:'Credit / deposit column',none:'—',apply:'Apply',rows:'transactions',inT:'Deposits',outT:'Withdrawals',byCat:'By category',aiCat:'Categorise with AI',post:'Post selected expenses to the ledger',posted:'Posted {n} groups to the ledger',dblWarn:'Note: don’t post costs already entered from an invoice or the file, or they count twice.',savedImp:'Saved statements',
+debtT:'Loans and credit cards',debtS:'Enter every loan and card — no card numbers. Interest, payoff dates and the best payoff order are calculated.',addLoan:'+ Loan',addCard:'+ Credit card',kind:'Type',loan:'Loan',card:'Card',name:'Name',bankN:'Bank',bal:'Balance left ₺',rate:'Monthly interest %',inst:'Monthly installment ₺',left:'Installments left',minp:'Minimum payment %',plannedPay:'Planned monthly payment ₺',due:'Due day',limit:'Limit ₺',noDebts:'No loans or cards entered yet.',totDebt:'Total debt',monthly:'Monthly obligation',intYear:'2027 interest',freeOn:'Debt-free in',never:'after 2027',extra:'Extra monthly payment ₺',avalanche:'Recommended order: highest interest first (saves the most)',saves:'saves {x} interest',
+planT:'2027 plan and decision tests',planS:'The baseline is the average of recent actual months. Add what-ifs — a new hire, a machine, a sales change — and see the effect on profit, cash and debt.',baseN:'Baseline: average of last',mths:'months',growth:'Annual sales growth %',cash:'Cash available now ₺',reserveM:'Safety reserve (months of fixed costs)',addHire:'+ Hire',addEquip:'+ Equipment / purchase',addSales:'+ Sales change',addExp:'+ Monthly expense',addOne:'+ One-off payment',
+hire:'New hire',count:'Count',salary:'Gross salary ₺',emp:'Employer cost %',start:'Starts in month',equip:'Equipment / investment',price:'Price ₺',pay:'Payment',cashP:'Cash',loanP:'Loan',lm:'Loan term (months)',lr:'Monthly interest %',xs:'Extra monthly sales ₺',life:'Depreciation life (years)',salesCh:'Sales change',pctCh:'Change %',expM:'New monthly expense',oneOff:'One-off payment',label:'Label',
+base:'Baseline',scen:'With what-ifs',netY:'2027 net profit',minCash:'Lowest cash balance',endCash:'Cash at end of 2027',debtEnd:'Debt at end of 2027',cumCash:'Cumulative cash 2027',
+vGo:'Go ahead',vWait:'Postpone',vNo:'Not advised in 2027',vCare:'Go ahead with care',why:'Why',scSave:'Save what-if',scName:'What-if name',scSaved:'Saved what-ifs',load:'Open',ask:'Ask Claude for advice',asking:'Claude is analysing…',
+mm:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+chkT:'Excel file review',chkS:'Errors found in the original file. Signs and obvious errors were fixed on import; items marked “review” need your decision.',auto:'Automatic check of current data',autoS:'Missing fixed costs, or amounts far from normal.',missing:'missing',high:'very high',low:'very low',fix:'Fix',review:'Review',fixed:'Fixed',okAll:'No findings ✓'}};
+const ISSUES=[
+['fixed','الإشارات المختلطة صحّحتَها في الملف الجديد ✓ — كل المصاريف الآن بالموجب.','Mixed signs: fixed by you in the new file ✓ — all expenses are now positive.'],
+['fixed','صافي الربح لم يكن يطرح «OTHERS» (الإعلان): NET = التشغيلي + الضرائب فقط. صُحّح ليشمل الأخرى.','NET PROFIT did not deduct OTHERS (advertising): it was Operating + Taxes only. Now includes Others.'],
+['fixed','عمود ديسمبر 2026 كان نسخة (مبيعات أغسطس 880,588 ومصاريف نوفمبر) — أُفرغ؛ أدخل ديسمبر الحقيقي.','The Dec 2026 column was a copy (August sales 880,588, November costs) — cleared; enter the real December.'],
+['fixed','عمود الإجمالي: كثير منه #REF! أو يجمع نطاقاً خاطئاً (مجموع الرواتب = يناير فقط). صار SUM من يناير إلى ديسمبر.','Total column: many #REF! or wrong ranges (salaries total = January only). Now SUM Jan–Dec on every row.'],
+['fixed','الإهلاك: 4 أصول عمرها سنة واحدة استمر إهلاكها بعد 12 شهراً (لوجستيك وتركيب، أصول أغسطس، رسوم الترخيص، اللافتة الجانبية) — زيادة 6,549–7,699 شهرياً من أغسطس 2026. أُوقفت.','Depreciation: 4 one-year assets kept depreciating after 12 months (logistics & install, August assets, licence fee, side sign) — 6,549–7,699 too much a month from Aug 2026. Stopped.'],
+['fixed','المحل السابق (تُرك في 30 سبتمبر 2026): مصاريفه بلا فواتير — بقرارك لا تظهر في النتائج وتُعامل كخسارة منتهية خارج السجل. أُوقف إهلاك عمولة العقار بعد سبتمبر.','Previous shop (vacated 30 Sep 2026): its costs had no invoices — by your decision they are kept out of the results as a closed loss. Commission depreciation stopped after September.'],
+['fixed','مجموع الإهلاك لم يشمل آخر صفين (159–160)، وخانة B131 مرتبطة بملف خارجي، وخانة في ورقة التكلفة تشير لنفسها (دائرية).','Depreciation total skipped the last two rows (159–160), B131 linked to another file, and one COGS cell referred to itself (circular).'],
+['fixed','الإيجار: أكتوبر 2026 كان شهراً مجانياً (مهلة للتعديلات) — مؤكّد. من نوفمبر 140,000 شهرياً + 20% ضريبة تُسترد. انتبه: ربح أكتوبر أعلى من المعتاد بسبب ذلك.','Rent: October 2026 was rent-free (fit-out grace period) — confirmed. From November 140,000 a month + 20% recoverable VAT. Note: October profit is higher than normal because of it.'],
+['review','الكهرباء: أكتوبر 52 ليرة فقط ونوفمبر فارغ. المياه وPOS والعائدات فارغة في نوفمبر.','Electricity: October 52 TL only, November empty. Water, POS and aidat empty in November.'],
+['review','الرواتب: سبتمبر 22,401 مقابل 90,076 في أغسطس، وبدل الطعام فارغ.','Salaries: September 22,401 vs 90,076 in August; food allowance empty.'],
+['review','«EXPENSES» في يوليو 153,172 — ما هو؟ يرفع متوسطات خطة 2027.','“EXPENSES” July 153,172 — what is it? It inflates the 2027 plan averages.'],
+['review','KDV: إن كانت بعض المبالغ استرداداً فيجب أن تُنقص المصروف.','KDV: if some amounts are refunds they should reduce the cost.'],
+['review','لا أقساط قروض ولا فوائد ولا بطاقات ائتمان في الملف — أضفها في «القروض والبطاقات».','No loan installments, interest or credit cards in the file — add them under “Loans & cards”.']];
+/* ---------- state ---------- */
+let lang;try{lang=localStorage.getItem('fin_lang')||'ar'}catch(e){lang='ar'}
+const S={cashp:{},debts:{},scen:{},banks:{},set:{cash:0,reserve:1},ready:false,fresh:false,view:(location.hash||'#results').slice(1),from:'',to:'',lm:'',inv:null,bank:null,plan:{items:[],n:6,g:10,extra:0},ai:null};
+let db=null,sample=null;const T=()=>TX[lang];const t=k=>TX[lang][k]??k;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=()=>new Intl.NumberFormat(lang==='ar'?'ar-u-nu-latn':'en-GB',{maximumFractionDigits:0});
+const f0=v=>nf().format(Math.round(v||0));const fm=v=>(v<0?'−':'')+f0(Math.abs(v));
+const num=v=>{if(typeof v==='number')return v;let x=String(v??'').replace(/[\s₺TL]/g,'');if(x.includes(',')&&x.includes('.'))x=x.lastIndexOf(',')>x.lastIndexOf('.')?x.replace(/\./g,'').replace(',','.'):x.replace(/,/g,'');else if(x.includes(','))x=x.replace(',','.');else if((x.match(/\./g)||[]).length>1)x=x.replace(/\./g,'');const n=parseFloat(x);return isFinite(n)?n:0};
+const uid=()=>Math.random().toString(36).slice(2,10);
+const cn=k=>CAT[k]?CAT[k][lang]:(BANKX.find(b=>b[0]===k)||[,k,k])[lang==='ar'?1:2];
+const mLab=m=>{if(!m)return'';const[y,mo]=m.split('-');return T().mm[+mo-1]+' '+y.slice(2)};
+const addM=(m,n)=>{let[y,mo]=m.split('-').map(Number);mo+=n;while(mo>12){mo-=12;y++}while(mo<1){mo+=12;y--}return y+'-'+String(mo).padStart(2,'0')};
+const range=(a,b)=>{const o=[];let m=a;while(m<=b&&o.length<120){o.push(m);m=addM(m,1)}return o};
+const $=s=>document.querySelector(s);
+const toast=m=>{$('#st').textContent=m;clearTimeout(toast.t);toast.t=setTimeout(()=>setSt(),3500)};
+const setSt=()=>{$('#st').textContent=!db&&S.ready?t('noDb'):!S.ready?t('loading'):S.fresh?t('live'):t('offlineNote')};
+/* ---------- aggregation ---------- */
+function agg(m){const r={cat:{}};for(const l of (S.months[m]?.lines||[]))r.cat[l.cat]=(r.cat[l.cat]||0)+num(l.amt);
+ const g=k=>Object.entries(r.cat).filter(([c])=>CAT[c]?.g===k).reduce((a,[,v])=>a+v,0);
+ if(isSim(m)){r.cat.sales=S.sim[m].revenue;r.simpra=S.sim[m]}
+ r.sales=r.cat.sales||0;GROUPS.forEach(([k])=>r[k]=g(k));r.gross=r.sales-r.cogsw;r.op=r.gross-r.opex;r.net=r.op-r.taxes-r.other-r.fin;r.netx=r.net+(r.cat.writeoff||0);r.cashp=r.netx+(r.cat.depreciation||0);r.texp=r.cogsw+r.opex+r.taxes+r.other+r.fin;r.draws=DRAWC.reduce((a,c)=>a+(r.cat[c]||0),0);r.after=r.net-r.draws;r.pct=r.sales?r.net/r.sales*100:0;return r}
+const monthsAll=()=>[...new Set([...Object.keys(S.months).filter(m=>(S.months[m].lines||[]).length),...Object.keys(S.sim||{}).filter(m=>m>=SIMFROM())])].sort();
+function sumA(ms){const o={cat:{},sales:0,cogsw:0,opex:0,taxes:0,other:0,fin:0,gross:0,op:0,net:0,netx:0,cashp:0,texp:0,draws:0,after:0};ms.forEach(m=>{const a=agg(m);['sales','cogsw','opex','taxes','other','fin','gross','op','net','netx','cashp','texp','draws','after'].forEach(k=>o[k]+=a[k]);for(const[c,v]of Object.entries(a.cat))o.cat[c]=(o.cat[c]||0)+v});o.pct=o.sales?o.net/o.sales*100:0;return o}
+const DN=o=>lang==='en'&&o.en?o.en:(o.desc||'');const NM=d=>lang==='en'&&d.en?d.en:(d.name||'');const BK=d=>lang==='en'&&d.bank==='زراعات'?'Ziraat':(d.bank||'');
+/* ---------- db ---------- */
+const wq={};function write(path,data){const p=(wq[path]||Promise.resolve()).then(()=>db.doc(path).set(data));wq[path]=p.catch(()=>{});return p.then(()=>toast(t('saved')),e=>{toast((e&&e.message)||'error');throw e})}
+function delDoc(path){return db.doc(path).delete().catch(e=>toast(e.message||'error'))}
+async function boot(){render();loadSim();
+ try{db=await window.FIN.db()}catch(e){db=null}
+ sample=window.FIN.sample
+ S.ready=true;if(!db){setSt();render();return}
+ const tm=setTimeout(()=>{setSt();render()},10000);
+ const sub=(col,key,fn)=>db.collection(col).onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());S[key]=o;if(!s.metadata.fromCache){S.fresh=true;clearTimeout(tm)}fn&&fn();setSt();renderSoft()},e=>{clearTimeout(tm);toast(e.message||e.code)});
+ sub('ledger','months',()=>{const ms=monthsAll();if(ms.length&&!S.to){S.to=ms[ms.length-1];S.from=ms[Math.max(0,ms.length-6)];S.lm=S.to}});
+ sub('debts','debts');sub('cashplan','cashp');sub('scenarios','scen');sub('banks','banks');
+ db.doc('meta/settings').onSnapshot(d=>{if(d.exists)S.set={...S.set,...d.data()};renderSoft()},()=>{});}
+let softT;function renderSoft(){clearTimeout(softT);softT=setTimeout(()=>{const ae=document.activeElement;if(ae&&$('#app').contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName))return renderSoft();render()},200)}
+/* ---------- shell ---------- */
+function render(){document.documentElement.lang=lang;document.documentElement.dir=T().dir;$('#bsub').textContent=t('sub');$('#lgb').textContent=lang==='ar'?'English':'العربية';setSt();
+ $('#nav').innerHTML=Object.entries(T().tabs).map(([k,v])=>`<button data-v="${k}" class="${S.view===k?'on':''}">${esc(v)}</button>`).join('');
+ const v=V[S.view]||V.results;const el=$('#app');
+ if(!S.ready){el.innerHTML=`<p class="sub">${t('loading')}</p>`;return}
+ if(!db){el.innerHTML=`<div class="card err">${t('noDb')}</div>`;return}
+ v(el)}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;S.view=b.dataset.v;location.hash=S.view;render();window.scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TX.ar.tabs[h]&&h!==S.view){S.view=h;render()}});
+$('#lgb').onclick=()=>{lang=lang==='ar'?'en':'ar';try{localStorage.setItem('fin_lang',lang)}catch(e){}render()};
+const modal=(html,mount)=>{$('#md').innerHTML=html;$('#ov').hidden=false;mount&&mount($('#md'))};
+const close=()=>{$('#ov').hidden=true;$('#md').innerHTML='';render()};
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)close()});
+const catOpts=(sel,extra)=>CATS.map(c=>`<option value="${c[0]}" ${sel===c[0]?'selected':''}>${esc(lang==='ar'?c[2]:c[3])}</option>`).join('')+(extra?BANKX.map(b=>`<option value="${b[0]}" ${sel===b[0]?'selected':''}>${esc(lang==='ar'?b[1]:b[2])}</option>`).join(''):'');
+const V={};
+/* ---------- RESULTS ---------- */
+V.results=el=>{const all=monthsAll();if(!all.length){el.innerHTML=`<h1>${t('tabs').results}</h1><div class="card">${t('loading')}</div>`;return}
+ if(!S.from)S.from=all[Math.max(0,all.length-6)];if(!S.to)S.to=all[all.length-1];
+ const ms=range(S.from,S.to);const n=ms.length;const prev=range(addM(S.from,-n),addM(S.from,-1));
+ const A=sumA(ms),P=sumA(prev.filter(m=>S.months[m]));const hasP=prev.some(m=>S.months[m]);
+ const ch=(a,b,good=1)=>{if(!hasP||!b)return'';const d=(a-b)/Math.abs(b)*100;const ok=(d>=0)===(good>0);return `<small class="${ok?'up':'dn'}">${d>=0?'▲':'▼'} ${Math.abs(d).toFixed(0)}% ${t('vsPrev')}</small>`};
+ const opt=sel=>all.map(m=>`<option value="${m}" ${m===sel?'selected':''}>${mLab(m)}</option>`).join('');
+ const title=lang==='ar'?`صافي الربح ${fm(A.net)} ₺ — هامش ${A.pct.toFixed(1)}%`:`Net profit ${fm(A.net)} ₺ — ${A.pct.toFixed(1)}% margin`;
+ el.innerHTML=`<div class="row"><div><h1>${esc(title)}</h1><p class="sub">${mLab(S.from)} – ${mLab(S.to)} · ${t('clickCell')}</p></div><span class="sp"></span>
+ <label>${t('from')}<select id="rf">${opt(S.from)}</select></label><label>${t('to')}<select id="rt">${opt(S.to)}</select></label></div>
+ <div class="kp"><div class="k"><span>${t('sales')}</span><b>${fm(A.sales)}</b>${ch(A.sales,P.sales)}<br><small class="note">${t('avgM')} ${fm(A.sales/n)}</small></div>
+ <div class="k"><span>${t('gross')}</span><b>${fm(A.gross)}</b>${ch(A.gross,P.gross)}</div><div class="k"><span>${t('op')}</span><b>${fm(A.op)}</b>${ch(A.op,P.op)}</div>
+ <div class="k hi"><span>${t('net')}</span><b>${fm(A.net)}</b>${ch(A.net,P.net)}<br><small>${t('avgM')} ${fm(A.net/n)}</small></div><div class="k"><span>${t('texp')}</span><b>${fm(A.texp)}</b>${ch(A.texp,P.texp,-1)}</div></div>
+ <div class="card"><div class="row"><h2>${t('chart')}</h2><span class="sp"></span><div class="lgd"><span><i style="background:var(--sky)"></i>${t('sales')}</span><span><i style="background:var(--teal)"></i>${t('net')}</span></div></div><div class="fig" id="fg"><svg id="sv"></svg></div></div>
+ <div class="card" id="kpc"></div>
+ <div class="card"><div class="scroll"><table id="pl"></table></div></div>`;
+ const mk=(id,set)=>$(id).onchange=e=>{set(e.target.value);if(S.from>S.to)[S.from,S.to]=[S.to,S.from];render()};mk('#rf',v=>S.from=v);mk('#rt',v=>S.to=v);
+ const AG=ms.map(agg);kpiCard(ms,AG);
+ const row=(lab,fn,cls='',fmt=fm)=>`<tr class="${cls}"><td>${esc(lab)}</td>${AG.map(a=>`<td class="n">${fmt(fn(a))}</td>`).join('')}<td class="n">${fmt(fn(A))}</td></tr>`;
+ let h=`<thead><tr><th></th>${ms.map(m=>`<th class="n">${mLab(m)}</th>`).join('')}<th class="n">${t('total')}</th></tr></thead><tbody>`;
+ h+=`<tr class="res"><td>${t('RESULTS')}</td>${AG.map(a=>`<td class="n"><span class="tag ${a.net>=0?'g':'r'}">${a.net>=0?t('gains'):t('loss')}</span></td>`).join('')}<td class="n"><span class="tag ${A.net>=0?'g':'r'}">${A.net>=0?t('gains'):t('loss')}</span></td></tr>`;
+ h+=row(t('pct'),a=>a.pct,'',v=>v.toFixed(1)+'%')+row(t('net'),a=>a.net,'t')+row(lang==='ar'?'− مسحوبات العائلة':'− Family draws',a=>-a.draws,'')+row(lang==='ar'?'الباقي بعد مسحوبات العائلة':'Left after family draws',a=>a.after,'t')+(A.cat.writeoff?row(t('netx'),a=>a.netx,''):'')+row(t('cashp'),a=>a.cashp,'')+row(t('op'),a=>a.op,'t')+row(t('gross'),a=>a.gross,'t')+row(t('sales'),a=>a.sales,'t')+row(t('texp'),a=>a.texp,'t');
+ const used=new Set();AG.forEach(a=>Object.keys(a.cat).forEach(c=>used.add(c)));
+ const lineRow=c=>`<tr><td>${esc(cn(c))}${c==='sales'&&ms.some(isSim)?` <span class="tag g">${sx('auto')}</span>`:''}</td>${ms.map((m,i)=>c==='sales'&&isSim(m)?`<td class="n" title="Simpra · ${AG[i].simpra.checks} ${sx('checks')}">${f0(AG[i].cat[c])}${AG[i].simpra.lastDay&&AG[i].simpra.lastDay<monthEnd(m)?`<br><small class="note">${sx('partial').replace('{d}',sdLab(AG[i].simpra.lastDay))}</small>`:''}</td>`:`<td class="n c" data-m="${m}" data-c="${c}">${AG[i].cat[c]?f0(AG[i].cat[c]):'·'}</td>`).join('')}<td class="n">${f0(A.cat[c]||0)}</td></tr>`;
+ h+=`<tr class="g"><td>${t('sales')}</td>${AG.map(a=>`<td class="n">${f0(a.sales)}</td>`).join('')}<td class="n">${f0(A.sales)}</td></tr>`+lineRow('sales');
+ GROUPS.forEach(([g,ar,en])=>{const cs=CATS.filter(c=>c[1]===g&&(used.has(c[0])||c[4])).map(c=>c[0]);if(!cs.length&&!AG.some(a=>a[g]))return;
+  h+=`<tr class="g"><td>${esc(lang==='ar'?ar:en)}</td>${AG.map(a=>`<td class="n">${f0(a[g])}</td>`).join('')}<td class="n">${f0(A[g])}</td></tr>`+cs.map(lineRow).join('')});
+ h+=`<tr class="g"><td>${lang==='ar'?'مسحوبات العائلة (تُسجَّل ولا تدخل في الربح)':'Family draws (recorded, not part of profit)'}</td>${AG.map(a=>`<td class="n">${f0(a.draws)}</td>`).join('')}<td class="n">${f0(A.draws)}</td></tr>`+DRAWC.map(lineRow).join('')+row(lang==='ar'?'الباقي بعد مسحوبات العائلة':'Left after family draws',a=>a.after,'t');
+ $('#pl').innerHTML=h+'</tbody>';
+ $('#pl').onclick=e=>{const c=e.target.closest('td.c');if(c)editCell(c.dataset.m,c.dataset.c)};
+ const s=$('#sv'),fg=$('#fg');const draw=()=>{const W=fg.clientWidth,H=fg.clientHeight;if(!W)return;const pad=48,bw=(W-pad-10)/n;const mx=Math.max(1,...AG.map(a=>Math.max(a.sales,a.net))),mn=Math.min(0,...AG.map(a=>a.net));
+  const y=v=>10+(H-40)*(mx-v)/(mx-mn);let g=`<g font-size="11" fill="currentColor" opacity=".6">`;for(let i=0;i<=4;i++){const v=mn+(mx-mn)*i/4;g+=`<line x1="${pad}" x2="${W-5}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".15"/><text x="4" y="${y(v)+4}">${W<520?Math.round(v/1000)+'k':f0(v)}</text>`}g+='</g>';
+  AG.forEach((a,i)=>{const x=pad+i*bw;g+=`<rect x="${x+bw*.12}" width="${bw*.38}" y="${y(a.sales)}" height="${Math.max(0,y(0)-y(a.sales))}" fill="var(--sky)" rx="3"><title>${esc(mLab(ms[i]))}: ${f0(a.sales)}</title></rect><rect x="${x+bw*.52}" width="${bw*.38}" y="${Math.min(y(a.net),y(0))}" height="${Math.abs(y(0)-y(a.net))}" fill="${a.net<0?'var(--red)':'var(--teal)'}" rx="3"><title>${esc(mLab(ms[i]))}: ${f0(a.net)}</title></rect>`;
+   if(W>=520||i%2===0)g+=`<text x="${x+bw/2}" y="${H-12}" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">${esc(mLab(ms[i]))}</text>`});
+  s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.style.direction='ltr';s.innerHTML=g};
+ const ro=new ResizeObserver(draw);ro.observe(fg);draw()};
+const KPI=[['cogs','max',30,'تكلفة البضاعة','Cost of goods'],['rent','max',12,'الإيجار','Rent'],['otherx','max',2,'المصاريف الأخرى','Other expenses'],['staff','info',0,'الرواتب والتأمينات','Staff & insurance'],['net','min',25,'صافي الهامش','Net margin'],['cash','min',30,'الهامش النقدي','Cash margin']];
+const kv=(a,k)=>!a.sales?null:k==='cogs'?(a.cat.cogs||0)/a.sales*100:k==='rent'?(a.cat.rent||0)/a.sales*100:k==='otherx'?(a.cat.other_exp||0)/a.sales*100:k==='staff'?((a.cat.salaries||0)+(a.cat.food||0)+(a.cat.bonus||0)+(a.cat.sgk||0))/a.sales*100:k==='net'?a.pct:a.cashp/a.sales*100;
+const kc=(type,v,tg)=>v==null||type==='info'?'':type==='max'?(v<=tg?'g':v<=tg*1.15?'a':'r'):(v>=tg?'g':v>=tg*0.8?'a':'r');
+function kpiCard(ms,AG){const el=$('#kpc');if(!el)return;const TG={...Object.fromEntries(KPI.map(k=>[k[0],k[2]])),...(S.set.targets||{})};const L=lang==='ar';
+ el.innerHTML=`<div class="row"><h2 style="margin:0">${L?'المؤشرات مقابل الأهداف':'KPIs vs targets'}</h2><span class="sp"></span><div class="lgd"><span><i style="background:#d6f3e3"></i>${L?'ضمن الهدف':'on target'}</span><span><i style="background:#fff1bf"></i>${L?'قريب':'close'}</span><span><i style="background:#ffe1dd"></i>${L?'خارج الهدف':'off target'}</span></div></div>
+ <div class="scroll" style="margin-top:10px"><table><thead><tr><th>${L?'المؤشر':'KPI'}</th><th class="n">${L?'الهدف':'Target'}</th>${ms.map(m=>`<th class="n">${mLab(m)}</th>`).join('')}</tr></thead><tbody>
+ ${KPI.map(([k,type,,ar,en])=>`<tr><td><b>${L?ar:en}</b></td><td class="n">${type==='info'?'—':`${type==='max'?'≤':'≥'} <input data-tg="${k}" value="${TG[k]}" inputmode="decimal" style="width:4.2em;min-height:32px;padding:4px;text-align:end">%`}</td>${AG.map(a=>{const v=kv(a,k);const c=kc(type,v,num(TG[k]));return `<td class="n">${v==null?'·':`<span class="tag ${c}">${v.toFixed(1)}%</span>`}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>
+ <p class="note">${L?'«المصاريف الأخرى» = بند EXPENSES غير المصنّف. الأهداف قابلة للتعديل وتُحفظ.':'“Other expenses” = the unclassified EXPENSES line. Targets are editable and saved.'}</p>`;
+ el.querySelectorAll('[data-tg]').forEach(i=>i.onchange=()=>write('meta/settings',{...S.set,targets:{...(S.set.targets||{}),[i.dataset.tg]:num(i.value)}}))}
+function editCell(m,c){const lines=(S.months[m]?.lines||[]).filter(l=>l.cat===c);
+ modal(`<h2>${esc(cn(c))} — ${mLab(m)}</h2><table class="stack"><thead><tr><th>${t('amt')}</th><th>${t('note')}</th><th>${t('src')}</th><th></th></tr></thead><tbody id="ec">${lines.map(l=>`<tr data-id="${l.id}"><td><input inputmode="decimal" value="${l.amt}" data-f="amt"></td><td><input value="${esc(l.note||'')}" data-f="note"></td><td>${esc(T().srcN[l.src]||l.src||'')}</td><td><button class="btn s d" data-x>${t('del')}</button></td></tr>`).join('')}</tbody></table>
+ <div class="row" style="margin-top:12px"><button class="btn s" id="ea">${t('add')}</button><span class="sp"></span><button class="btn" id="ex">${t('cancel')}</button><button class="btn p" id="es">${t('save')}</button></div>`,md=>{
+  md.querySelector('#ea').onclick=()=>md.querySelector('#ec').insertAdjacentHTML('beforeend',`<tr data-id="${uid()}" data-new="1"><td><input inputmode="decimal" data-f="amt"></td><td><input data-f="note"></td><td>${T().srcN.manual}</td><td><button class="btn s d" data-x>${t('del')}</button></td></tr>`);
+  md.querySelector('#ec').onclick=e=>{if(e.target.matches('[data-x]'))e.target.closest('tr').remove()};
+  md.querySelector('#ex').onclick=close;
+  md.querySelector('#es').onclick=()=>{const keep=(S.months[m]?.lines||[]).filter(l=>l.cat!==c);const now=[...md.querySelectorAll('#ec tr')].map(tr=>{const o=lines.find(l=>l.id===tr.dataset.id)||{id:tr.dataset.id,cat:c,src:'manual'};const a=num(tr.querySelector('[data-f=amt]').value);return a?{...o,amt:a,note:tr.querySelector('[data-f=note]').value.trim(),src:(o.src==='excel'&&a!==o.amt)?'manual':o.src}:null}).filter(Boolean);
+   write('ledger/'+m,{m,lines:[...keep,...now]}).then(close)}})}
+/* ---------- LEDGER ---------- */
+V.ledger=el=>{const all=monthsAll();if(!S.lm)S.lm=all[all.length-1]||new Date().toISOString().slice(0,7);const m=S.lm;const lines=[...(S.months[m]?.lines||[])].sort((a,b)=>CATS.findIndex(c=>c[0]===a.cat)-CATS.findIndex(c=>c[0]===b.cat));const a=agg(m);
+ const opts=[...new Set([...all,m])].sort().map(x=>`<option value="${x}" ${x===m?'selected':''}>${mLab(x)}</option>`).join('');
+ el.innerHTML=`<div class="row"><div><h1>${t('ledT')}</h1><p class="sub">${t('ledS')}</p></div></div>
+ <div class="card"><div class="row"><label>${t('month')}<select id="lm">${opts}</select></label><button class="btn" id="nm">${t('newMonth')}</button><button class="btn" id="cr">${t('copyRec')}</button><span class="sp"></span><div class="k"><span>${t('net')}</span><b class="${a.net<0?'dn':''}">${fm(a.net)}</b></div></div></div>
+ <div class="card"><div class="scroll"><table class="stack"><thead><tr><th>${t('cat')}</th><th class="n">${t('amt')}</th><th>${t('note')}</th><th>${t('src')}</th><th></th></tr></thead><tbody id="lb">${lines.map(l=>rowL(l)).join('')}</tbody></table></div>
+ <div class="row" style="margin-top:12px"><button class="btn" id="la">${t('add')}</button><span class="sp"></span><button class="btn p" id="ls">${t('save')}</button></div></div>`;
+ $('#lm').onchange=e=>{S.lm=e.target.value;render()};
+ $('#nm').onclick=()=>{const nx=addM(all[all.length-1]||m,1);S.lm=nx;S.months[nx]=S.months[nx]||{m:nx,lines:[]};render()};
+ $('#la').onclick=()=>$('#lb').insertAdjacentHTML('beforeend',rowL({id:uid(),cat:'other_exp',amt:'',note:'',src:'manual'}));
+ $('#lb').onclick=e=>{if(e.target.matches('[data-x]'))e.target.closest('tr').remove()};
+ $('#cr').onclick=()=>{const pv=S.months[addM(m,-1)]?.lines||[];const rec=pv.filter(l=>CAT[l.cat]?.rec&&l.cat!=='sales'&&l.cat!=='cogs'&&!lines.some(x=>x.cat===l.cat));rec.forEach(l=>$('#lb').insertAdjacentHTML('beforeend',rowL({...l,id:uid(),src:'manual',note:(l.note||'')})));toast(t('copied').replace('{n}',rec.length))};
+ $('#ls').onclick=()=>{const out=[...$('#lb').querySelectorAll('tr')].map(tr=>{const o=lines.find(l=>l.id===tr.dataset.id)||{id:tr.dataset.id,src:'manual'};const amt=num(tr.querySelector('[data-f=amt]').value);if(!amt)return null;const cat=tr.querySelector('[data-f=cat]').value;const note=tr.querySelector('[data-f=note]').value.trim();const ch=amt!==o.amt||cat!==o.cat;return{...o,cat,amt,note,src:o.src==='excel'&&ch?'manual':o.src}}).filter(Boolean);write('ledger/'+m,{m,lines:out})}};
+const rowL=l=>`<tr data-id="${esc(l.id)}"><td><select data-f="cat">${catOpts(l.cat)}</select></td><td class="n"><input inputmode="decimal" data-f="amt" value="${esc(l.amt)}" style="width:9em;text-align:end"></td><td><input data-f="note" value="${esc(l.note||'')}" placeholder="${esc(l.vendor||'')}"></td><td><span class="tag">${esc(T().srcN[l.src]||l.src||'')}</span></td><td><button class="btn s d" data-x>${t('del')}</button></td></tr>`;
+/* ---------- ENTRY: invoices, expenses, purchases ---------- */
+const PAYS=[['cash','نقداً','Cash'],['card','بطاقة/POS','Card'],['bank','تحويل بنكي','Bank transfer'],['cc','بطاقة ائتمان','Credit card']];
+const emptyInv=()=>({vendor:'',date:new Date().toISOString().slice(0,10),no:'',total:'',vat:'',pay:'bank',kind:'purchase',lines:[{desc:'',amt:'',cat:'cogs'}]});
+V.invoices=el=>{if(!S.inv)S.inv=emptyInv();const I=S.inv;const L=lang==='ar';
+ const m=S.em||(S.lm||new Date().toISOString().slice(0,7));const recent=(S.months[m]?.lines||[]).filter(l=>l.src==='invoice'||l.src==='manual').slice().reverse();
+ const opts=[...new Set([...monthsAll(),m,new Date().toISOString().slice(0,7)])].sort().map(x=>`<option value="${x}" ${x===m?'selected':''}>${mLab(x)}</option>`).join('');
+ el.innerHTML=`<h1>${t('invT')}</h1><p class="sub">${t('invS')}</p>
+ <div class="card"><div class="row"><label class="btn p" style="display:inline-flex;align-items:center">📷 ${t('pick')}<input type="file" id="ifi" accept="image/*" capture="environment" multiple hidden></label><button class="btn" id="inew">${L?'إدخال يدوي جديد':'New manual entry'}</button><span id="ist" class="note">${sample?'':t('noAI')}</span></div></div>
+ <div class="card"><div class="grid">
+  <label>${L?'النوع':'Type'}<select id="ik"><option value="purchase" ${I.kind==='purchase'?'selected':''}>${L?'مشتريات بضاعة (تكلفة)':'Stock purchase (COGS)'}</option><option value="expense" ${I.kind==='expense'?'selected':''}>${L?'مصروف':'Expense'}</option></select></label>
+  <label>${t('vendor')}<input id="iv" value="${esc(I.vendor)}"></label><label>${t('date')}<input id="id" type="date" value="${esc(I.date)}"></label><label>${t('invNo')}<input id="ino" value="${esc(I.no)}"></label>
+  <label>${t('total')} ₺<input id="itot" value="${esc(I.total)}" inputmode="decimal"></label><label>${t('vat')} ₺<input id="ivat" value="${esc(I.vat)}" inputmode="decimal"></label>
+  <label>${L?'طريقة الدفع':'Paid by'}<select id="ipay">${PAYS.map(p=>`<option value="${p[0]}" ${I.pay===p[0]?'selected':''}>${L?p[1]:p[2]}</option>`).join('')}</select></label></div>
+ <p class="err" id="idup"></p><h2 style="margin-top:14px">${t('lines')}</h2>
+ <table class="stack"><thead><tr><th>${t('note')}</th><th>${t('cat')}</th><th class="n">${t('amt')}</th><th></th></tr></thead><tbody id="il">${I.lines.map((l,i)=>`<tr><td><input data-i="${i}" data-f="desc" value="${esc(l.desc)}"></td><td><select data-i="${i}" data-f="cat">${catOpts(l.cat)}</select></td><td class="n"><input data-i="${i}" data-f="amt" value="${esc(l.amt)}" inputmode="decimal" style="width:8em;text-align:end"></td><td><button class="btn s d" data-x="${i}">${t('del')}</button></td></tr>`).join('')}</tbody></table>
+ <div class="row" style="margin-top:10px"><button class="btn s" id="iadd">${t('add')}</button><span class="note" id="isum"></span><span class="sp"></span><button class="btn" id="ic">${t('cancel')}</button><button class="btn p" id="isv">${t('saveInv')}</button></div></div>
+ <div class="card"><div class="row"><h2 style="margin:0">${L?'آخر الإدخالات':'Latest entries'}</h2><span class="sp"></span><select id="iem">${opts}</select></div>
+ ${recent.length?`<table class="stack" style="margin-top:10px"><thead><tr><th>${t('date')}</th><th>${t('vendor')}</th><th>${t('cat')}</th><th class="n">${t('amt')}</th><th>${t('src')}</th><th></th></tr></thead><tbody>${recent.map(l=>`<tr><td>${esc(l.date||'')}</td><td>${esc(l.vendor||l.note||'')}</td><td>${esc(cn(l.cat))}</td><td class="n">${f0(l.amt)}</td><td><span class="tag">${esc(T().srcN[l.src]||'')}</span></td><td><button class="btn s d" data-rmid="${esc(l.id)}">${t('del')}</button></td></tr>`).join('')}</tbody></table>`:`<p class="note">${L?'لا إدخالات في هذا الشهر بعد.':'No entries this month yet.'}</p>`}</div>`;
+ const pull=()=>{I.kind=$('#ik').value;I.vendor=$('#iv').value;I.date=$('#id').value;I.no=$('#ino').value;I.total=$('#itot').value;I.vat=$('#ivat').value;I.pay=$('#ipay').value;
+  $('#il').querySelectorAll('[data-i]').forEach(x=>{const l=I.lines[+x.dataset.i];if(l)l[x.dataset.f]=x.value})};
+ const sum=()=>{pull();const s=I.lines.reduce((a,l)=>a+num(l.amt),0);const tot=num(I.total);$('#isum').textContent=`Σ ${f0(s)}${tot?' / '+f0(tot):''}${tot&&Math.abs(s-tot)>1?(L?' — المجموع لا يطابق الإجمالي':' — lines do not match the total'):''}`;
+  const mm=/^\d{4}-\d{2}/.test(I.date)?I.date.slice(0,7):m;$('#idup').textContent=I.no&&(S.months[mm]?.lines||[]).some(l=>l.invNo===I.no&&l.vendor===I.vendor)?t('dupInv'):''};
+ sum();el.querySelector('.card+.card').addEventListener('input',sum);
+ $('#ik').onchange=()=>{pull();const c=I.kind==='purchase'?'cogs':'other_exp';I.lines.forEach(l=>{if(l.cat==='cogs'||l.cat==='other_exp')l.cat=c});render()};
+ $('#iadd').onclick=()=>{pull();I.lines.push({desc:'',amt:'',cat:I.kind==='purchase'?'cogs':'other_exp'});render()};
+ $('#il').onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;pull();I.lines.splice(+b.dataset.x,1);if(!I.lines.length)I.lines.push({desc:'',amt:'',cat:'cogs'});render()};
+ $('#ifi').onchange=e=>readInv([...e.target.files]);$('#inew').onclick=()=>{S.inv=emptyInv();render()};$('#ic').onclick=()=>{S.inv=emptyInv();render()};
+ $('#iem').onchange=e=>{S.em=e.target.value;render()};
+ el.querySelectorAll('[data-rmid]').forEach(b=>b.onclick=()=>{const ls=(S.months[m]?.lines||[]).filter(l=>l.id!==b.dataset.rmid);write('ledger/'+m,{m,lines:ls})});
+ $('#isv').onclick=()=>{pull();const d=I.date;const mm=/^\d{4}-\d{2}/.test(d)?d.slice(0,7):m;const v=I.vendor.trim();
+  const add=I.lines.map(l=>({id:uid(),cat:l.cat,amt:num(l.amt),note:(l.desc||'').trim(),src:sample&&S.invAI?'invoice':'manual',vendor:v,invNo:I.no.trim(),date:d,pay:I.pay,vat:num(I.vat)})).filter(l=>l.amt);
+  if(!add.length)return toast(L?'أدخل مبلغاً واحداً على الأقل':'Enter at least one amount');
+  write('ledger/'+mm,{m:mm,lines:[...(S.months[mm]?.lines||[]),...add]}).then(()=>{S.inv=emptyInv();S.invAI=false;S.em=mm;render()})}};
+async function readInv(files){if(!files.length)return;if(!sample)return toast(t('noAI'));$('#ist').textContent=t('reading');
+ const keys=CATS.filter(c=>!['sales','depreciation','writeoff'].includes(c[0])).map(c=>c[0]+' = '+c[3]).join('; ');
+ const prompt=`You read Turkish café supplier invoices / receipts (e-fatura, e-arşiv, fiş). Return ONLY JSON: {"kind":"purchase"|"expense","vendor":string,"date":"YYYY-MM-DD","invoice_no":string,"total":number,"vat":number,"lines":[{"desc":string,"amount":number,"cat":string}]}. Amounts in TL as plain numbers, VAT included (KDV dahil). Group items into a few meaningful lines; line amounts must add up to the total. cat must be one of: ${keys}. Ingredients, coffee, milk, desserts for resale, cups and packaging = cogs (kind purchase). Cleaning = hygiene. Utilities, rent, services = their categories (kind expense). If unreadable, return {"error":"why"}.`;
+ try{const r=await sample(prompt,{images:files,modelTier:'default'});const tx=r.text||'';const j=JSON.parse(tx.slice(tx.indexOf('{'),tx.lastIndexOf('}')+1));if(j.error)throw new Error(j.error);
+  S.inv={kind:j.kind==='expense'?'expense':'purchase',vendor:String(j.vendor||''),date:String(j.date||'').slice(0,10),no:String(j.invoice_no||''),total:num(j.total)||'',vat:num(j.vat)||'',pay:'bank',lines:(j.lines||[]).map(l=>({desc:String(l.desc||''),amt:num(l.amount),cat:CAT[l.cat]?l.cat:'other_exp'}))};
+  if(!S.inv.lines.length)S.inv.lines=[{desc:'',amt:S.inv.total,cat:'cogs'}];S.invAI=true;render()}
+ catch(e){$('#ist').textContent=(e&&(e.message||e.code))||'error'}}
+/* ---------- BANK ---------- */
+const RULES=[[/kira/i,'rent'],[/elektrik|enerjisa|ck enerji|bedaş|bedas|aydem/i,'electricity'],[/iski|su idaresi|\bsu\b/i,'water'],[/igdaş|igdas|doğalgaz|dogalgaz/i,'gas'],[/telekom|turkcell|vodafone|superonline|türksat|internet/i,'internet'],[/sgk|sosyal güvenlik/i,'sgk'],[/maaş|maas|ücret|ucret/i,'salaries'],[/kredi kart|kart borc|kart ödeme|ekstre/i,'card_pay'],[/kredi taksit|taksit ödeme|kredi ödeme|kredi geri/i,'loan_pay'],[/gib|vergi|kdv|muhtasar|stopaj|damga/i,'withholding'],[/aidat|yönetim/i,'aidat'],[/virman|kendi hesab|hesaplar arası/i,'transfer'],[/migros|metro|a101|bim|şok|carrefour|makro/i,'cogs'],[/komisyon|pos ücret|pos komisyon/i,'pos'],[/muhasebe|mali müşavir/i,'accounting']];
+const guess=(d,a)=>{for(const[re,c]of RULES)if(re.test(d))return c;return a>0?'income':'other_exp'};
+V.bank=el=>{const B=S.bank;const saved=Object.entries(S.banks).sort((a,b)=>(b[1].at||'').localeCompare(a[1].at||''));
+ el.innerHTML=`<h1>${t('bankT')}</h1><p class="sub">${t('bankS')}</p><div class="card"><label class="btn p" style="display:inline-flex;align-items:center">${t('pickX')}<input type="file" id="bfi" accept=".xlsx,.xls,.csv" hidden></label> <span id="bst" class="note"></span>
+ ${saved.length?`<div style="margin-top:12px"><b>${t('savedImp')}</b> ${saved.map(([id,b])=>`<button class="btn s" data-open="${esc(id)}">${esc(b.name)} · ${b.rows.length}</button>`).join(' ')}</div>`:''}</div><div id="bres"></div>`;
+ $('#bfi').onchange=e=>readBank(e.target.files[0]);
+ el.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{const x=S.banks[b.dataset.open];S.bank={id:b.dataset.open,name:x.name,rows:x.rows.map(r=>({...r}))};render()});
+ if(B&&B.rows)showBank();else if(B&&B.raw)mapBank()};
+function readBank(f){if(!f)return;if(!window.XLSX)return toast('XLSX library not loaded');const r=new FileReader();r.onload=()=>{try{const wb=XLSX.read(r.result,{type:'array',cellDates:true});const ws=wb.Sheets[wb.SheetNames[0]];const raw=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true});
+ let hi=0,best=0;raw.slice(0,40).forEach((row,i)=>{const s=row.filter(v=>v!=='').length;const kw=row.join(' ').toLowerCase();const sc=s+(/(tarih|date|açıklama|aciklama|description|tutar|amount|borç|alacak|debit|credit)/.test(kw)?10:0);if(sc>best){best=sc;hi=i}});
+ const head=raw[hi].map(String);const find=re=>head.findIndex(h=>re.test(h.toLowerCase()));
+ S.bank={name:f.name,raw,hi,map:{date:find(/tarih|date/),desc:find(/açıklama|aciklama|description|detay|işlem|islem/),amt:find(/^tutar|amount|işlem tutarı/),out:find(/borç|borc|debit|çıkan/),in:find(/alacak|credit|giren/)}};mapBank()}catch(e){toast(e.message)}};r.readAsArrayBuffer(f)}
+function mapBank(){const B=S.bank;const head=B.raw[B.hi].map(String);const sel=(k,lab)=>`<label>${lab}<select data-k="${k}"><option value="-1">${t('none')}</option>${head.map((h,i)=>`<option value="${i}" ${B.map[k]===i?'selected':''}>${esc(h||('#'+(i+1)))}</option>`).join('')}</select></label>`;
+ $('#bres').innerHTML=`<div class="card"><div class="grid">${sel('date',t('colDate'))}${sel('desc',t('colDesc'))}${sel('amt',t('colAmt'))}${sel('out',t('colOut'))}${sel('in',t('colIn'))}</div><div class="row" style="margin-top:12px"><span class="sp"></span><button class="btn p" id="bap">${t('apply')}</button></div></div>`;
+ $('#bres').querySelectorAll('[data-k]').forEach(s=>s.onchange=()=>B.map[s.dataset.k]=+s.value);
+ $('#bap').onclick=()=>{const M=B.map;const toD=v=>{if(v instanceof Date)return v.toISOString().slice(0,10);const s=String(v).trim();let q=s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})/);if(q)return `${q[3]}-${q[2].padStart(2,'0')}-${q[1].padStart(2,'0')}`;q=s.match(/^(\d{4})-(\d{2})-(\d{2})/);return q?q[0]:''};
+  const rows=B.raw.slice(B.hi+1).map(r=>{const d=toD(r[M.date]);let a=M.amt>=0?num(r[M.amt]):num(r[M.in])-Math.abs(num(r[M.out]));const desc=String(r[M.desc]??'').trim().slice(0,120);return d&&a?{d,desc,a,c:guess(desc,a),p:a<0}:null}).filter(Boolean).slice(0,1200);
+  S.bank={name:B.name,rows};showBank();
+  if(db){const id=uid();S.bank.id=id;write('banks/'+id,{name:B.name,at:new Date().toISOString(),rows})}}}
+function showBank(){const B=S.bank;const R=B.rows;const inS=R.filter(r=>r.a>0).reduce((s,r)=>s+r.a,0),outS=R.filter(r=>r.a<0).reduce((s,r)=>s-r.a,0);
+ const byC={};R.forEach(r=>{byC[r.c]=(byC[r.c]||0)+r.a});
+ $('#bres').innerHTML=`<div class="kp"><div class="k"><span>${t('rows')}</span><b>${R.length}</b></div><div class="k"><span>${t('inT')}</span><b class="up">${f0(inS)}</b></div><div class="k"><span>${t('outT')}</span><b class="dn">${f0(outS)}</b></div></div>
+ <div class="card"><h2>${t('byCat')}</h2>${Object.entries(byC).sort((a,b)=>a[1]-b[1]).map(([c,v])=>{const w=Math.min(100,Math.abs(v)/Math.max(inS,outS,1)*100);return `<div class="row" style="margin:6px 0"><span style="width:14em">${esc(cn(c))}</span><span style="flex:1;background:var(--line);border-radius:6px;height:12px"><i style="display:block;height:12px;border-radius:6px;width:${w}%;background:${v<0?'var(--teal)':'var(--grn)'}"></i></span><b style="width:8em;text-align:end">${fm(v)}</b></div>`}).join('')}</div>
+ <div class="card"><div class="row"><button class="btn" id="bai" ${sample?'':'disabled'}>${t('aiCat')}</button><span class="sp"></span><button class="btn p" id="bpo">${t('post')}</button></div><p class="note">${t('dblWarn')}</p>
+ <div class="scroll" style="max-height:520px;overflow:auto"><table><thead><tr><th>✓</th><th>${t('date')}</th><th>${t('note')}</th><th class="n">${t('amt')}</th><th>${t('cat')}</th></tr></thead><tbody id="bt">${R.map((r,i)=>`<tr><td><input type="checkbox" data-p="${i}" ${r.p?'checked':''} style="min-height:auto"></td><td>${esc(r.d)}</td><td style="white-space:normal;max-width:380px">${esc(r.desc)}</td><td class="n ${r.a<0?'dn':'up'}">${fm(r.a)}</td><td><select data-c="${i}">${catOpts(r.c,1)}</select></td></tr>`).join('')}</tbody></table></div></div>`;
+ const persist=()=>{if(db&&B.id){clearTimeout(persist.t);persist.t=setTimeout(()=>write('banks/'+B.id,{name:B.name,at:new Date().toISOString(),rows:R}),1200)}};
+ $('#bt').onchange=e=>{const s=e.target;if(s.dataset.c!==undefined){R[+s.dataset.c].c=s.value;R[+s.dataset.c].p=!!CAT[s.value]&&R[+s.dataset.c].a<0;showBank();persist()}else if(s.dataset.p!==undefined){R[+s.dataset.p].p=s.checked;persist()}};
+ $('#bai').onclick=async()=>{const b=$('#bai');b.disabled=true;b.textContent=t('asking');try{const keys=[...CATS.map(c=>c[0]+'='+c[3]),...BANKX.map(x=>x[0]+'='+x[2])].join('; ');
+  for(let i=0;i<R.length;i+=80){const part=R.slice(i,i+80).map((r,j)=>({i:i+j,d:r.desc.slice(0,90),a:r.a}));const res=await sample(`Categorise Turkish café bank transactions. Categories: ${keys}. Positive amounts are deposits (card sales settlements = income). Return ONLY JSON array [{"i":n,"c":"key"}].\n`+JSON.stringify(part),{modelTier:'quick'});const tx=res.text||'';const arr=JSON.parse(tx.slice(tx.indexOf('['),tx.lastIndexOf(']')+1));arr.forEach(o=>{const r=R[o.i];if(r&&(CAT[o.c]||BANKX.some(x=>x[0]===o.c))){r.c=o.c;r.p=!!CAT[o.c]&&r.a<0}})}
+  showBank();persist()}catch(e){toast(e.message||e.code);b.disabled=false;b.textContent=t('aiCat')}};
+ $('#bpo').onclick=async()=>{const grp={};R.filter(r=>r.p&&CAT[r.c]).forEach(r=>{const m=r.d.slice(0,7);const k=m+'|'+r.c;grp[k]=(grp[k]||0)+Math.abs(r.a)});const byM={};Object.entries(grp).forEach(([k,v])=>{const[m,c]=k.split('|');(byM[m]=byM[m]||[]).push({id:uid(),cat:c,amt:Math.round(v*100)/100,note:B.name,src:'bank'})});
+  for(const[m,add]of Object.entries(byM))await write('ledger/'+m,{m,lines:[...(S.months[m]?.lines||[]).filter(l=>!(l.src==='bank'&&l.note===B.name)),...add]});
+  R.forEach(r=>r.p=false);persist();toast(t('posted').replace('{n}',Object.keys(grp).length))}}
+/* ---------- DEBTS ---------- */
+function simDebts(list,extra,months,startM){const D=list.map(d=>({...d,b:num(d.bal),r:num(d.rate)/100}));const out=[];let freeM=null;const totInt0={};
+ for(let i=0;i<months;i++){let pay=0,int=0,prin=0;D.forEach(d=>{if(d.b<=0.5||(d.startI&&i<d.startI))return;const it=d.b*d.r;if(d.mode==='bullet'){const mi=d.dueDate?((+d.dueDate.slice(0,4)-2027)*12+(+d.dueDate.slice(5,7))-1):-1;let p=it;if(i===mi)p=d.b+it;d.b=d.b+it-p;int+=it;pay+=p;prin+=p-it;totInt0[d.id]=(totInt0[d.id]||0)+it;return}let p=d.kind==='card'?Math.max(num(d.planned),d.b*num(d.minp||5)/100):num(d.inst);if(!p)p=d.b+it;p=Math.min(p,d.b+it);d.b=d.b+it-p;int+=it;pay+=p;prin+=p-it;totInt0[d.id]=(totInt0[d.id]||0)+it});
+  let x=extra;D.filter(d=>d.b>0.5&&!(d.startI&&i<d.startI)&&d.mode!=='bullet').sort((a,b)=>b.r-a.r).forEach(d=>{if(x<=0)return;const p=Math.min(x,d.b);d.b-=p;x-=p;pay+=p;prin+=p});
+  const bal=D.reduce((s,d)=>s+Math.max(0,d.b),0);out.push({pay,int,prin,bal});if(bal<1&&freeM===null)freeM=i}
+ return{out,freeM,D}}
+V.debts=el=>{const L=Object.entries(S.debts).map(([id,d])=>({id,...d}));const ex=num(S.set.extra||0);const sim=simDebts(L,0,36),simX=simDebts(L,ex,36);
+ const tot=L.reduce((s,d)=>s+num(d.bal),0),mon=sim.out[0]?.pay||0,int27=sim.out.slice(0,12).reduce((s,o)=>s+o.int,0),intAll=sim.out.reduce((s,o)=>s+o.int,0),intAllX=simX.out.reduce((s,o)=>s+o.int,0);
+ const fr=s=>s.freeM===null?t('never'):mLab(addM('2027-01',s.freeM));
+ el.innerHTML=`<h1>${t('debtT')}</h1><p class="sub">${t('debtS')}</p>${helpBox('debts')}<div class="row" style="margin:14px 0"><button class="btn p" id="al">${t('addLoan')}</button><button class="btn p" id="ac">${t('addCard')}</button></div>
+ ${L.length?`<div class="kp"><div class="k hi"><span>${t('totDebt')}</span><b>${f0(tot)}</b></div><div class="k"><span>${t('monthly')}</span><b>${f0(mon)}</b></div><div class="k"><span>${t('intYear')}</span><b class="dn">${f0(int27)}</b></div><div class="k"><span>${t('freeOn')}</span><b>${fr(sim)}</b></div></div>
+ <div class="card"><table class="stack"><thead><tr><th>${t('name')}</th><th>${t('kind')}</th><th class="n">${t('bal')}</th><th class="n">${t('rate')}</th><th class="n">${t('monthly')}</th><th></th></tr></thead><tbody>${L.sort((a,b)=>num(b.rate)-num(a.rate)).map(d=>`<tr><td><b>${esc(NM(d))}</b> <span class="note">${esc(BK(d)||'')}</span></td><td>${d.kind==='card'?t('card'):t('loan')}</td><td class="n">${f0(d.bal)}</td><td class="n">${esc(d.rate)}%</td><td class="n">${f0(d.kind==='card'?Math.max(num(d.planned),num(d.bal)*num(d.minp||5)/100):d.inst)}</td><td><button class="btn s" data-e="${esc(d.id)}">✎</button></td></tr>`).join('')}</tbody></table><p class="note">${t('avalanche')}</p></div>
+ <div class="card"><label style="max-width:320px">${t('extra')}<input id="dx" inputmode="decimal" value="${ex||''}"></label><p>${t('freeOn')}: <b>${fr(simX)}</b> ${ex&&intAll>intAllX?` · <span class="up">${t('saves').replace('{x}',f0(intAll-intAllX)+' ₺')}</span>`:''}</p></div>`:`<div class="card">${t('noDebts')}</div>`}`;
+ $('#al').onclick=()=>editDebt({kind:'loan'});$('#ac').onclick=()=>editDebt({kind:'card'});
+ el.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>editDebt({id:b.dataset.e,...S.debts[b.dataset.e]}));
+ const dx=$('#dx');if(dx)dx.onchange=()=>write('meta/settings',{...S.set,extra:num(dx.value)})};
+function editDebt(d){const card=d.kind==='card';const f=(k,lab,v)=>`<label>${lab}<input data-k="${k}" value="${esc(v??'')}" ${k==='name'||k==='bank'?'':'inputmode="decimal"'}></label>`;
+ modal(`<h2>${card?t('card'):t('loan')}</h2><div class="grid">${f('name',t('name'),d.name)}${f('bank',t('bankN'),d.bank)}${f('bal',t('bal'),d.bal)}${f('rate',t('rate'),d.rate)}${card?f('limit',t('limit'),d.limit)+f('minp',t('minp'),d.minp??5)+f('planned',t('plannedPay'),d.planned):`<label>${lang==='ar'?'طريقة السداد':'Repayment'}<select data-k="mode"><option value="inst">${lang==='ar'?'أقساط شهرية':'Monthly installments'}</option><option value="bullet" ${d.mode==='bullet'?'selected':''}>${lang==='ar'?'دفعة واحدة في تاريخ الاستحقاق':'One payment on the due date'}</option></select></label><label>${lang==='ar'?'تاريخ الدفعة الواحدة':'One-payment date'}<input data-k="dueDate" type="date" value="${esc(d.dueDate||'')}"></label>`+f('inst',t('inst'),d.inst)+f('left',t('left'),d.left)}${f('due',t('due'),d.due)}<label>${lang==='ar'?'آخر قسط (شهر)':'Last payment (month)'}<input data-k="end" type="month" value="${esc(d.end||'')}"></label></div>
+ <p class="note">${lang==='ar'?'يوم الاستحقاق وآخر قسط يضعان الأقساط تلقائياً في «التدفق النقدي» و«خطة 2027».':'Due day and last payment put the installments automatically into “Cash flow” and the “2027 plan”.'}</p>
+ <div class="row" style="margin-top:14px">${d.id?`<button class="btn d" id="dd">${t('del')}</button>`:''}<span class="sp"></span><button class="btn" id="dc">${t('cancel')}</button><button class="btn p" id="ds">${t('save')}</button></div>`,md=>{
+  md.querySelector('#dc').onclick=close;const dd=md.querySelector('#dd');if(dd)dd.onclick=()=>delDoc('debts/'+d.id).then(close);
+  md.querySelector('#ds').onclick=()=>{const o={kind:d.kind};if(d.intQ)o.intQ=1;if(d.en)o.en=d.en;if(d.note)o.note=d.note;md.querySelectorAll('[data-k]').forEach(i=>o[i.dataset.k]=['name','bank','end','mode','dueDate'].includes(i.dataset.k)?i.value.trim():num(i.value));if(!o.name)return;write('debts/'+(d.id||uid()),o).then(close)}})}
+/* ---------- PLAN ---------- */
+function baseline(n){const all=monthsAll();const ms=all.slice(-n);const A=sumA(ms);const k=ms.length||1;const dep=ms.length?(agg(ms[ms.length-1]).cat.depreciation||0):0;
+ return{ms,sales:A.sales/k,cogsPct:A.sales?(A.cat.cogs||0)/A.sales:.32,staff:((A.cat.salaries||0)+(A.cat.food||0)+(A.cat.bonus||0)+(A.cat.sgk||0))/k,opex:(A.opex-(A.cat.depreciation||0)-(A.cat.rent||0))/k+(()=>{for(let i=all.length-1;i>=0;i--){const r=agg(all[i]).cat.rent;if(r)return r}return 0})(),taxes:(A.taxes-(A.cat.sgk||0))/k,other:(A.other-(A.cat.writeoff||0))/k,dep}}
+function planStart(){try{const C=cashSet();if(C.openDate&&C.openDate<='2026-12-31'){const P=projCash({...C,from:C.openDate,to:'2026-12-31'});if(P.days.length)return P.days[P.days.length-1].bal}}catch(e){}return num(S.set.cash)}
+function runPlan(items,P,shift=0){const b=baseline(P.n);const M=range('2027-01','2027-12');const debts=Object.entries(S.debts).map(([id,d])=>({id,...d}));
+ items.forEach((it,j)=>{if(it.t==='equip'&&it.pay==='loan'){const r=num(it.lr)/100,n=Math.max(1,num(it.lm)),pv=num(it.price);const inst=r?pv*r/(1-Math.pow(1+r,-n)):pv/n;debts.push({id:'eq'+j,kind:'loan',bal:pv,rate:num(it.lr),inst,startI:num(it.start)-1+shift})}});
+ const ds=simDebts(debts,num(P.extra),12);let cum=planStart();const rows=[];const extM={};const XK=['card','supplier','draw','other','in'];try{expandOb('2027-01-01','2027-12-31','2027-01-01').forEach(o=>{if(o.auto||!XK.includes(o.kind))return;const k=o.d.slice(0,7);extM[k]=(extM[k]||0)+o.amt})}catch(e){}
+ M.forEach((m,i)=>{const mo=i+1;const on=it=>mo>=num(it.start||1)+shift;let sales=b.sales*(1+num(P.g)/100*mo/12);let staff=b.staff,opex=b.opex,dep=b.dep,capex=0;
+  items.forEach(it=>{if(it.t==='sales'&&on(it))sales*=1+num(it.pct)/100});
+  items.forEach(it=>{if(!on(it)&&it.t!=='one')return;if(it.t==='hire')staff+=num(it.n||1)*num(it.sal)*(1+num(it.emp)/100);if(it.t==='exp')opex+=num(it.amt);if(it.t==='equip'){sales+=num(it.xs);dep+=num(it.price)/(Math.max(1,num(it.life))*12);if(it.pay!=='loan'&&mo===num(it.start)+shift)capex+=num(it.price)}if(it.t==='one'&&mo===num(it.start)+shift)capex+=num(it.amt)});
+  const cogs=sales*b.cogsPct,taxes=b.taxes*(b.sales?sales/b.sales:1);const d=ds.out[i];const net=sales-cogs-staff-opex-taxes-b.other-dep-d.int;const ext=extM[m]||0;const cash=net+dep-d.prin-capex+ext;cum+=cash;
+  rows.push({m,sales,net,cash,cum,ext,int:d.int,prin:d.prin,debt:d.bal,capex,fixed:staff+opex})});
+ return{b,rows,netY:rows.reduce((s,r)=>s+r.net,0),minC:Math.min(...rows.map(r=>r.cum)),endC:rows[11].cum,debtEnd:rows[11].debt,fixed:rows[0].fixed}}
+function verdict(P){const items=P.items;const base=runPlan([],P),sc=runPlan(items,P);const reserve=num(S.set.reserve??1)*base.fixed;const L=lang==='ar';
+ if(!items.length)return null;const dNet=sc.netY-base.netY;const monthlyCost=(sc.rows[11].fixed-base.rows[11].fixed);
+ if(sc.minC<reserve){for(let d=1;d<12;d++){const r=runPlan(items,P,d);if(r.minC>=reserve)return{c:'wait',h:t('vWait'),w:L?`النقد ينزل إلى ${f0(sc.minC)} ₺، أقل من احتياطي الأمان ${f0(reserve)} ₺. إن أخّرت البدء ${d} ${d===1?'شهراً':'أشهر'} يبقى أدنى رصيد ${f0(r.minC)} ₺.`:`Cash falls to ${f0(sc.minC)} ₺, below the ${f0(reserve)} ₺ safety reserve. Starting ${d} month(s) later keeps the lowest balance at ${f0(r.minC)} ₺.`}}
+  return{c:'no',h:t('vNo'),w:L?`حتى مع التأجيل ينزل النقد تحت احتياطي الأمان (${f0(reserve)} ₺). فكّر بتمويل أطول أو بمبلغ أصغر.`:`Even postponed, cash drops below the safety reserve (${f0(reserve)} ₺). Consider longer financing or a smaller amount.`}}
+ if(dNet>=0)return{c:'go',h:t('vGo'),w:L?`يزيد صافي ربح 2027 بمقدار ${f0(dNet)} ₺ ويبقى أدنى رصيد نقدي ${f0(sc.minC)} ₺ فوق الاحتياطي.`:`Adds ${f0(dNet)} ₺ to 2027 net profit and the lowest cash balance stays at ${f0(sc.minC)} ₺, above the reserve.`};
+ const need=monthlyCost>0&&base.b.cogsPct<1?monthlyCost/(1-base.b.cogsPct):0;
+ return{c:'go care',h:t('vCare'),w:L?`السيولة تكفي، لكن صافي ربح 2027 ينقص ${f0(-dNet)} ₺.${need?` لتغطية التكلفة تحتاج مبيعات إضافية نحو ${f0(need)} ₺ شهرياً.`:''}`:`Cash is sufficient, but 2027 net profit falls by ${f0(-dNet)} ₺.${need?` To cover it you need about ${f0(need)} ₺ more sales a month.`:''}`}}
+V.plan=el=>{const P=S.plan;const base=runPlan([],P),sc=runPlan(P.items,P);const v=verdict(P);const b=base.b;
+ const it=(x,i)=>{const f=(k,lab,type='')=>`<label>${lab}<input data-i="${i}" data-k="${k}" value="${esc(x[k]??'')}" ${type}></label>`;const mo=`<label>${t('start')}<select data-i="${i}" data-k="start">${T().mm.map((n,j)=>`<option value="${j+1}" ${num(x.start||1)===j+1?'selected':''}>${n}</option>`).join('')}</select></label>`;
+  const hd={hire:t('hire'),equip:t('equip'),sales:t('salesCh'),exp:t('expM'),one:t('oneOff')}[x.t];
+  const body=x.t==='hire'?f('n',t('count'))+f('sal',t('salary'))+f('emp',t('emp'))+mo:x.t==='equip'?f('label',t('label'))+f('price',t('price'))+`<label>${t('pay')}<select data-i="${i}" data-k="pay"><option value="cash">${t('cashP')}</option><option value="loan" ${x.pay==='loan'?'selected':''}>${t('loanP')}</option></select></label>`+(x.pay==='loan'?f('lm',t('lm'))+f('lr',t('lr')):'')+f('xs',t('xs'))+f('life',t('life'))+mo:x.t==='sales'?f('pct',t('pctCh'))+mo:x.t==='exp'?f('label',t('label'))+f('amt',t('amt'))+mo:f('label',t('label'))+f('amt',t('amt'))+mo;
+  return `<div class="card"><div class="row"><b>${esc(hd)}</b><span class="sp"></span><button class="btn s d" data-rm="${i}">${t('del')}</button></div><div class="grid">${body}</div></div>`};
+ const sv=Object.entries(S.scen);
+ el.innerHTML=`<h1>${t('planT')}</h1><p class="sub">${t('planS')}</p>${helpBox('plan')}
+ ${v?`<div class="verdict ${v.c.split(' ')[0]==='go'&&v.c.includes('care')?'wait':v.c}"><b>${esc(v.h)}</b><span>${esc(v.w)}</span></div>`:''}
+ <div class="kp"><div class="k hi"><span>${t('netY')}</span><b>${fm(sc.netY)}</b>${P.items.length?`<small class="${sc.netY>=base.netY?'up':'dn'}">${t('base')}: ${fm(base.netY)}</small>`:''}</div><div class="k"><span>${t('minCash')}</span><b class="${sc.minC<0?'dn':''}">${fm(sc.minC)}</b></div><div class="k"><span>${t('endCash')}</span><b>${fm(sc.endC)}</b></div><div class="k"><span>${t('debtEnd')}</span><b>${f0(sc.debtEnd)}</b></div></div>
+ <div class="card"><div class="row"><h2>${t('cumCash')}</h2><span class="sp"></span><div class="lgd"><span><i style="background:var(--sky)"></i>${t('base')}</span><span><i style="background:var(--teal)"></i>${t('scen')}</span><span><i style="background:var(--red)"></i>${lang==='ar'?'الاحتياطي':'Reserve'}</span></div></div><div class="fig" id="pf"><svg id="ps"></svg></div></div>
+ <div class="card"><div class="grid"><label>${t('baseN')}<select id="pn">${[3,6,12].map(n=>`<option ${P.n===n?'selected':''} value="${n}">${n} ${t('mths')}</option>`).join('')}</select></label><label>${t('growth')}<input id="pg" inputmode="decimal" value="${P.g}"></label><label>${t('cash')}<input id="pc" inputmode="decimal" value="${Math.round(planStart())}" readonly title="${lang==='ar'?'من تبويب التدفق النقدي (31/12/2026)':'From the Cash flow tab (31 Dec 2026)'}"></label><label>${t('reserveM')}<input id="pr" inputmode="decimal" value="${S.set.reserve??1}"></label><label>${t('extra')}<input id="px" inputmode="decimal" value="${P.extra||''}"></label></div>
+ <p class="note">${t('base')}: ${t('sales')} ${f0(b.sales)} · COGS ${(b.cogsPct*100).toFixed(1)}% · ${lang==='ar'?'الرواتب':'Staff'} ${f0(b.staff)} · ${lang==='ar'?'التشغيل':'Opex'} ${f0(b.opex)} · ${lang==='ar'?'الضرائب':'Taxes'} ${f0(b.taxes)} · ${lang==='ar'?'الإهلاك':'Depreciation'} ${f0(b.dep)} · ${b.ms.map(mLab).join(', ')}</p></div>
+ <div class="row" style="margin-bottom:12px">${[['hire',t('addHire')],['equip',t('addEquip')],['sales',t('addSales')],['exp',t('addExp')],['one',t('addOne')]].map(([k,l])=>`<button class="btn" data-add="${k}">${l}</button>`).join('')}</div>
+ ${P.items.map(it).join('')}
+ <div class="card"><div class="row"><input id="sn" placeholder="${t('scName')}" style="flex:1"><button class="btn" id="ss" ${P.items.length?'':'disabled'}>${t('scSave')}</button><button class="btn p" id="sa" ${sample&&P.items.length?'':'disabled'}>${t('ask')}</button></div>
+ ${sv.length?`<p style="margin:12px 0 0"><b>${t('scSaved')}:</b> ${sv.map(([id,s])=>`<button class="btn s" data-ld="${esc(id)}">${esc(s.name)}</button>`).join(' ')}</p>`:''}<div id="aiout" style="white-space:pre-wrap;margin-top:12px"></div></div>
+ <div class="card"><div class="scroll"><table><thead><tr><th>${t('month')}</th><th class="n">${t('sales')}</th><th class="n">${t('net')}</th><th class="n">${lang==='ar'?'فوائد':'Interest'}</th><th class="n">${lang==='ar'?'سداد أصل الدين':'Principal'}</th><th class="n">${lang==='ar'?'بطاقات ومسحوبات وموردون':'Cards, draws & suppliers'}</th><th class="n">${lang==='ar'?'التدفق النقدي':'Cash flow'}</th><th class="n">${t('cumCash')}</th></tr></thead><tbody>${sc.rows.map(r=>`<tr><td>${mLab(r.m)}</td><td class="n">${f0(r.sales)}</td><td class="n ${r.net<0?'dn':''}">${fm(r.net)}</td><td class="n">${f0(r.int)}</td><td class="n">${f0(r.prin)}</td><td class="n ${r.ext<0?'dn':''}">${fm(r.ext)}</td><td class="n ${r.cash<0?'dn':''}">${fm(r.cash)}</td><td class="n">${fm(r.cum)}</td></tr>`).join('')}</tbody></table></div></div>`;
+ const reP=()=>render();$('#pn').onchange=e=>{P.n=+e.target.value;reP()};$('#pg').onchange=e=>{P.g=num(e.target.value);reP()};$('#px').onchange=e=>{P.extra=num(e.target.value);reP()};
+ $('#pc').onchange=e=>write('meta/settings',{...S.set,cash:num(e.target.value)});$('#pr').onchange=e=>write('meta/settings',{...S.set,reserve:num(e.target.value)});
+ el.querySelectorAll('[data-add]').forEach(bt=>bt.onclick=()=>{const k=bt.dataset.add;P.items.push(k==='hire'?{t:k,n:1,sal:33030,emp:23.75,start:1}:k==='equip'?{t:k,label:'',price:300000,pay:'cash',lm:12,lr:3.5,xs:0,life:5,start:1}:k==='sales'?{t:k,pct:10,start:1}:k==='exp'?{t:k,label:'',amt:10000,start:1}:{t:k,label:'',amt:100000,start:1});reP()});
+ el.querySelectorAll('[data-rm]').forEach(bt=>bt.onclick=()=>{P.items.splice(+bt.dataset.rm,1);reP()});
+ el.querySelectorAll('[data-i]').forEach(inp=>inp.onchange=()=>{const x=P.items[+inp.dataset.i];const k=inp.dataset.k;x[k]=['pay','label'].includes(k)?inp.value:num(inp.value);reP()});
+ $('#ss').onclick=()=>{const nm=$('#sn').value.trim()||('#'+(sv.length+1));write('scenarios/'+uid(),{name:nm,items:P.items,n:P.n,g:P.g,extra:P.extra||0})};
+ el.querySelectorAll('[data-ld]').forEach(bt=>bt.onclick=()=>{const s=S.scen[bt.dataset.ld];Object.assign(P,{items:JSON.parse(JSON.stringify(s.items||[])),n:s.n||6,g:s.g??10,extra:s.extra||0});reP()});
+ $('#sa').onclick=async()=>{const o=$('#aiout');o.textContent=t('asking');try{const data={baseline:base.b,debts:Object.values(S.debts),cashNow:S.set.cash,reserveMonths:S.set.reserve,whatIfs:P.items,result2027:{base:{net:base.netY,minCash:base.minC,endCash:base.endC},scenario:{net:sc.netY,minCash:sc.minC,endCash:sc.endC,debtEnd:sc.debtEnd}},rule:v};
+  const r=await sample(`You are a careful financial advisor for a specialty café in Istanbul (amounts in TL). Using ONLY this data, give a short, practical recommendation in ${lang==='ar'?'Arabic':'English'}: go / postpone (until when) / change financing, the 2-3 key risks, and one concrete step for paying down loans and cards in 2027. Plain text, max 180 words, no markdown headings. Say it is guidance, not professional financial advice.\n${JSON.stringify(data)}`,{modelTier:'default',onText:({text})=>{o.textContent=text}});o.textContent=r.text}catch(e){o.textContent=(e&&(e.message||e.code))||'error'}};
+ const s=$('#ps'),fg=$('#pf');const reserve=num(S.set.reserve??1)*base.fixed;const draw=()=>{const W=fg.clientWidth,H=fg.clientHeight;if(!W)return;const all=[...base.rows.map(r=>r.cum),...sc.rows.map(r=>r.cum),reserve,0];const mx=Math.max(...all),mn=Math.min(...all);const pad=56;
+  const x=i=>pad+(W-pad-14)*i/11,y=v=>12+(H-44)*(mx-v)/((mx-mn)||1);const ln=(rows,c)=>`<polyline fill="none" stroke="${c}" stroke-width="3" points="${rows.map((r,i)=>x(i)+','+y(r.cum)).join(' ')}"/>`;
+  let g='';for(let i=0;i<=4;i++){const v=mn+(mx-mn)*i/4;g+=`<line x1="${pad}" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".12"/><text x="4" y="${y(v)+4}" font-size="11" fill="currentColor" opacity=".6">${Math.round(v/1000)}k</text>`}
+  g+=`<line x1="${pad}" x2="${W-8}" y1="${y(reserve)}" y2="${y(reserve)}" stroke="var(--red)" stroke-dasharray="6 5"/>`+ln(base.rows,'var(--sky)')+ln(sc.rows,'var(--teal)');
+  sc.rows.forEach((r,i)=>{if(W>=520||i%2===0)g+=`<text x="${x(i)}" y="${H-10}" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">${esc(T().mm[i].slice(0,3))}</text>`});s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.style.direction='ltr';s.innerHTML=g};
+ const ro=new ResizeObserver(draw);ro.observe(fg);draw()};
+const HELP={
+cash:{ar:[['النقد الآن','ما معك فعلاً في البنك والصندوق في تاريخ «بتاريخ». نقطة البداية لكل الحساب.'],['أدنى رصيد متوقع','أقل رقم سيصل إليه رصيدك في الفترة المختارة، وفي أي يوم. إن كان أحمر بالسالب فستحتاج تدبيراً قبل ذلك اليوم.'],['الالتزامات في الفترة','مجموع كل ما يجب دفعه في الفترة: أقساط، بطاقات، دفعات قروض، والتزامات أدخلتها.'],['الرصيد في نهاية الفترة','ما سيبقى معك في آخر يوم من الفترة لو تحققت التوقعات.'],['متوسط الإيراد اليومي','ما يدخل حسابك وصندوقك من المبيعات كل يوم (نقد + POS). اقترحناه = مبيعات آخر شهر ÷ 30.'],['متوسط المشتريات اليومية','ما تدفعه يومياً للبضاعة. اقترحناه = تكلفة البضاعة لآخر شهر ÷ 30. لا تضع هنا ما أدخلته كالتزام.'],['احتياطي أدنى','مبلغ أمان لا تريد النزول تحته (مثلاً 50,000). إن نزل الرصيد تحته يظهر التنبيه.'],['من – إلى','الفترة التي تريد رؤيتها: أسبوع، شهر، أو حتى أكتوبر 2027.'],['ادّخر شهرياً','للقروض التي تُسدد دفعة واحدة: كم يجب أن تجنّب كل شهر من الآن لتكون جاهزاً يوم الاستحقاق.'],['تضمينها في الخطة','إن أزلت العلامة ترى الوضع بدون أقساط القروض والبطاقات — للمقارنة فقط.'],['الملخص الشهري','لكل شهر: كم دخل، كم خرج، وكم يبقى في آخره.'],['يوماً بيوم','الأيام التي فيها دفعة أو عجز، والرصيد المتوقع بعدها. 🏦 = قسط/دفعة قرض أو بطاقة.']],
+ en:[['Cash now','What you actually hold in bank and till on the “As of” date. The starting point.'],['Lowest expected balance','The lowest your balance will reach in the period, and on which day. Red/negative means you need a solution before that day.'],['Obligations in period','Everything due in the period: installments, cards, loan repayments, obligations you entered.'],['Balance at end','What is left on the last day if the forecasts hold.'],['Avg daily receipts','Money reaching your account and till from sales each day (cash + POS). Suggested = last month sales ÷ 30.'],['Avg daily purchases','What you pay daily for stock. Suggested = last month COGS ÷ 30. Do not repeat items entered as obligations.'],['Minimum reserve','A safety amount you don’t want to go below; the warning uses it.'],['From – To','The period to view.'],['Save monthly','For one-payment loans: how much to set aside each month from now to be ready on the due date.'],['Include in the plan','Untick to see the picture without loan and card payments — comparison only.'],['Monthly summary','Per month: in, out, and balance at month end.'],['Day by day','Days with a payment or a shortfall, and the expected balance after. 🏦 = loan/card payment.']]},
+debts:{ar:[['الرصيد المتبقي','كم بقي عليك من القرض أو البطاقة اليوم.'],['الفائدة الشهرية %','نسبة الفائدة كل شهر (ليست السنوية). إن كانت سنوية اقسمها على 12.'],['القسط الشهري','للقروض بأقساط: المبلغ الثابت كل شهر.'],['طريقة السداد','«أقساط شهرية» أو «دفعة واحدة في تاريخ الاستحقاق» مثل قروضك الثلاثة.'],['تاريخ الدفعة الواحدة','اليوم الذي يجب فيه سداد كامل القرض.'],['الحد الأدنى للسداد %','للبطاقة: أقل نسبة يقبلها البنك من الكشف.'],['سداد شهري مخطط','للبطاقة: كم تنوي دفعه شهرياً (مثلاً قسط 97,222).'],['يوم الاستحقاق','يوم الدفع في كل شهر.'],['آخر قسط','الشهر الذي ينتهي فيه السداد.'],['مبلغ إضافي شهري للسداد','إن دفعت فوق القسط، كم توفّر من الفوائد ومتى تنتهي الديون — يذهب أولاً للأعلى فائدة.']],
+ en:[['Balance left','What you still owe today.'],['Monthly interest %','Interest per month (not per year). Divide an annual rate by 12.'],['Monthly installment','For installment loans: the fixed monthly amount.'],['Repayment','“Monthly installments” or “one payment on the due date” like your three loans.'],['One-payment date','The day the whole loan must be repaid.'],['Minimum payment %','For a card: the lowest share of the statement the bank accepts.'],['Planned monthly payment','For a card: what you intend to pay monthly.'],['Due day','The payment day each month.'],['Last payment','The month repayment ends.'],['Extra monthly payment','Paying above the installment: interest saved and debt-free date; goes to the highest rate first.']]},
+plan:{ar:[['الأساس','متوسط آخر الأشهر الفعلية (3 أو 6 أو 12): مبيعات، نسبة التكلفة، رواتب، مصاريف تشغيل (مع الإيجار الحالي 140,000)، ضرائب، إهلاك.'],['نمو المبيعات السنوي %','كم تتوقع أن تنمو المبيعات خلال 2027 (يُوزّع تدريجياً على الأشهر).'],['النقد المتاح الآن','نقطة البداية: الرصيد المتوقع في 31 ديسمبر 2026 من تبويب التدفق النقدي.'],['احتياطي الأمان (أشهر)','كم شهر من المصاريف الثابتة (رواتب + تشغيل) تريد أن يبقى دائماً — الخط الأحمر المتقطع.'],['صافي ربح 2027','الربح المحاسبي المتوقع للسنة بعد كل المصاريف والإهلاك والفوائد.'],['أدنى رصيد نقدي','أقل نقد سيكون معك خلال 2027 — الأهم للقرار.'],['النقد نهاية 2027','ما يبقى معك في 31 ديسمبر 2027.'],['الديون نهاية 2027','ما يبقى عليك من قروض وبطاقات.'],['التدفق النقدي (في الجدول)','صافي الربح + الإهلاك − سداد أصل الديون − المشتريات الكبيرة − أقساط البطاقات ومسحوبات العائلة ودفعات الموردين (من تبويب التدفق النقدي) + دعم المالك: ما يدخل جيبك فعلاً ذلك الشهر.'],['نفّذ / أجّل / لا يُنصح','حكم البرنامج: هل يبقى النقد فوق الاحتياطي مع الاحتمالات التي أضفتها، ومتى يصبح ممكناً.']],
+ en:[['Baseline','Average of recent actual months (3, 6 or 12): sales, cost ratio, staff, operating costs (with current rent 140,000), taxes, depreciation.'],['Annual sales growth %','Expected sales growth in 2027, spread over the months.'],['Cash available now','Starting point: the expected balance on 31 Dec 2026 from the Cash flow tab.'],['Safety reserve (months)','Months of fixed costs you want to keep — the dashed red line.'],['2027 net profit','Expected accounting profit after all costs, depreciation and interest.'],['Lowest cash balance','The least cash you will hold in 2027 — the key number for decisions.'],['Cash at end of 2027','What remains on 31 Dec 2027.'],['Debt at end of 2027','Loans and cards still owed.'],['Cash flow (table)','Net profit + depreciation − debt principal − big purchases − card installments, family draws and supplier payments (from the Cash flow tab) + owner support: what actually reaches your pocket that month.'],['Go / Postpone / Not advised','The verdict: does cash stay above the reserve with your what-ifs, and when it becomes possible.']]}};
+const helpBox=k=>{const h=HELP[k];if(!h)return'';const L=lang==='ar';return `<details class="card"><summary style="cursor:pointer;font-weight:700">${L?'❓ ما معنى هذه الخانات؟':'❓ What do these fields mean?'}</summary><dl style="margin:12px 0 0">${h[L?'ar':'en'].map(([a,b])=>`<dt style="font-weight:700;margin-top:10px">${esc(a)}</dt><dd style="margin:2px 0 0;color:var(--mut)">${esc(b)}</dd>`).join('')}</dl></details>`};
+/* ---------- CASH FLOW PLANNER ---------- */
+const KINDS=[['loan','قسط قرض','Loan installment'],['card','بطاقة ائتمان','Credit card'],['rent','إيجار','Rent'],['salary','رواتب','Salaries'],['tax','ضرائب وتأمينات','Taxes & SGK'],['supplier','موردون','Suppliers'],['util','فواتير','Utilities'],['draw','مسحوبات المالك','Owner draws'],['in','دخل إضافي','Extra income'],['other','أخرى','Other']];
+const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const addD=(s,n)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const dLab=s=>{const[y,m,d]=s.split('-');return `${+d} ${T().mm[+m-1]}`};
+function cashSet(){const all=monthsAll();const last=all.length?agg(all[all.length-1]):null;const C=S.set.cash2||{};
+ return{open:C.open??0,openDate:C.openDate||today(),din:C.din??(last?Math.round(last.sales/30):0),dout:C.dout??(last?Math.round((last.cat.cogs||0)/30):0),from:C.from||today(),to:C.to||addD(today(),60),reserve:C.reserve??0,all:!!C.all}}
+const debtPay=d=>d.mode==='bullet'?num(d.bal)*num(d.rate)/100:d.kind==='card'?(num(d.planned)||num(d.bal)*num(d.minp||5)/100):num(d.inst);
+function debtObs(openDate,to){const out=[];Object.entries(S.debts).forEach(([id,d])=>{
+ if(d.mode==='bullet'){const dd=d.dueDate;if(dd&&dd>=openDate&&dd<=to)out.push({id:'debt:'+id,d:dd,desc:(lang==='ar'?'سداد كامل: ':'Full repayment: ')+NM(d),kind:'loan',amt:-num(d.bal),auto:1});
+  const it=d.intQ?0:debtPay(d);if(it&&dd){const day=+dd.slice(8,10);let[y,m]=openDate.split('-').map(Number);if(+openDate.slice(8,10)>day){m++;if(m>12){m=1;y++}}for(let n=0;n<240;n++){const ds=`${y}-${String(m).padStart(2,'0')}-${String(Math.min(28,day)).padStart(2,'0')}`;if(ds>to||ds>dd)break;out.push({id:'debt:'+id,d:ds,desc:(lang==='ar'?'فائدة: ':'Interest: ')+NM(d),kind:'loan',amt:-it,auto:1});m++;if(m>12){m=1;y++}}}
+  return}
+ const amt=debtPay(d);const day=Math.min(28,Math.max(1,num(d.due)||1));if(!amt)return;
+ let[y,m]=openDate.split('-').map(Number);if(+openDate.slice(8,10)>day){m++;if(m>12){m=1;y++}}let n=0;const max=num(d.left)||(d.end?999:(d.kind==='card'?Math.ceil(num(d.bal)/amt):999));let paid=0;
+ for(;;){const ds=`${y}-${String(m).padStart(2,'0')}-${String(day).padStart(2,'0')}`;if(ds>to||n>=max||(d.end&&ds.slice(0,7)>d.end)||n>240)break;
+  const a=d.kind==='card'?Math.min(amt,Math.max(0,num(d.bal)-paid)):amt;if(a<=0)break;paid+=a;out.push({id:'debt:'+id,d:ds,desc:NM(d)+(d.bank?' · '+BK(d):''),kind:d.kind==='card'?'card':'loan',amt:-a,auto:1});n++;m++;if(m>12){m=1;y++}}});return out}
+function expandOb(from,to,openDate){const out=(S.set.cash2||{}).incDebts===false?[]:debtObs(openDate,to);Object.entries(S.cashp).forEach(([id,o])=>{if(!o.date||!num(o.amt))return;const sign=o.kind==='in'?1:-1;
+ const push=(d,k)=>{if(d>=openDate&&d<=to&&!(o.paid||[]).includes(d))out.push({id,d,desc:DN(o),kind:o.kind,amt:sign*num(o.amt),k})};
+ if(o.rep==='monthly'){let[y,m]=o.date.split('-').map(Number);const day=+o.date.slice(8,10);let k=0;for(;;){const last=new Date(Date.UTC(y,m,0)).getUTCDate();const d=`${y}-${String(m).padStart(2,'0')}-${String(Math.min(day,last)).padStart(2,'0')}`;if(d>to||(o.until&&d.slice(0,7)>o.until)||k>240)break;push(d,k++);m++;if(m>12){m=1;y++}}}
+ else push(o.date,0)});return out.sort((a,b)=>a.d.localeCompare(b.d))}
+function projCash(C){const obs=expandOb(C.from,C.to,C.openDate);const days=[];let bal=num(C.open);let d=C.openDate;let guard=0;
+ while(d<=C.to&&guard++<800){if(d>C.openDate)bal+=num(C.din)-num(C.dout);const its=obs.filter(o=>o.d===d);its.forEach(o=>bal+=o.amt);if(d>=C.from)days.push({d,its,bal});d=addD(d,1)}
+ return{days,obs}}
+V.cash=el=>{const C=cashSet();const L=lang==='ar';const P=projCash(C);const D=P.days;
+ const minD=D.reduce((m,x)=>!m||x.bal<m.bal?x:m,null);const neg=D.find(x=>x.bal<num(C.reserve));const outs=P.obs.filter(o=>o.amt<0&&o.d>=C.from).reduce((s,o)=>s-o.amt,0);
+ const save=patch=>write('meta/settings',{...S.set,cash2:{...(S.set.cash2||{}),...patch}});
+ const mon={};D.forEach(x=>{const m=x.d.slice(0,7);mon[m]=mon[m]||{in:0,out:0,end:0};mon[m].in+=x.d>C.openDate?num(C.din):0;mon[m].out+=x.d>C.openDate?num(C.dout):0;x.its.forEach(o=>{if(o.amt>0)mon[m].in+=o.amt;else mon[m].out-=o.amt});mon[m].end=x.bal});
+ const obList=Object.entries(S.cashp).sort((a,b)=>(a[1].date||'').localeCompare(b[1].date||''));
+ el.innerHTML=`<h1>${L?(neg?`تنبيه: النقد ينزل ${num(C.reserve)?'تحت الاحتياطي':'تحت الصفر'} في ${dLab(neg.d)}`:'التدفق النقدي يكفي التزاماتك في هذه الفترة'):(neg?`Warning: cash goes ${num(C.reserve)?'below the reserve':'below zero'} on ${dLab(neg.d)}`:'Cash covers your obligations in this period')}</h1>
+ <p class="sub">${L?'النقد اليومي المتوقع = النقد الحالي + صافي الإيراد اليومي − الالتزامات في تواريخها.':'Expected daily cash = cash now + net daily receipts − obligations on their dates.'}</p>${helpBox('cash')}
+ <div class="kp"><div class="k"><span>${L?'النقد الآن':'Cash now'}</span><b>${fm(C.open)}</b><small class="note">${dLab(C.openDate)}</small></div><div class="k ${minD&&minD.bal<0?'':'hi'}"><span>${L?'أدنى رصيد متوقع':'Lowest expected balance'}</span><b class="${minD&&minD.bal<0?'dn':''}">${minD?fm(minD.bal):'—'}</b><small>${minD?dLab(minD.d):''}</small></div><div class="k"><span>${L?'الالتزامات في الفترة':'Obligations in period'}</span><b>${f0(outs)}</b></div><div class="k"><span>${L?'الرصيد في نهاية الفترة':'Balance at end'}</span><b class="${D.length&&D[D.length-1].bal<0?'dn':''}">${D.length?fm(D[D.length-1].bal):'—'}</b><small class="note">${D.length?dLab(D[D.length-1].d):''}</small></div></div>
+ <div class="card"><div class="grid"><label>${L?'النقد المتاح ₺':'Cash available ₺'}<input id="co" inputmode="decimal" value="${C.open}"></label><label>${L?'بتاريخ':'As of'}<input id="cod" type="date" value="${C.openDate}"></label><label>${L?'متوسط الإيراد اليومي ₺':'Avg daily receipts ₺'}<input id="cin" inputmode="decimal" value="${C.din}"></label><label>${L?'متوسط المشتريات اليومية ₺':'Avg daily purchases ₺'}<input id="cout" inputmode="decimal" value="${C.dout}"></label><label>${L?'احتياطي أدنى ₺':'Minimum reserve ₺'}<input id="cres" inputmode="decimal" value="${C.reserve||''}"></label><label>${t('from')}<input id="cf" type="date" value="${C.from}"></label><label>${t('to')}<input id="ct" type="date" value="${C.to}"></label></div>
+ <p class="note">${L?'الإيراد والمشتريات اليومية مقترحة من آخر شهر (المبيعات ÷ 30 والتكلفة ÷ 30) — عدّلها لتطابق ما يدخل حسابك فعلاً. لا تُدرج هنا ما تدفعه في الالتزامات بالأسفل.':'Daily receipts and purchases are suggested from the last month (sales ÷ 30, COGS ÷ 30) — adjust to what really reaches your account. Don’t include anything listed as an obligation below.'}</p></div>
+ <div class="card"><div class="row"><h2 style="margin:0">${L?'الرصيد اليومي المتوقع':'Expected daily balance'}</h2><span class="sp"></span><div class="lgd"><span><i style="background:var(--teal)"></i>${L?'الرصيد':'Balance'}</span><span><i style="background:var(--red)"></i>${L?'التزام':'Obligation'}</span></div></div><div class="fig" id="cfg"><svg id="csv"></svg></div></div>
+ <div class="card"><div class="row"><h2 style="margin:0">${L?'أقساط القروض والبطاقات':'Loan & card installments'}</h2><span class="sp"></span><label class="row" style="color:var(--ink)"><input type="checkbox" id="cdeb" ${(S.set.cash2||{}).incDebts===false?'':'checked'} style="min-height:auto"> ${L?'تضمينها في الخطة':'Include in the plan'}</label><button class="btn" id="cgod">${L?'إدارة القروض والبطاقات':'Manage loans & cards'}</button><button class="btn p" id="cadl">${L?'+ قرض':'+ Loan'}</button><button class="btn p" id="cadc">${L?'+ بطاقة':'+ Card'}</button></div>
+ ${Object.keys(S.debts).length?`<div class="scroll"><table class="stack" style="margin-top:10px"><thead><tr><th>${t('name')}</th><th class="n">${t('bal')}</th><th class="n">${L?'القسط الشهري':'Monthly payment'}</th><th>${t('due')}</th><th>${L?'آخر قسط':'Last payment'}</th><th class="n">${L?'في هذه الفترة':'In this period'}</th><th></th></tr></thead><tbody>${Object.entries(S.debts).map(([id,d])=>{const inP=P.obs.filter(o=>o.id==='debt:'+id&&o.d>=C.from).reduce((s,o)=>s-o.amt,0);const miss=!num(d.due)||(!d.end&&!num(d.left)&&d.kind!=='card');return `<tr><td><b>${esc(NM(d))}</b> <span class="note">${d.kind==='card'?t('card'):t('loan')}</span></td><td class="n">${f0(d.bal)}</td><td class="n">${f0(debtPay(d))}</td><td>${d.mode==='bullet'?esc(d.dueDate||''):(num(d.due)||'<span class="tag a">'+(L?'ناقص':'missing')+'</span>')}</td><td>${d.mode==='bullet'?(()=>{if(!d.dueDate)return '';const mths=Math.max(1,(+d.dueDate.slice(0,4)-+C.openDate.slice(0,4))*12+(+d.dueDate.slice(5,7))-(+C.openDate.slice(5,7)));return `<span class="tag a">${L?'ادّخر شهرياً':'save monthly'} ${f0(num(d.bal)/mths)}</span>`})():esc(d.end||(num(d.left)?num(d.left)+(L?' قسط':' payments'):''))}${miss&&d.mode!=='bullet'?' <span class="tag a">'+(L?'أكمل البيانات':'complete it')+'</span>':''}</td><td class="n">${f0(inP)}</td><td><button class="btn s" data-de="${esc(id)}">✎</button></td></tr>`}).join('')}</tbody></table></div>`:`<p class="note">${L?'لم تُدخل قروضاً أو بطاقات بعد — أضفها هنا فتظهر أقساطها تلقائياً في الرصيد اليومي.':'No loans or cards yet — add them here and their installments appear in the daily balance automatically.'}</p>`}</div>
+ <div class="card"><div class="row"><h2 style="margin:0">${L?'الالتزامات والدفعات الأخرى':'Other obligations & payments'}</h2><span class="sp"></span><button class="btn p" id="cadd">${L?'+ التزام':'+ Obligation'}</button></div>
+ ${obList.length?`<div class="scroll"><table class="stack" style="margin-top:10px"><thead><tr><th>${t('date')}</th><th>${t('label')}</th><th>${L?'النوع':'Type'}</th><th class="n">${t('amt')}</th><th>${L?'التكرار':'Repeats'}</th><th></th></tr></thead><tbody>${obList.map(([id,o])=>`<tr><td>${esc(o.date)}</td><td><b>${esc(DN(o))}</b></td><td>${esc((KINDS.find(k=>k[0]===o.kind)||KINDS[9])[L?1:2])}</td><td class="n ${o.kind==='in'?'up':''}">${f0(o.amt)}</td><td>${o.rep==='monthly'?(L?'شهرياً':'Monthly')+(o.until?` → ${esc(o.until)}`:''):(L?'مرة واحدة':'Once')}</td><td><button class="btn s" data-ce="${esc(id)}">✎</button></td></tr>`).join('')}</tbody></table></div>`:`<p class="note">${L?'لا التزامات بعد.':'No obligations yet.'}</p>`}</div>
+ <div class="card"><h2>${L?'ملخص شهري':'Monthly summary'}</h2><div class="scroll"><table><thead><tr><th>${t('month')}</th><th class="n">${L?'داخل':'In'}</th><th class="n">${L?'خارج':'Out'}</th><th class="n">${L?'الرصيد آخر الشهر':'End balance'}</th></tr></thead><tbody>${Object.entries(mon).map(([m,v])=>`<tr><td>${mLab(m)}</td><td class="n up">${f0(v.in)}</td><td class="n dn">${f0(v.out)}</td><td class="n ${v.end<0?'dn':''}"><b>${fm(v.end)}</b></td></tr>`).join('')}</tbody></table></div></div>
+ <div class="card"><div class="row"><h2 style="margin:0">${L?'يوماً بيوم':'Day by day'}</h2><span class="sp"></span><label class="row" style="color:var(--ink)"><input type="checkbox" id="call" ${C.all?'checked':''} style="min-height:auto"> ${L?'كل الأيام':'All days'}</label></div>
+ <div class="scroll" style="max-height:520px;overflow:auto;margin-top:8px"><table><thead><tr><th>${t('date')}</th><th>${L?'الحركات':'Movements'}</th><th class="n">${L?'الرصيد المتوقع':'Expected balance'}</th></tr></thead><tbody>${D.filter(x=>C.all||x.its.length||x.bal<num(C.reserve)).map(x=>`<tr><td>${dLab(x.d)}</td><td style="white-space:normal">${x.its.map(o=>`<span class="tag ${o.amt<0?'r':'g'}">${o.auto?'🏦 ':''}${esc(o.desc)} ${fm(o.amt)}</span>`).join(' ')}</td><td class="n ${x.bal<0?'dn':''}"><b>${fm(x.bal)}</b></td></tr>`).join('')}</tbody></table></div></div>`;
+ const bind=(id,k,f=num)=>$(id).onchange=e=>save({[k]:f(e.target.value)});
+ bind('#co','open');bind('#cod','openDate',String);bind('#cin','din');bind('#cout','dout');bind('#cres','reserve');bind('#cf','from',String);bind('#ct','to',String);
+ $('#call').onchange=e=>save({all:e.target.checked});$('#cdeb').onchange=e=>save({incDebts:e.target.checked});$('#cgod').onclick=()=>{S.view='debts';location.hash='debts';render()};$('#cadl').onclick=()=>editDebt({kind:'loan'});$('#cadc').onclick=()=>editDebt({kind:'card'});el.querySelectorAll('[data-de]').forEach(b=>b.onclick=()=>editDebt({id:b.dataset.de,...S.debts[b.dataset.de]}));
+ $('#cadd').onclick=()=>editOb({date:today(),rep:'once',kind:'other'});
+ el.querySelectorAll('[data-ce]').forEach(b=>b.onclick=()=>editOb({id:b.dataset.ce,...S.cashp[b.dataset.ce]}));
+ const s=$('#csv'),fg=$('#cfg');const draw=()=>{const W=fg.clientWidth,H=fg.clientHeight;if(!W||!D.length)return;const vals=D.map(x=>x.bal);const mx=Math.max(0,...vals),mn=Math.min(0,...vals,num(C.reserve));const pad=56;
+  const x=i=>pad+(W-pad-12)*i/Math.max(1,D.length-1),y=v=>12+(H-44)*(mx-v)/((mx-mn)||1);let g='';
+  for(let i=0;i<=4;i++){const v=mn+(mx-mn)*i/4;g+=`<line x1="${pad}" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".12"/><text x="4" y="${y(v)+4}" font-size="11" fill="currentColor" opacity=".6">${Math.round(v/1000)}k</text>`}
+  g+=`<line x1="${pad}" x2="${W-8}" y1="${y(0)}" y2="${y(0)}" stroke="currentColor" opacity=".5"/>`;if(num(C.reserve))g+=`<line x1="${pad}" x2="${W-8}" y1="${y(num(C.reserve))}" y2="${y(num(C.reserve))}" stroke="var(--red)" stroke-dasharray="6 5"/>`;
+  g+=`<polyline fill="none" stroke="var(--teal)" stroke-width="2.5" points="${D.map((d,i)=>x(i)+','+y(d.bal)).join(' ')}"/>`;
+  D.forEach((d,i)=>{if(d.its.some(o=>o.amt<0))g+=`<circle cx="${x(i)}" cy="${y(d.bal)}" r="4" fill="var(--red)"><title>${esc(dLab(d.d))}: ${esc(d.its.map(o=>o.desc+' '+f0(o.amt)).join(', '))}</title></circle>`});
+  const step=Math.max(1,Math.ceil(D.length/(W<520?5:10)));D.forEach((d,i)=>{if(i%step===0)g+=`<text x="${x(i)}" y="${H-10}" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">${esc(dLab(d.d))}</text>`});
+  s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.style.direction='ltr';s.innerHTML=g};
+ const ro=new ResizeObserver(draw);ro.observe(fg);draw()};
+function editOb(o){const L=lang==='ar';
+ modal(`<h2>${L?'التزام / دفعة':'Obligation / payment'}</h2><div class="grid"><label>${t('label')}<input id="od" value="${esc(o.desc||'')}"></label><label>${t('amt')}<input id="oa" inputmode="decimal" value="${esc(o.amt||'')}"></label><label>${t('date')}<input id="ot" type="date" value="${esc(o.date||today())}"></label>
+ <label>${L?'النوع':'Type'}<select id="ok">${KINDS.map(k=>`<option value="${k[0]}" ${o.kind===k[0]?'selected':''}>${L?k[1]:k[2]}</option>`).join('')}</select></label>
+ <label>${L?'التكرار':'Repeats'}<select id="or"><option value="once">${L?'مرة واحدة':'Once'}</option><option value="monthly" ${o.rep==='monthly'?'selected':''}>${L?'شهرياً في نفس اليوم':'Monthly, same day'}</option></select></label><label>${L?'حتى شهر (للمتكرر)':'Until month (if repeating)'}<input id="ou" type="month" value="${esc(o.until||'')}"></label></div>
+ <div class="row" style="margin-top:14px">${o.id?`<button class="btn d" id="odel">${t('del')}</button>`:''}<span class="sp"></span><button class="btn" id="oc">${t('cancel')}</button><button class="btn p" id="os">${t('save')}</button></div>`,md=>{
+  md.querySelector('#oc').onclick=close;const dl=md.querySelector('#odel');if(dl)dl.onclick=()=>delDoc('cashplan/'+o.id).then(close);
+  md.querySelector('#os').onclick=()=>{const v={desc:md.querySelector('#od').value.trim(),amt:num(md.querySelector('#oa').value),date:md.querySelector('#ot').value,kind:md.querySelector('#ok').value,rep:md.querySelector('#or').value,until:md.querySelector('#ou').value||'',paid:o.paid||[]};if(o.cov)v.cov=1;if(o.en)v.en=o.en;if(!v.desc||!v.amt||!v.date)return;write('cashplan/'+(o.id||uid()),v).then(close)}})}
+/* ---------- SIMULATOR ---------- */
+function simDefaults(){const C=cashSet();const dr=Object.values(S.cashp).find(o=>o.kind==='draw'&&o.rep==='monthly');
+ return{sales:Math.round(num(C.din)*30.42),price:0,draw:dr?num(dr.amt):0,supM:0,supFrom:'2027-01',supOne:0,supOneD:'2027-01-14',restr:true,loan:3600000,payoff:3600000,months:60,rate:4,disb:'2026-12-14',to:'2027-12-31'}}
+function simCfg(){return{...simDefaults(),...(S.set.sim||{})}}
+const dimOf=s=>new Date(Date.UTC(+s.slice(0,4),+s.slice(5,7),0)).getUTCDate();
+function curDebtInt(months){const out={};Object.values(S.debts).forEach(d=>{let b=num(d.bal);const r=num(d.rate)/100;
+ months.forEach(m=>{if(b<=0.5)return;if(d.mode==='bullet'){if(!d.dueDate||m<=d.dueDate.slice(0,7))out[m]=(out[m]||0)+b*r;return}const it=b*r;out[m]=(out[m]||0)+it;const p=debtPay(d)||0;b=Math.max(0,b+it-p)})});return out}
+function simRun(c,o={}){const C=cashSet();const restr=o.restr??c.restr;const sales=o.sales??num(c.sales);const supM=num(c.supM)+(o.extra||0);
+ const price=num(c.price)/100,salesE=sales*(1+price);const b=baseline(3);const cogsP=b.cogsPct||0.32;
+ const refSales=num(C.din)*30.42;const dOut=num(C.dout);const start=C.openDate,to=c.to||'2027-12-31';
+ const obs=expandOb(start,to,start).filter(x=>x.kind!=='draw'&&!(restr&&x.d>=c.disb&&(x.auto||(S.cashp[x.id]||{}).cov)));
+ const byD={};obs.forEach(x=>(byD[x.d]=byD[x.d]||[]).push(x));
+ const L=num(c.loan),r=num(c.rate)/100,n=Math.max(1,num(c.months));const inst=restr&&L?(r?L*r/(1-Math.pow(1+r,-n)):L/n):0;const dd=+c.disb.slice(8,10);
+ let bal=num(C.open),d=start,minB=Infinity,minD=start,negD=null,nb=L,k=0;const mon={};const days=[];
+ while(d<=to){const m=d.slice(0,7),day=+d.slice(8),dim=dimOf(d);const M=mon[m]=mon[m]||{m,inflow:0,debt:0,draw:0,sup:0,newInt:0,min:Infinity,end:0};
+  if(d>start){bal+=salesE/30.42-(dOut+(sales-refSales)*cogsP/30.42);}
+  (byD[d]||[]).forEach(x=>{bal+=x.amt;if(x.amt<0&&(x.auto||x.kind==='loan'||x.kind==='card'))M.debt-=x.amt;if(x.kind==='in')M.sup+=x.amt});
+  if(num(c.draw)&&day===Math.min(20,dim)){bal-=num(c.draw);M.draw+=num(c.draw)}
+  if(supM&&m>=c.supFrom&&day===1&&d>start){bal+=supM;M.sup+=supM}
+  if(num(c.supOne)&&d===c.supOneD){bal+=num(c.supOne);M.sup+=num(c.supOne)}
+  if(restr&&L){if(d===c.disb)bal+=L-num(c.payoff);if(d>c.disb&&k<n&&day===Math.min(dd,dim)&&m>c.disb.slice(0,7)){const it=nb*r;nb=Math.max(0,nb-(inst-it));bal-=inst;M.debt+=inst;M.newInt+=it;k++}}
+  if(bal<minB){minB=bal;minD=d}if(bal<0&&!negD)negD=d;if(bal<M.min)M.min=bal;M.end=bal;days.push({d,bal});d=addD(d,1)}
+ const ms=Object.keys(mon);const ci=curDebtInt(ms);
+ const rows=ms.map(m=>{const M=mon[m];const f=dimOf(m+'-01')/30.42;const intr=restr&&m>c.disb.slice(0,7)?M.newInt:(ci[m]||0);const net=(salesE-sales*cogsP)*f-b.staff-b.opex-b.taxes*(b.sales?salesE/b.sales:1)-b.other-b.dep-intr;return{...M,sales:salesE*f,net,int:intr}});
+ return{days,rows,minB,minD,negD,end:bal,inst,netAvg:rows.reduce((s,x)=>s+x.net,0)/(rows.length||1)}}
+function simSolve(c,f,lo,hi){if(f(hi)<0)return null;for(let i=0;i<22;i++){const mid=(lo+hi)/2;if(f(mid)>=0)hi=mid;else lo=mid}return hi}
+V.sim=el=>{const L=lang==='ar';const dY=s=>s?dLab(s)+' '+s.slice(0,4):'';const c=simCfg();const nf=v=>Math.round(num(v)).toLocaleString('en-US');
+ const fld=(k,lab,min,max,step,hint)=>`<label class="sl">${lab}<div class="row" style="gap:8px;flex-wrap:nowrap"><input type="range" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${num(c[k])}" style="flex:1;min-height:auto"><input data-n="${k}" inputmode="decimal" value="${num(c[k])}" style="width:120px"></div>${hint?`<small class="note">${hint}</small>`:''}</label>`;
+ el.innerHTML=`<h1>${L?'محاكي القرار: غيّر الأرقام وشاهد أثرها فوراً':'What-if simulator: change the numbers, see the effect at once'}</h1>
+ <p class="sub">${L?'كل الأرقام هنا تجربة ولا تغيّر خطتك الأصلية. الرصيد = رصيد البنك المتوقع (بعد كل المصاريف والأقساط والمسحوبات).':'Everything here is a trial and does not change your plan. Balance = expected bank balance (after all costs, installments and draws).'}</p>
+ <div class="card"><h2>${L?'1) المبيعات والعائلة':'1) Sales & family'}</h2><div class="grid">
+ ${fld('sales',L?'متوسط المبيعات الشهرية (بأسعار نوفمبر) ₺':'Average monthly sales (November prices) ₺',500000,1500000,5000,L?'نوفمبر الفعلي: 882,795 في 30 يوماً (≈895,000 لشهر متوسط)':'November actual: 882,795 in 30 days (≈895,000 for an average month)')}
+ ${fld('price',L?'أثر رفع الأسعار على المبيعات %':'Price-rise effect on sales %',0,30,1,L?'لا يزيد تكلفة المواد. المتوقع ~12%':'Does not raise material cost. Expected ~12%')}
+ ${fld('draw',L?'مسحوبات العائلة الشهرية ₺':'Monthly family draws ₺',0,200000,5000,'')}
+ ${fld('supM',L?'دعم شهري منك للحساب ₺':'Your monthly support ₺',0,200000,5000,'')}
+ <label>${L?'الدعم الشهري يبدأ من':'Monthly support starts'}<input type="month" data-t="supFrom" value="${esc(c.supFrom)}"></label>
+ ${fld('supOne',L?'دعم مرة واحدة ₺':'One-off support ₺',0,1000000,10000,'')}
+ <label>${L?'تاريخ الدعم لمرة واحدة':'One-off support date'}<input type="date" data-t="supOneD" value="${esc(c.supOneD)}"></label></div></div>
+ <div class="card"><div class="row"><h2 style="margin:0">${L?'2) إعادة جدولة الديون بقرض جديد':'2) Restructure debts with a new loan'}</h2><span class="sp"></span><label class="row" style="color:var(--ink)"><input type="checkbox" data-c="restr" ${c.restr?'checked':''} style="min-height:auto"> ${L?'تفعيل':'On'}</label></div>
+ <p class="note">${L?'القرض الجديد يسدّد: القروض الثلاثة، السلفة النقدية، كشوف بطاقة الشركة، وفوائد القروض — كل ما يستحق منها بعد تاريخ الصرف.':'The new loan pays off: the three loans, the cash advance, company-card statements and loan interest — everything due after the payout date.'}</p><div class="grid">
+ ${fld('loan',L?'مبلغ القرض الجديد ₺':'New loan amount ₺',0,6000000,50000,'')}
+ ${fld('payoff',L?'منه لسداد الديون القديمة ₺':'Of which pays old debts ₺',0,6000000,50000,L?'الباقي يدخل حسابك نقداً. المطلوب لسداد الكل ~3,600,000':'The rest lands in your account. Paying everything needs ~3,600,000')}
+ ${fld('months',L?'المدة (أشهر)':'Term (months)',12,120,6,'')}
+ ${fld('rate',L?'الفائدة الشهرية % (مع BSMV)':'Monthly interest % (incl. BSMV)',1,6,0.05,L?'48% سنوياً ≈ 4% شهرياً · KGF ≈ 3%':'48%/yr ≈ 4%/mo · KGF ≈ 3%')}
+ <label>${L?'تاريخ صرف القرض':'Payout date'}<input type="date" data-t="disb" value="${esc(c.disb)}"></label>
+ <label>${L?'نهاية المحاكاة':'Simulate until'}<select data-t="to"><option value="2027-12-31" ${c.to==='2027-12-31'?'selected':''}>${L?'ديسمبر 2027':'Dec 2027'}</option><option value="2028-12-31" ${c.to==='2028-12-31'?'selected':''}>${L?'ديسمبر 2028':'Dec 2028'}</option></select></label></div>
+ <div class="row" style="margin-top:10px"><span class="sp"></span><button class="btn" id="srst">${L?'إرجاع القيم الافتراضية':'Reset to defaults'}</button></div></div>
+ <div id="sout"></div>`;
+ const out=$('#sout');let tm=null;
+ const upd=()=>{const R=simRun(c),A=simRun(c,{restr:false}),B=simRun(c,{restr:true});
+  const breakSales=simSolve(c,v=>simRun(c,{sales:v}).minB,300000,3000000);const needSup=R.minB>=0?0:simSolve(c,v=>simRun(c,{extra:v}).minB,0,1000000);
+  const ok=R.minB>=0;
+  out.innerHTML=`<div class="card ${ok?'':'err'}" style="${ok?'border-color:var(--teal)':''}"><h2 style="margin:0 0 6px">${ok?(L?'✅ الرصيد يبقى فوق الصفر طوال الفترة':'✅ Balance stays above zero throughout'):(L?`❌ الرصيد ينزل تحت الصفر من ${dY(R.negD)}`:`❌ Balance goes below zero from ${dY(R.negD)}`)}</h2>
+   <p style="margin:0">${L?`أدنى رصيد: <b>${fm(R.minB)}</b> في ${dY(R.minD)} · الرصيد في النهاية: <b>${fm(R.end)}</b>`:`Lowest balance: <b>${fm(R.minB)}</b> on ${dY(R.minD)} · Balance at end: <b>${fm(R.end)}</b>`}${c.restr?(L?` · القسط الشهري: <b>${f0(R.inst)}</b>`:` · Monthly installment: <b>${f0(R.inst)}</b>`):''}</p>
+   <p class="note" style="margin:6px 0 0">${!ok&&needSup==null?(L?`الدعم الشهري وحده لا يكفي لأن العجز يبدأ قبل ${esc(c.supFrom)}. جرّب دعماً لمرة واحدة قبل ${dY(R.negD)}، أو مبيعات شهرية نحو <b>${breakSales?f0(Math.ceil(breakSales/1000)*1000):'—'}</b> ₺.`:`Monthly support alone is not enough because the shortfall starts before ${esc(c.supFrom)}. Try a one-off support before ${dY(R.negD)}, or monthly sales of about <b>${breakSales?f0(Math.ceil(breakSales/1000)*1000):'—'}</b> ₺.`):!ok&&needSup!=null?(L?`لتبقى فوق الصفر تحتاج دعماً شهرياً إضافياً نحو <b>${f0(Math.ceil(needSup/1000)*1000)}</b> ₺ (من ${esc(c.supFrom)})، أو مبيعات شهرية نحو <b>${breakSales?f0(Math.ceil(breakSales/1000)*1000):'—'}</b> ₺ بأسعار نوفمبر.`:`To stay above zero you need about <b>${f0(Math.ceil(needSup/1000)*1000)}</b> ₺ more monthly support (from ${esc(c.supFrom)}), or monthly sales of about <b>${breakSales?f0(Math.ceil(breakSales/1000)*1000):'—'}</b> ₺ at November prices.`):(ok&&breakSales?(L?`هامش الأمان: المبيعات يمكن أن تنزل حتى نحو <b>${f0(Math.ceil(breakSales/1000)*1000)}</b> ₺ شهرياً (بأسعار نوفمبر) قبل أن ينزل الرصيد تحت الصفر.`:`Safety margin: sales can fall to about <b>${f0(Math.ceil(breakSales/1000)*1000)}</b> ₺ a month (November prices) before the balance goes below zero.`):'')}</p></div>
+  <div class="kp"><div class="k"><span>${L?'بدون إعادة جدولة: أدنى رصيد':'Without restructuring: lowest'}</span><b class="${A.minB<0?'dn':''}">${fm(A.minB)}</b><small>${dY(A.minD)}</small></div><div class="k"><span>${L?'مع إعادة الجدولة: أدنى رصيد':'With restructuring: lowest'}</span><b class="${B.minB<0?'dn':''}">${fm(B.minB)}</b><small>${dY(B.minD)}</small></div><div class="k"><span>${L?'متوسط صافي الربح الشهري':'Average monthly net profit'}</span><b class="${R.netAvg<0?'dn':''}">${fm(R.netAvg)}</b><small class="note">${L?'محاسبي، بعد الفوائد والإهلاك':'Accounting, after interest & depreciation'}</small></div><div class="k"><span>${L?'الرصيد في النهاية':'Balance at end'}</span><b class="${R.end<0?'dn':''}">${fm(R.end)}</b><small>${dY(c.to)}</small></div></div>
+  <div class="card"><div class="row"><h2 style="margin:0">${L?'رصيد البنك المتوقع يوماً بيوم':'Expected bank balance, day by day'}</h2><span class="sp"></span><div class="lgd"><span><i style="background:var(--teal)"></i>${L?'مع إعادة الجدولة':'With restructuring'}</span><span><i style="background:var(--red)"></i>${L?'بدون إعادة الجدولة':'Without restructuring'}</span></div></div><div class="fig" id="sfg"><svg id="ssv"></svg></div></div>
+  <div class="card"><h2>${L?'شهراً بشهر (الخيار المختار)':'Month by month (selected option)'}</h2><div class="scroll"><table><thead><tr><th>${t('month')}</th><th class="n">${L?'المبيعات':'Sales'}</th><th class="n">${L?'صافي الربح':'Net profit'}</th><th class="n">${L?'فوائد':'Interest'}</th><th class="n">${L?'أقساط وديون مدفوعة':'Debt paid'}</th><th class="n">${L?'مسحوبات العائلة':'Family draws'}</th><th class="n">${L?'الربح بعد المسحوبات':'Profit after draws'}</th><th class="n">${L?'دعم':'Support'}</th><th class="n">${L?'أدنى رصيد في الشهر':'Lowest in month'}</th><th class="n">${L?'رصيد البنك آخر الشهر':'Bank balance, month end'}</th></tr></thead><tbody>${R.rows.map(x=>`<tr><td>${mLab(x.m)}</td><td class="n">${f0(x.sales)}</td><td class="n ${x.net<0?'dn':''}">${fm(x.net)}</td><td class="n">${f0(x.int)}</td><td class="n">${f0(x.debt)}</td><td class="n">${f0(x.draw)}</td><td class="n ${x.net-x.draw<0?'dn':''}">${fm(x.net-x.draw)}</td><td class="n up">${f0(x.sup)}</td><td class="n ${x.min<0?'dn':''}">${fm(x.min)}</td><td class="n ${x.end<0?'dn':''}"><b>${fm(x.end)}</b></td></tr>`).join('')}</tbody></table></div>
+  <p class="note">${L?'صافي الربح محاسبي: المبيعات − المواد − الرواتب − المصاريف والإيجار − الضرائب − الإهلاك − الفوائد (من متوسط آخر 3 أشهر). رصيد البنك يشمل كل الدفعات الفعلية من تبويب «التدفق النقدي» (الإيجار، الرواتب، الضرائب، البطاقات الشخصية، الكاونتر) بالإضافة لما تغيّره هنا.':'Net profit is accounting: sales − materials − staff − costs & rent − taxes − depreciation − interest (3-month average). Bank balance includes every real payment from the Cash flow tab (rent, payroll, taxes, personal cards, counter) plus what you change here.'}</p></div>`;
+  const fg=$('#sfg'),s=$('#ssv');const draw=()=>{const W=fg.clientWidth,H=fg.clientHeight;if(!W)return;const D1=(c.restr?B:A).days,D2=(c.restr?A:B).days;const vals=D1.map(x=>x.bal).concat(D2.map(x=>x.bal));const mx=Math.max(0,...vals),mn=Math.min(0,...vals);const pad=60;
+   const x=i=>pad+(W-pad-12)*i/Math.max(1,D1.length-1),y=v=>12+(H-44)*(mx-v)/((mx-mn)||1);let g='';
+   for(let i=0;i<=4;i++){const v=mn+(mx-mn)*i/4;g+=`<line x1="${pad}" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".12"/><text x="4" y="${y(v)+4}" font-size="11" fill="currentColor" opacity=".6">${Math.round(v/1000)}k</text>`}
+   g+=`<line x1="${pad}" x2="${W-8}" y1="${y(0)}" y2="${y(0)}" stroke="currentColor" opacity=".55"/>`;
+   const line=(D,col,w)=>`<polyline fill="none" stroke="${col}" stroke-width="${w}" points="${D.map((d,i)=>x(i)+','+y(d.bal)).join(' ')}"/>`;
+   g+=line(c.restr?A.days:B.days,'var(--red)',1.6)+line(c.restr?B.days:A.days,'var(--teal)',2.6);
+   const step=Math.max(1,Math.ceil(D1.length/(W<520?5:10)));D1.forEach((d,i)=>{if(i%step===0)g+=`<text x="${x(i)}" y="${H-10}" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">${esc(dLab(d.d))}</text>`});
+   s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.style.direction='ltr';s.innerHTML=g};
+  new ResizeObserver(draw).observe(fg);draw()};
+ const save=()=>{clearTimeout(tm);tm=setTimeout(()=>write('meta/settings',{...S.set,sim:{...c}}).catch(()=>{}),900)};
+ const setK=(k,v)=>{c[k]=v;el.querySelectorAll(`[data-k="${k}"]`).forEach(i=>i.value=v);el.querySelectorAll(`[data-n="${k}"]`).forEach(i=>{if(document.activeElement!==i)i.value=v});};
+ let rt=null;const later=()=>{clearTimeout(rt);rt=setTimeout(upd,120)};
+ el.querySelectorAll('[data-k]').forEach(i=>i.oninput=()=>{setK(i.dataset.k,num(i.value));later();save()});
+ el.querySelectorAll('[data-n]').forEach(i=>i.onchange=()=>{setK(i.dataset.n,num(i.value));upd();save()});
+ el.querySelectorAll('[data-t]').forEach(i=>i.onchange=()=>{c[i.dataset.t]=i.value;upd();save()});
+ el.querySelector('[data-c="restr"]').onchange=e=>{c.restr=e.target.checked;upd();save()};
+ $('#srst').onclick=()=>{Object.assign(c,simDefaults());write('meta/settings',{...S.set,sim:{...c}}).then(()=>render())};
+ upd()};
+/* ---------- CHECKS ---------- */
+V.checks=el=>{const all=monthsAll();const fx=[];setTimeout(()=>simCheck(el),0);
+ CATS.filter(c=>c[4]&&c[0]!=='sales').forEach(([c])=>{const vals=all.map(m=>agg(m).cat[c]||0);const nz=vals.filter(v=>v>0).sort((a,b)=>a-b);if(nz.length<all.length*0.6)return;const med=nz[Math.floor(nz.length/2)];
+  all.forEach((m,i)=>{if(m<all[Math.max(0,all.length-12)])return;const v=vals[i];if(!v)fx.push([m,c,'r',t('missing'),0]);else if(v>med*2.5)fx.push([m,c,'a',t('high'),v,med]);else if(v<med*.3)fx.push([m,c,'a',t('low'),v,med])})});
+ el.innerHTML=`<h1>${t('chkT')}</h1><p class="sub">${t('chkS')}</p><div class="card"><ul class="iss">${ISSUES.map(([s,ar,en])=>`<li><span class="tag ${s==='fixed'?'g':'a'}">${s==='fixed'?t('fixed'):t('review')}</span> ${esc(lang==='ar'?ar:en)}</li>`).join('')}</ul></div>
+ <div class="card"><h2>${t('auto')}</h2><p class="sub">${t('autoS')}</p>${fx.length?`<table class="stack"><thead><tr><th>${t('month')}</th><th>${t('cat')}</th><th></th><th class="n">${t('amt')}</th><th></th></tr></thead><tbody>${fx.sort((a,b)=>b[0].localeCompare(a[0])).map(f=>`<tr><td>${mLab(f[0])}</td><td>${esc(cn(f[1]))}</td><td><span class="tag ${f[2]}">${esc(f[3])}</span></td><td class="n">${f[4]?f0(f[4]):'—'}${f[5]?` <span class="note">(~${f0(f[5])})</span>`:''}</td><td><button class="btn s" data-m="${f[0]}" data-c="${f[1]}">${t('fix')}</button></td></tr>`).join('')}</tbody></table>`:`<p>${t('okAll')}</p>`}</div>`;
+ el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>editCell(b.dataset.m,b.dataset.c))};
+/* ---------- till sales (Simpra), part of the program ---------- */
+const SIMFROM=()=>S.set.simFrom||'2026-12';            // from this month the sales line comes from the till by itself
+const isSim=m=>m>=SIMFROM()&&!!(S.sim&&S.sim[m]);
+async function loadSim(){try{const r=await window.FIN.api('/admin/dash/monthly?from=2026-01');S.sim=Object.fromEntries(r.months.map(x=>[x.month,x]));S.simToday=r.today;renderSoft()}catch(e){}}
+setInterval(loadSim,5*60000);
+const SX={ar:{tab:'المبيعات',auto:'من Simpra تلقائياً',autoNote:'المبيعات من {m} فما بعد تُؤخذ تلقائياً من الكاشير Simpra (شاملة الضريبة) ولا تُدخل يدوياً.',partial:'حتى {d}',
+  today:'اليوم',yesterday:'أمس',d7:'7 أيام',d30:'30 يوماً',month:'هذا الشهر',lmonth:'الشهر الماضي',year:'هذه السنة',custom:'فترة',
+  rev:'المبيعات',checks:'الفواتير',avg:'متوسط الفاتورة',items:'القطع المباعة',byDay:'المبيعات اليومية',byHour:'حسب الساعة',byWd:'حسب يوم الأسبوع (متوسط اليوم)',byGroup:'حسب القسم',
+  products:'الأصناف',top:'الأكثر مبيعاً',bottom:'الأقل مبيعاً',extras:'الإضافات',all:'الكل',product:'الصنف',group:'القسم',qty:'الكمية',share:'الحصة',
+  compare:'مقارنة أصناف',pick:'اكتب اسم صنف لإضافته للمقارنة…',vs:'مقارنةً بـ',prev:'الفترة السابقة',none:'بدون',total:'المجموع',change:'التغيّر',
+  inc:'⏳ جزء من هذه الفترة ما زال يُنسخ من Simpra — الأرقام ستكتمل خلال دقائق.',empty:'لا مبيعات في هذه الفترة.',
+  wd:['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],chkT:'المبيعات: ملف الإكسل مقابل Simpra',chkS:'للأشهر التي أُدخلت يدوياً. فرق كبير يعني رقماً يحتاج مراجعة.',excel:'الإكسل',simpra:'Simpra',diff:'الفرق'},
+ en:{tab:'Sales',auto:'from Simpra',autoNote:'Sales from {m} on come from the Simpra till by themselves (VAT included) and are not typed in.',partial:'to {d}',
+  today:'Today',yesterday:'Yesterday',d7:'7 days',d30:'30 days',month:'This month',lmonth:'Last month',year:'This year',custom:'Range',
+  rev:'Sales',checks:'Checks',avg:'Average check',items:'Items sold',byDay:'Daily sales',byHour:'By hour',byWd:'By weekday (average day)',byGroup:'By group',
+  products:'Products',top:'Best sellers',bottom:'Slowest',extras:'Extras',all:'All',product:'Product',group:'Group',qty:'Qty',share:'Share',
+  compare:'Compare products',pick:'Type a product name to compare…',vs:'Compared with',prev:'Previous period',none:'None',total:'Total',change:'Change',
+  inc:'⏳ Part of this period is still being copied from Simpra — numbers complete in a few minutes.',empty:'No sales in this period.',
+  wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],chkT:'Sales: Excel file vs Simpra',chkS:'For months entered by hand. A large gap means a number to check.',excel:'Excel',simpra:'Simpra',diff:'Gap'}};
+const sx=k=>SX[lang][k];
+const SL={p:'month',from:'',to:'',ptab:'top',cmp:[],cmpB:'prev',data:null,cdata:null,products:null};
+const istD=(o=0)=>new Date(Date.now()+3*36e5+o*864e5).toISOString().slice(0,10);
+const shD=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*864e5).toISOString().slice(0,10);
+function sRange(p){const td=istD(),m=td.slice(0,7);if(p==='today')return[td,td];if(p==='yesterday')return[istD(-1),istD(-1)];if(p==='d7')return[istD(-6),td];if(p==='d30')return[istD(-29),td];if(p==='month')return[m+'-01',td];
+ if(p==='lmonth'){const d=shD(m+'-01',-1);return[d.slice(0,7)+'-01',d]}if(p==='year')return[td.slice(0,4)+'-01-01',td];return[SL.from||istD(-13),SL.to||td]}
+const sdLab=d=>{const x=new Date(d+'T00:00:00Z');return x.toLocaleDateString(lang==='ar'?'ar-u-nu-latn':'en-GB',{day:'numeric',month:'short',timeZone:'UTC'})};
+const pctTag=(a,b)=>{if(!b)return'';const p=(a-b)/b*100;return`<small class="${p>=0?'up':'dn'}">${p>=0?'▲':'▼'} ${Math.abs(p).toFixed(1)}%</small>`};
+V.sales=async el=>{const[from,to]=sRange(SL.p);
+ const chips=['today','yesterday','d7','d30','month','lmonth','year','custom'].map(p=>`<button class="btn s${p===SL.p?' p':''}" data-p="${p}">${sx(p)}</button>`).join('');
+ el.innerHTML=`<div class="row"><div><h1>${sx('tab')}</h1><p class="sub">${from===to?sdLab(from):sdLab(from)+' – '+sdLab(to)} · Simpra</p></div></div>
+ <div class="row" style="margin:14px 0">${chips}${SL.p==='custom'?`<input type="date" id="sf" value="${from}"><input type="date" id="st2" value="${to}">`:''}</div><div id="sbody"><p class="sub">${t('loading')}</p></div>`;
+ el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{SL.p=b.dataset.p;if(SL.p==='custom'&&!SL.from){SL.from=istD(-13);SL.to=istD()}render()});
+ if(SL.p==='custom'){$('#sf').onchange=e=>{SL.from=e.target.value;render()};$('#st2').onchange=e=>{SL.to=e.target.value;render()}}
+ let d;try{d=await window.FIN.api(`/admin/dash/summary?from=${from}&to=${to}`)}catch(e){$('#sbody').innerHTML=`<div class="card err">${esc(e.message)}</div>`;return}
+ if(S.view!=='sales')return;const k=d.kpis,p=d.previous,B=$('#sbody');if(!B)return;
+ const main=d.items.filter(i=>!i.extra&&i.qty>0),tot=main.reduce((a,i)=>a+i.revenue,0)||1;
+ const rows=SL.ptab==='top'?main.slice(0,20):SL.ptab==='bottom'?main.slice().sort((a,b)=>a.qty-b.qty).slice(0,20):SL.ptab==='extras'?d.items.filter(i=>i.extra):d.items;
+ const gm=Math.max(1,...d.byGroup.map(x=>x.revenue)),wm=Math.max(1,...d.byWeekday.map(x=>x.avgPerDay));
+ const bar=(lab,v,max,txt)=>`<div class="row" style="gap:8px;margin:5px 0"><span style="width:7em">${esc(lab)}</span><span style="flex:1;height:10px;background:var(--line);border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:${v/max*100}%;background:var(--sky)"></i></span><span class="note" style="width:7em;text-align:end">${txt}</span></div>`;
+ B.innerHTML=`${d.incomplete?`<div class="verdict wait">${sx('inc')}</div>`:''}
+ <div class="kp"><div class="k hi"><span>${sx('rev')}</span><b>${fm(k.revenue)}</b>${pctTag(k.revenue,p.revenue)}</div><div class="k"><span>${sx('checks')}</span><b>${f0(k.checks)}</b>${pctTag(k.checks,p.checks)}</div><div class="k"><span>${sx('avg')}</span><b>${fm(k.avg)}</b>${pctTag(k.avg,p.avg)}</div><div class="k"><span>${sx('items')}</span><b>${f0(k.items)}</b>${pctTag(k.items,p.items)}</div></div>
+ <div class="card"><h2>${sx('byDay')}</h2><div class="fig" style="min-height:220px"><svg id="sday"></svg></div></div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-bottom:16px">
+  <div class="card" style="margin:0"><h2>${sx('byHour')}</h2><div class="fig" style="min-height:200px"><svg id="shour"></svg></div></div>
+  <div class="card" style="margin:0"><h2>${sx('byWd')}</h2>${[2,3,4,5,6,7,1].map(n=>{const w=d.byWeekday.find(x=>x.weekday===n);return bar(sx('wd')[n-1],w?w.avgPerDay:0,wm,w?f0(w.avgPerDay):'—')}).join('')}</div>
+  <div class="card" style="margin:0"><h2>${sx('byGroup')}</h2>${d.byGroup.filter(x=>x.revenue>0).map(x=>bar(x.group==='—'?'·':x.group,x.revenue,gm,f0(x.revenue))).join('')||`<p class="note">${sx('empty')}</p>`}</div></div>
+ <div class="card"><div class="row"><h2 style="margin:0">${sx('products')}</h2><span class="sp"></span>${['top','bottom','extras','all'].map(x=>`<button class="btn s${x===SL.ptab?' p':''}" data-t="${x}">${sx(x)}</button>`).join('')}</div>
+  <div class="scroll" style="margin-top:10px"><table><thead><tr><th>#</th><th>${sx('product')}</th><th>${sx('group')}</th><th class="n">${sx('qty')}</th><th class="n">${sx('rev')}</th><th class="n">${sx('share')}</th></tr></thead><tbody>${rows.map((i,n)=>`<tr><td>${n+1}</td><td>${esc(i.name)}</td><td class="note">${esc(i.group)}</td><td class="n">${f0(i.qty)}</td><td class="n">${f0(i.revenue)}</td><td class="n">${i.extra?'—':(i.revenue/tot*100).toFixed(1)+'%'}</td></tr>`).join('')||`<tr><td colspan="6" class="note">${sx('empty')}</td></tr>`}</tbody></table></div></div>
+ <div class="card" id="scmp"></div>`;
+ B.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{SL.ptab=b.dataset.t;render()});
+ const days=[];for(let x=from;x<=to;x=shD(x,1))days.push(x);const dm=Object.fromEntries(d.byDay.map(x=>[x.date,x]));
+ sBars($('#sday'),days.map(x=>({lab:sdLab(x),v:dm[x]?dm[x].revenue:0,tip:`${sdLab(x)}: ${f0(dm[x]?dm[x].revenue:0)} · ${dm[x]?dm[x].checks:0} ${sx('checks')}`})));
+ const hs=[];for(let h=8;h<=24;h++){const r=d.byHour.find(x=>x.hour===h%24);hs.push({lab:String(h%24).padStart(2,'0'),v:r?r.revenue:0,tip:`${String(h%24).padStart(2,'0')}:00 · ${f0(r?r.revenue:0)}`})}sBars($('#shour'),hs);
+ sCompare(from,to)};
+function sBars(svg,pts){if(!svg)return;const fg=svg.parentNode;const draw=()=>{const W=fg.clientWidth,H=fg.clientHeight;if(!W)return;const pad=44,bw=(W-pad-6)/Math.max(1,pts.length),mx=Math.max(1,...pts.map(p=>p.v))*1.08,y=v=>8+(H-34)*(1-v/mx);
+ let g='';for(let i=0;i<=3;i++){const v=mx*i/3;g+=`<line x1="${pad}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".12"/><text x="2" y="${y(v)+4}" font-size="10" fill="currentColor" opacity=".6">${Math.round(v/1000)}k</text>`}
+ const step=Math.ceil(pts.length/Math.max(2,Math.floor((W-pad)/56)));
+ pts.forEach((p,i)=>{const x=pad+i*bw;g+=`<rect x="${x+bw*.15}" width="${bw*.7}" y="${y(p.v)}" height="${Math.max(1,y(0)-y(p.v))}" rx="2" fill="${p.v?'var(--sky)':'var(--line)'}"><title>${esc(p.tip)}</title></rect>`;if(i%step===0)g+=`<text x="${x+bw/2}" y="${H-8}" font-size="10" text-anchor="middle" fill="currentColor" opacity=".7">${esc(p.lab)}</text>`});
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.direction='ltr';svg.innerHTML=g};new ResizeObserver(draw).observe(fg);draw()}
+async function sCompare(from,to){const el=$('#scmp');if(!el)return;if(!SL.products){try{SL.products=(await window.FIN.api('/admin/dash/products')).products}catch(e){SL.products=[]}}
+ const n=Math.round((Date.parse(to)-Date.parse(from))/864e5)+1,bF=shD(from,-n),bT=shD(from,-1);
+ el.innerHTML=`<h2>${sx('compare')}</h2><div class="row" style="position:relative"><input id="cq" placeholder="${sx('pick')}" style="flex:1" autocomplete="off"><label>${sx('vs')}<select id="cb"><option value="prev"${SL.cmpB==='prev'?' selected':''}>${sx('prev')} (${sdLab(bF)} – ${sdLab(bT)})</option><option value="none"${SL.cmpB==='none'?' selected':''}>${sx('none')}</option></select></label><div id="cdd" class="card" style="position:absolute;top:48px;inset-inline:0;z-index:5;max-height:280px;overflow:auto;padding:6px" hidden></div></div>
+ <div class="row" style="margin:10px 0">${SL.cmp.map((p,i)=>`<span class="tag">${esc(p.name)} <button class="btn s" data-x="${i}" style="min-height:22px;padding:0 6px">×</button></span>`).join('')}</div><div id="cout"></div>`;
+ $('#cb').onchange=e=>{SL.cmpB=e.target.value;sCompare(from,to)};
+ el.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{SL.cmp.splice(+b.dataset.x,1);sCompare(from,to)});
+ const q=$('#cq'),dd=$('#cdd');q.oninput=()=>{const v=q.value.trim().toLocaleLowerCase('tr');if(!v){dd.hidden=true;return}const hits=SL.products.filter(p=>p.name.toLocaleLowerCase('tr').includes(v)&&!SL.cmp.find(c=>c.itemId===p.itemId)).slice(0,25);
+  dd.innerHTML=hits.map(p=>`<div data-id="${esc(p.itemId)}" style="padding:6px 8px;cursor:pointer;display:flex;justify-content:space-between"><span>${esc(p.name)}</span><span class="note">${esc(p.group||'')}</span></div>`).join('')||'<p class="note">—</p>';dd.hidden=false;
+  dd.querySelectorAll('[data-id]').forEach(x=>x.onclick=()=>{const p=SL.products.find(p=>p.itemId===x.dataset.id);if(SL.cmp.length<12)SL.cmp.push(p);sCompare(from,to)})};q.onblur=()=>setTimeout(()=>dd.hidden=true,200);
+ if(!SL.cmp.length)return;
+ try{const r=await window.FIN.api(`/admin/dash/compare?items=${encodeURIComponent(SL.cmp.map(c=>c.itemId).join(','))}&aFrom=${from}&aTo=${to}${SL.cmpB==='prev'?`&bFrom=${bF}&bTo=${bT}`:''}&step=day`);
+  let ta=0,tb=0,ra=0,rb=0;const rows=SL.cmp.map((c,i)=>{const A=r.a.rows[i],B=r.b?r.b.rows[i]:null;ta+=A.qty;ra+=A.revenue;if(B){tb+=B.qty;rb+=B.revenue}return`<tr><td>${esc(c.name)}</td><td class="n">${f0(A.qty)}</td>${B?`<td class="n">${f0(B.qty)}</td><td class="n">${pctTag(A.qty,B.qty)||'—'}</td>`:''}<td class="n">${f0(A.revenue)}</td>${B?`<td class="n">${f0(B.revenue)}</td><td class="n">${pctTag(A.revenue,B.revenue)||'—'}</td>`:''}</tr>`}).join('');
+  const hb=!!r.b,lab=`${sdLab(from)} – ${sdLab(to)}`,labB=`${sdLab(bF)} – ${sdLab(bT)}`;
+  $('#cout').innerHTML=`<div class="scroll"><table><thead><tr><th>${sx('product')}</th><th class="n">${sx('qty')} · ${lab}</th>${hb?`<th class="n">${labB}</th><th class="n">${sx('change')}</th>`:''}<th class="n">${sx('rev')} · ${lab}</th>${hb?`<th class="n">${labB}</th><th class="n">${sx('change')}</th>`:''}</tr></thead><tbody>${rows}<tr class="t"><td>${sx('total')}</td><td class="n">${f0(ta)}</td>${hb?`<td class="n">${f0(tb)}</td><td class="n">${pctTag(ta,tb)}</td>`:''}<td class="n">${f0(ra)}</td>${hb?`<td class="n">${f0(rb)}</td><td class="n">${pctTag(ra,rb)}</td>`:''}</tr></tbody></table></div>`}catch(e){$('#cout').innerHTML=`<p class="err">${esc(e.message)}</p>`}}
+
+const monthEnd=m=>{const[y,mo]=m.split('-').map(Number);return new Date(Date.UTC(y,mo,0)).toISOString().slice(0,10)};
+function simCheck(el){if(!S.sim)return;const ms=Object.keys(S.sim).filter(m=>m<SIMFROM()&&S.months[m]).sort();if(!ms.length)return;
+ const rows=ms.map(m=>{const ex=(S.months[m].lines||[]).filter(l=>l.cat==='sales').reduce((a,l)=>a+num(l.amt),0),si=S.sim[m].revenue,d=ex?(si-ex)/ex*100:0;return`<tr><td>${mLab(m)}</td><td class="n">${f0(ex)}</td><td class="n">${f0(si)}</td><td class="n"><span class="tag ${Math.abs(d)<2?'g':Math.abs(d)<8?'a':'r'}">${d>=0?'+':''}${d.toFixed(1)}%</span></td></tr>`}).join('');
+ el.insertAdjacentHTML('beforeend',`<div class="card"><h2>${sx('chkT')}</h2><p class="sub">${sx('chkS')}</p><div class="scroll"><table><thead><tr><th>${t('month')}</th><th class="n">${sx('excel')}</th><th class="n">${sx('simpra')}</th><th class="n">${sx('diff')}</th></tr></thead><tbody>${rows}</tbody></table></div></div>`)}
+/* ---------- monthly expenses: one form, grouped like the Excel file ---------- */
+const EX_SECTIONS=[
+ ['buy',{ar:'المشتريات والمواد',en:'Purchases & materials'},['cogs'],{ar:'المشتريات التي تدخل المخزن (بضاعة، حليب، بن، أكواب…). تُقارن أدناه بالتكلفة التقديرية من الوصفات.',en:'Purchases that go into stock. Compared below with the estimate from recipes.'}],
+ ['staff',{ar:'الرواتب والتأمينات',en:'Staff'},['salaries','food','bonus','sgk'],null],
+ ['opex',{ar:'النفقات التشغيلية',en:'Operating costs'},['rent','electricity','water','gas','internet','pos','aidat','accounting','hygiene','car','maintenance','filter','ice','events','other_exp'],null],
+ ['tax',{ar:'الضرائب والرسوم',en:'Taxes & fees'},['kdv','withholding','stamp','corp_temp','corp_tax','municipal','penalty'],null],
+ ['more',{ar:'التسويق والتمويل وغير النقدي',en:'Marketing, finance, non-cash'},['marketing','interest','depreciation','writeoff'],null],
+ ['draws',{ar:'مسحوبات العائلة (لا تدخل في الربح)',en:'Family draws (not part of profit)'},['draw_card','draw_cash','draw_transfer'],null]];
+const EXT={ar:{tab:'النفقات',title:'نفقات الشهر',sub:'أدخل مبلغ كل بند واحفظ مرة واحدة. الرقم الرمادي = الشهر السابق للمقارنة.',month:'الشهر',prev:'الشهر السابق',copyAll:'انسخ البنود الثابتة من الشهر السابق',copy:'نسخ',saveAll:'حفظ النفقات',saved:'تم الحفظ ✓',
+  filled:'{a} من {b} بنداً ثابتاً مُدخلة',missing:'لم يُدخل',fromInv:'من {n} فواتير — عدّلها من «القيود»',sales:'المبيعات (Simpra)',net:'صافي الربح المتوقع',texp:'إجمالي النفقات',
+  est:'التكلفة التقديرية للمواد من الوصفات',estNo:'تظهر عندما تُضاف أسعار المواد في الوصفات.',estVs:'المشتريات الفعلية مقابل التقدير',diff:'الفرق',unsaved:'تغييرات غير محفوظة'},
+ en:{tab:'Expenses',title:'Month expenses',sub:'Enter each line and save once. Grey number = previous month for comparison.',month:'Month',prev:'Previous month',copyAll:'Copy fixed lines from previous month',copy:'Copy',saveAll:'Save expenses',saved:'Saved ✓',
+  filled:'{a} of {b} fixed lines entered',missing:'missing',fromInv:'from {n} invoices — edit under Ledger',sales:'Sales (Simpra)',net:'Expected net profit',texp:'Total expenses',
+  est:'Estimated material cost from recipes',estNo:'Shows once material prices are added to the recipes.',estVs:'Actual purchases vs estimate',diff:'Gap',unsaved:'Unsaved changes'}};
+const et=k=>EXT[lang][k];
+let EXM=null,EXD={};
+V.expenses=el=>{const now=new Date(Date.now()+3*36e5).toISOString().slice(0,7);if(!EXM)EXM=now;const m=EXM,pm=addM(m,-1);
+ const lines=S.months[m]?.lines||[],pl=S.months[pm]?.lines||[];
+ const byCat=(ls,c)=>ls.filter(l=>l.cat===c);const sumC=(ls,c)=>byCat(ls,c).reduce((a,l)=>a+num(l.amt),0);
+ const val=c=>EXD[c]!==undefined?EXD[c]:(sumC(lines,c)||'');
+ const recur=CATS.filter(c=>c[4]&&c[0]!=='sales').map(c=>c[0]);const done=recur.filter(c=>num(val(c))>0).length;
+ const opts=[...new Set([...monthsAll(),now,addM(now,1)])].sort().reverse().map(x=>`<option value="${x}" ${x===m?'selected':''}>${mLab(x)}</option>`).join('');
+ const row=c=>{const many=byCat(lines,c).length>1,cur=val(c),pv=sumC(pl,c),rec=CAT[c].rec;
+  return`<tr><td>${esc(cn(c))}${rec&&!num(cur)?` <span class="tag a">${et('missing')}</span>`:''}</td>
+   <td class="n">${many?`<b>${f0(sumC(lines,c))}</b><br><small class="note">${et('fromInv').replace('{n}',byCat(lines,c).length)}</small>`:`<input data-c="${c}" inputmode="decimal" value="${esc(cur)}" style="width:9em;text-align:end">`}</td>
+   <td class="n note">${pv?f0(pv):'·'}</td><td>${!many&&pv?`<button class="btn s" data-cp="${c}">${et('copy')}</button>`:''}</td></tr>`};
+ const a=agg(m);
+ el.innerHTML=`<div class="row"><div><h1>${et('title')} — ${mLab(m)}</h1><p class="sub">${et('sub')}</p></div><span class="sp"></span><label>${et('month')}<select id="exm">${opts}</select></label></div>
+ <div class="kp"><div class="k"><span>${et('sales')}</span><b>${fm(a.sales)}</b>${a.simpra?`<small class="note">Simpra</small>`:''}</div><div class="k"><span>${et('texp')}</span><b id="ext">${fm(a.texp)}</b></div><div class="k hi"><span>${et('net')}</span><b id="exn">${fm(a.net)}</b></div><div class="k"><span>&nbsp;</span><b style="font-size:16px">${et('filled').replace('{a}',done).replace('{b}',recur.length)}</b></div></div>
+ <div class="row" style="margin-bottom:14px"><button class="btn" id="excp">${et('copyAll')}</button><span class="sp"></span><span class="note" id="exu"></span><button class="btn p" id="exs">${et('saveAll')}</button></div>
+ ${EX_SECTIONS.map(([k,title,cats,note])=>`<div class="card"><h2>${esc(title[lang])}</h2>${note?`<p class="sub" style="margin-bottom:8px">${esc(note[lang])}</p>`:''}<div class="scroll"><table><thead><tr><th>${t('cat')}</th><th class="n">${t('amt')}</th><th class="n">${et('prev')} (${mLab(pm)})</th><th></th></tr></thead><tbody>${cats.filter(c=>CAT[c]).map(row).join('')}</tbody></table></div>${k==='buy'?'<div id="exest" class="note" style="margin-top:10px"></div>':''}</div>`).join('')}
+ <div class="row"><span class="sp"></span><button class="btn p" id="exs2">${et('saveAll')}</button></div>`;
+ $('#exm').onchange=e=>{if(Object.keys(EXD).length&&!confirm(et('unsaved')))return;EXM=e.target.value;EXD={};render()};
+ el.querySelectorAll('input[data-c]').forEach(i=>i.oninput=()=>{EXD[i.dataset.c]=i.value;$('#exu').textContent=et('unsaved')});
+ el.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{const c=b.dataset.cp;EXD[c]=sumC(pl,c);el.querySelector(`input[data-c="${c}"]`).value=EXD[c];$('#exu').textContent=et('unsaved')});
+ $('#excp').onclick=()=>{recur.forEach(c=>{if(byCat(lines,c).length>1||num(val(c))||c==='cogs')return;const pv=sumC(pl,c);if(pv){EXD[c]=pv;const i=el.querySelector(`input[data-c="${c}"]`);if(i)i.value=pv}});$('#exu').textContent=et('unsaved')};
+ const save=()=>{const ls=[...lines];for(const[c,v]of Object.entries(EXD)){if(byCat(lines,c).length>1)continue;const amt=num(v);const i=ls.findIndex(l=>l.cat===c);
+   if(i>=0){if(amt)ls[i]={...ls[i],amt,src:ls[i].src==='excel'&&ls[i].amt!==amt?'manual':ls[i].src};else ls.splice(i,1)}else if(amt)ls.push({id:uid(),cat:c,amt,note:'',src:'manual'})}
+  write('ledger/'+m,{m,lines:ls}).then(()=>{EXD={};render()})};
+ $('#exs').onclick=save;$('#exs2').onclick=save;
+ // estimated material cost from the recipes, against actual purchases
+ const est=$('#exest');const f=m+'-01',to=monthEnd(m);
+ window.FIN.api(`/admin/dash/consumption?from=${f}&to=${to}`).then(r=>{if(!est)return;const c=r.a.materials.reduce((s,x)=>s+x.cost,0);const buy=sumC(lines,'cogs');
+  est.innerHTML=c?`<b>${et('est')}:</b> ${f0(c)} ₺ · ${et('estVs')}: ${f0(buy)} / ${f0(c)} — ${et('diff')} <span class="tag ${Math.abs(buy-c)/c<.1?'g':'a'}">${buy?((buy-c)/c*100).toFixed(0)+'%':'—'}</span>`:`<b>${et('est')}:</b> ${et('estNo')}`}).catch(()=>{})};
+
+window.FIN.whenReady(boot);
+}
+</script>
+</body>
+</html>
