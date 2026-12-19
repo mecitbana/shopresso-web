@@ -153,7 +153,7 @@ const GROUPS=[['cogsw','تكلفة البضاعة + الرواتب','COGS + sala
 const BANKX=[['income','إيراد (لا يُرحّل)','Income (not posted)'],['transfer','تحويل داخلي (تجاهل)','Internal transfer (ignore)'],['loan_pay','قسط قرض','Loan installment'],['card_pay','سداد بطاقة','Card payment'],['ignore','تجاهل','Ignore']];
 /* ---------- text ---------- */
 const TX={
-ar:{dir:'rtl',sub:'الإدارة المالية',tabs:{results:'النتائج',sales:'المبيعات',cash:'التدفق النقدي',sim:'محاكي القرار',ledger:'القيود والتصحيح',invoices:'إدخال الفواتير والمصاريف',bank:'كشف البنك',debts:'القروض والبطاقات',plan:'خطة 2027',checks:'مراجعة الملف'},
+ar:{dir:'rtl',sub:'الإدارة المالية',tabs:{results:'النتائج',sales:'المبيعات',expenses:'النفقات',cash:'التدفق النقدي',sim:'محاكي القرار',ledger:'القيود والتصحيح',invoices:'إدخال الفواتير والمصاريف',bank:'كشف البنك',debts:'القروض والبطاقات',plan:'خطة 2027',checks:'مراجعة الملف'},
 loading:'جارٍ تحميل البيانات…',noDb:'تعذّر الاتصال بالخادم — حدّث الصفحة.',live:'متصل ✓',offlineNote:'لم تصل البيانات بعد — قد تكون قديمة',
 RESULTS:'النتيجة',netx:'صافي الربح قبل البنود الاستثنائية',cashp:'الربح النقدي (قبل الإهلاك والبنود الاستثنائية)',gains:'ربح',loss:'خسارة',pct:'هامش صافي الربح %',net:'صافي الربح',op:'الربح التشغيلي',gross:'إجمالي الربح',sales:'إجمالي المبيعات',texp:'إجمالي المصاريف',total:'الإجمالي',
 from:'من',to:'إلى',vsPrev:'مقابل الفترة السابقة',avgM:'متوسط شهري',chart:'المبيعات وصافي الربح شهرياً',clickCell:'اضغط أي خانة لتصحيحها أو إضافة بند.',
@@ -168,7 +168,7 @@ base:'الأساس',scen:'مع الاحتمالات',netY:'صافي ربح 2027'
 vGo:'نفّذ',vWait:'أجّل',vNo:'لا يُنصح في 2027',vCare:'نفّذ بحذر',why:'السبب',scSave:'حفظ الاحتمال',scName:'اسم الاحتمال',scSaved:'الاحتمالات المحفوظة',load:'فتح',ask:'اطلب رأي Claude',asking:'Claude يحلل…',
 mm:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],
 chkT:'مراجعة ملف Excel',chkS:'أخطاء وجدتها في الملف الأصلي. صحّحت الإشارات والأخطاء الواضحة عند الاستيراد؛ البنود المعلّمة «راجع» تحتاج قرارك.',auto:'فحص تلقائي للبيانات الحالية',autoS:'بنود ثابتة غائبة، أو مبالغ بعيدة جداً عن المعتاد.',missing:'غائب',high:'مرتفع جداً',low:'منخفض جداً',fix:'تصحيح',review:'راجع',fixed:'صُحّح',okAll:'لا ملاحظات ✓'},
-en:{dir:'ltr',sub:'Finance',tabs:{results:'Results',sales:'Sales',cash:'Cash flow',sim:'What-if simulator',ledger:'Ledger & fixes',invoices:'Invoices & expenses',bank:'Bank statement',debts:'Loans & cards',plan:'2027 plan',checks:'File review'},
+en:{dir:'ltr',sub:'Finance',tabs:{results:'Results',sales:'Sales',expenses:'Expenses',cash:'Cash flow',sim:'What-if simulator',ledger:'Ledger & fixes',invoices:'Invoices & expenses',bank:'Bank statement',debts:'Loans & cards',plan:'2027 plan',checks:'File review'},
 loading:'Loading data…',noDb:'Could not reach the server — reload the page.',live:'Live ✓',offlineNote:'Data not confirmed yet — may be out of date',
 RESULTS:'RESULTS',netx:'NET PROFIT before one-offs',cashp:'CASH PROFIT (before depreciation & one-offs)',gains:'Gains',loss:'Loss',pct:'Net margin %',net:'NET PROFIT',op:'OPERATING PROFIT',gross:'GROSS PROFIT',sales:'TOTAL SALES',texp:'Total Expenses',total:'Total',
 from:'From',to:'To',vsPrev:'vs previous period',avgM:'monthly average',chart:'Sales and net profit by month',clickCell:'Click any cell to correct it or add a line.',
@@ -697,6 +697,51 @@ const monthEnd=m=>{const[y,mo]=m.split('-').map(Number);return new Date(Date.UTC
 function simCheck(el){if(!S.sim)return;const ms=Object.keys(S.sim).filter(m=>m<SIMFROM()&&S.months[m]).sort();if(!ms.length)return;
  const rows=ms.map(m=>{const ex=(S.months[m].lines||[]).filter(l=>l.cat==='sales').reduce((a,l)=>a+num(l.amt),0),si=S.sim[m].revenue,d=ex?(si-ex)/ex*100:0;return`<tr><td>${mLab(m)}</td><td class="n">${f0(ex)}</td><td class="n">${f0(si)}</td><td class="n"><span class="tag ${Math.abs(d)<2?'g':Math.abs(d)<8?'a':'r'}">${d>=0?'+':''}${d.toFixed(1)}%</span></td></tr>`}).join('');
  el.insertAdjacentHTML('beforeend',`<div class="card"><h2>${sx('chkT')}</h2><p class="sub">${sx('chkS')}</p><div class="scroll"><table><thead><tr><th>${t('month')}</th><th class="n">${sx('excel')}</th><th class="n">${sx('simpra')}</th><th class="n">${sx('diff')}</th></tr></thead><tbody>${rows}</tbody></table></div></div>`)}
+/* ---------- monthly expenses: one form, grouped like the Excel file ---------- */
+const EX_SECTIONS=[
+ ['buy',{ar:'المشتريات والمواد',en:'Purchases & materials'},['cogs'],{ar:'المشتريات التي تدخل المخزن (بضاعة، حليب، بن، أكواب…). تُقارن أدناه بالتكلفة التقديرية من الوصفات.',en:'Purchases that go into stock. Compared below with the estimate from recipes.'}],
+ ['staff',{ar:'الرواتب والتأمينات',en:'Staff'},['salaries','food','bonus','sgk'],null],
+ ['opex',{ar:'النفقات التشغيلية',en:'Operating costs'},['rent','electricity','water','gas','internet','pos','aidat','accounting','hygiene','car','maintenance','filter','ice','events','other_exp'],null],
+ ['tax',{ar:'الضرائب والرسوم',en:'Taxes & fees'},['kdv','withholding','stamp','corp_temp','corp_tax','municipal','penalty'],null],
+ ['more',{ar:'التسويق والتمويل وغير النقدي',en:'Marketing, finance, non-cash'},['marketing','interest','depreciation','writeoff'],null],
+ ['draws',{ar:'مسحوبات العائلة (لا تدخل في الربح)',en:'Family draws (not part of profit)'},['draw_card','draw_cash','draw_transfer'],null]];
+const EXT={ar:{tab:'النفقات',title:'نفقات الشهر',sub:'أدخل مبلغ كل بند واحفظ مرة واحدة. الرقم الرمادي = الشهر السابق للمقارنة.',month:'الشهر',prev:'الشهر السابق',copyAll:'انسخ البنود الثابتة من الشهر السابق',copy:'نسخ',saveAll:'حفظ النفقات',saved:'تم الحفظ ✓',
+  filled:'{a} من {b} بنداً ثابتاً مُدخلة',missing:'لم يُدخل',fromInv:'من {n} فواتير — عدّلها من «القيود»',sales:'المبيعات (Simpra)',net:'صافي الربح المتوقع',texp:'إجمالي النفقات',
+  est:'التكلفة التقديرية للمواد من الوصفات',estNo:'تظهر عندما تُضاف أسعار المواد في الوصفات.',estVs:'المشتريات الفعلية مقابل التقدير',diff:'الفرق',unsaved:'تغييرات غير محفوظة'},
+ en:{tab:'Expenses',title:'Month expenses',sub:'Enter each line and save once. Grey number = previous month for comparison.',month:'Month',prev:'Previous month',copyAll:'Copy fixed lines from previous month',copy:'Copy',saveAll:'Save expenses',saved:'Saved ✓',
+  filled:'{a} of {b} fixed lines entered',missing:'missing',fromInv:'from {n} invoices — edit under Ledger',sales:'Sales (Simpra)',net:'Expected net profit',texp:'Total expenses',
+  est:'Estimated material cost from recipes',estNo:'Shows once material prices are added to the recipes.',estVs:'Actual purchases vs estimate',diff:'Gap',unsaved:'Unsaved changes'}};
+const et=k=>EXT[lang][k];
+let EXM=null,EXD={};
+V.expenses=el=>{const now=new Date(Date.now()+3*36e5).toISOString().slice(0,7);if(!EXM)EXM=now;const m=EXM,pm=addM(m,-1);
+ const lines=S.months[m]?.lines||[],pl=S.months[pm]?.lines||[];
+ const byCat=(ls,c)=>ls.filter(l=>l.cat===c);const sumC=(ls,c)=>byCat(ls,c).reduce((a,l)=>a+num(l.amt),0);
+ const val=c=>EXD[c]!==undefined?EXD[c]:(sumC(lines,c)||'');
+ const recur=CATS.filter(c=>c[4]&&c[0]!=='sales').map(c=>c[0]);const done=recur.filter(c=>num(val(c))>0).length;
+ const opts=[...new Set([...monthsAll(),now,addM(now,1)])].sort().reverse().map(x=>`<option value="${x}" ${x===m?'selected':''}>${mLab(x)}</option>`).join('');
+ const row=c=>{const many=byCat(lines,c).length>1,cur=val(c),pv=sumC(pl,c),rec=CAT[c].rec;
+  return`<tr><td>${esc(cn(c))}${rec&&!num(cur)?` <span class="tag a">${et('missing')}</span>`:''}</td>
+   <td class="n">${many?`<b>${f0(sumC(lines,c))}</b><br><small class="note">${et('fromInv').replace('{n}',byCat(lines,c).length)}</small>`:`<input data-c="${c}" inputmode="decimal" value="${esc(cur)}" style="width:9em;text-align:end">`}</td>
+   <td class="n note">${pv?f0(pv):'·'}</td><td>${!many&&pv?`<button class="btn s" data-cp="${c}">${et('copy')}</button>`:''}</td></tr>`};
+ const a=agg(m);
+ el.innerHTML=`<div class="row"><div><h1>${et('title')} — ${mLab(m)}</h1><p class="sub">${et('sub')}</p></div><span class="sp"></span><label>${et('month')}<select id="exm">${opts}</select></label></div>
+ <div class="kp"><div class="k"><span>${et('sales')}</span><b>${fm(a.sales)}</b>${a.simpra?`<small class="note">Simpra</small>`:''}</div><div class="k"><span>${et('texp')}</span><b id="ext">${fm(a.texp)}</b></div><div class="k hi"><span>${et('net')}</span><b id="exn">${fm(a.net)}</b></div><div class="k"><span>&nbsp;</span><b style="font-size:16px">${et('filled').replace('{a}',done).replace('{b}',recur.length)}</b></div></div>
+ <div class="row" style="margin-bottom:14px"><button class="btn" id="excp">${et('copyAll')}</button><span class="sp"></span><span class="note" id="exu"></span><button class="btn p" id="exs">${et('saveAll')}</button></div>
+ ${EX_SECTIONS.map(([k,title,cats,note])=>`<div class="card"><h2>${esc(title[lang])}</h2>${note?`<p class="sub" style="margin-bottom:8px">${esc(note[lang])}</p>`:''}<div class="scroll"><table><thead><tr><th>${t('cat')}</th><th class="n">${t('amt')}</th><th class="n">${et('prev')} (${mLab(pm)})</th><th></th></tr></thead><tbody>${cats.filter(c=>CAT[c]).map(row).join('')}</tbody></table></div>${k==='buy'?'<div id="exest" class="note" style="margin-top:10px"></div>':''}</div>`).join('')}
+ <div class="row"><span class="sp"></span><button class="btn p" id="exs2">${et('saveAll')}</button></div>`;
+ $('#exm').onchange=e=>{if(Object.keys(EXD).length&&!confirm(et('unsaved')))return;EXM=e.target.value;EXD={};render()};
+ el.querySelectorAll('input[data-c]').forEach(i=>i.oninput=()=>{EXD[i.dataset.c]=i.value;$('#exu').textContent=et('unsaved')});
+ el.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{const c=b.dataset.cp;EXD[c]=sumC(pl,c);el.querySelector(`input[data-c="${c}"]`).value=EXD[c];$('#exu').textContent=et('unsaved')});
+ $('#excp').onclick=()=>{recur.forEach(c=>{if(byCat(lines,c).length>1||num(val(c))||c==='cogs')return;const pv=sumC(pl,c);if(pv){EXD[c]=pv;const i=el.querySelector(`input[data-c="${c}"]`);if(i)i.value=pv}});$('#exu').textContent=et('unsaved')};
+ const save=()=>{const ls=[...lines];for(const[c,v]of Object.entries(EXD)){if(byCat(lines,c).length>1)continue;const amt=num(v);const i=ls.findIndex(l=>l.cat===c);
+   if(i>=0){if(amt)ls[i]={...ls[i],amt,src:ls[i].src==='excel'&&ls[i].amt!==amt?'manual':ls[i].src};else ls.splice(i,1)}else if(amt)ls.push({id:uid(),cat:c,amt,note:'',src:'manual'})}
+  write('ledger/'+m,{m,lines:ls}).then(()=>{EXD={};render()})};
+ $('#exs').onclick=save;$('#exs2').onclick=save;
+ // estimated material cost from the recipes, against actual purchases
+ const est=$('#exest');const f=m+'-01',to=monthEnd(m);
+ window.FIN.api(`/admin/dash/consumption?from=${f}&to=${to}`).then(r=>{if(!est)return;const c=r.a.materials.reduce((s,x)=>s+x.cost,0);const buy=sumC(lines,'cogs');
+  est.innerHTML=c?`<b>${et('est')}:</b> ${f0(c)} ₺ · ${et('estVs')}: ${f0(buy)} / ${f0(c)} — ${et('diff')} <span class="tag ${Math.abs(buy-c)/c<.1?'g':'a'}">${buy?((buy-c)/c*100).toFixed(0)+'%':'—'}</span>`:`<b>${et('est')}:</b> ${et('estNo')}`}).catch(()=>{})};
+
 window.FIN.whenReady(boot);
 }
 </script>
