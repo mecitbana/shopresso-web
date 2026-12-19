@@ -113,7 +113,7 @@ function makeDb(){const cache={},colL={},docL={};let loaded=false;
 const toData=f=>new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const k=Math.min(1,2000/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.85))};img.onerror=()=>rej(new Error('image'));img.src=u});
 async function sample(prompt,opt={}){const images=[];for(const f of (opt.images||[]).slice(0,6))images.push(await toData(f));return api('/admin/fin/ai',{method:'POST',body:JSON.stringify({prompt,images})})}
 let db=null,ready=null;
-window.FIN={db:async()=>{if(!db){db=makeDb();await db.refresh();setInterval(()=>db.refresh().catch(()=>{}),60000);addEventListener('focus',()=>db.refresh().catch(()=>{}))}return db},sample,whenReady:fn=>{ready=fn;start()}};
+window.FIN={api,db:async()=>{if(!db){db=makeDb();await db.refresh();setInterval(()=>db.refresh().catch(()=>{}),60000);addEventListener('focus',()=>db.refresh().catch(()=>{}))}return db},sample,whenReady:fn=>{ready=fn;start()}};
 /* ---- sign-in ---- */
 function loginUI(){const el=document.createElement('div');el.id='login';el.innerHTML=`<div class="lbox"><div class="lbrand">Shopresso</div><h1>${w('t')}</h1>
  <form id="lf"><label>${w('email')}<input id="le" type="email" autocomplete="username" required></label><label>${w('pw')}<input id="lp" type="password" autocomplete="current-password" required></label><p class="err" id="lerr"></p><button class="btn p" id="lb" style="width:100%">${w('go')}</button></form>
@@ -132,7 +132,7 @@ function pin(id,isNew,dev){const box=$i('pins');box.hidden=false;$i('perr').text
 async function start(){if(!tok){if(!$i('login'))loginUI();return}
  let me;try{me=await api('/admin/staff/me')}catch(e){if(!$i('login'))loginUI();return}
  if(me.role!=='owner'){try{localStorage.removeItem(TK)}catch(e){}tok=null;if(!$i('login'))loginUI();$i('lerr').textContent=w('no');return}
- $i('login')?.remove();const hb=document.querySelector('.hb');if(hb&&!$i('who')){hb.insertAdjacentHTML('beforeend',`<a class="lg" id="slink" href="sales.html" style="text-decoration:none">${w('sales')}</a><span class="st" id="who">${me.name||''}</span><button class="lg" id="outb">${w('out')}</button>`);$i('outb').onclick=signOut}
+ $i('login')?.remove();const hb=document.querySelector('.hb');if(hb&&!$i('who')){hb.insertAdjacentHTML('beforeend',`<span class="st" id="who">${me.name||''}</span><button class="lg" id="outb">${w('out')}</button>`);$i('outb').onclick=signOut}
  ready&&ready();ready=null}
 })();
 </script>
@@ -153,7 +153,7 @@ const GROUPS=[['cogsw','تكلفة البضاعة + الرواتب','COGS + sala
 const BANKX=[['income','إيراد (لا يُرحّل)','Income (not posted)'],['transfer','تحويل داخلي (تجاهل)','Internal transfer (ignore)'],['loan_pay','قسط قرض','Loan installment'],['card_pay','سداد بطاقة','Card payment'],['ignore','تجاهل','Ignore']];
 /* ---------- text ---------- */
 const TX={
-ar:{dir:'rtl',sub:'الإدارة المالية',tabs:{results:'النتائج',cash:'التدفق النقدي',sim:'محاكي القرار',ledger:'القيود والتصحيح',invoices:'إدخال الفواتير والمصاريف',bank:'كشف البنك',debts:'القروض والبطاقات',plan:'خطة 2027',checks:'مراجعة الملف'},
+ar:{dir:'rtl',sub:'الإدارة المالية',tabs:{results:'النتائج',sales:'المبيعات',cash:'التدفق النقدي',sim:'محاكي القرار',ledger:'القيود والتصحيح',invoices:'إدخال الفواتير والمصاريف',bank:'كشف البنك',debts:'القروض والبطاقات',plan:'خطة 2027',checks:'مراجعة الملف'},
 loading:'جارٍ تحميل البيانات…',noDb:'تعذّر الاتصال بالخادم — حدّث الصفحة.',live:'متصل ✓',offlineNote:'لم تصل البيانات بعد — قد تكون قديمة',
 RESULTS:'النتيجة',netx:'صافي الربح قبل البنود الاستثنائية',cashp:'الربح النقدي (قبل الإهلاك والبنود الاستثنائية)',gains:'ربح',loss:'خسارة',pct:'هامش صافي الربح %',net:'صافي الربح',op:'الربح التشغيلي',gross:'إجمالي الربح',sales:'إجمالي المبيعات',texp:'إجمالي المصاريف',total:'الإجمالي',
 from:'من',to:'إلى',vsPrev:'مقابل الفترة السابقة',avgM:'متوسط شهري',chart:'المبيعات وصافي الربح شهرياً',clickCell:'اضغط أي خانة لتصحيحها أو إضافة بند.',
@@ -168,7 +168,7 @@ base:'الأساس',scen:'مع الاحتمالات',netY:'صافي ربح 2027'
 vGo:'نفّذ',vWait:'أجّل',vNo:'لا يُنصح في 2027',vCare:'نفّذ بحذر',why:'السبب',scSave:'حفظ الاحتمال',scName:'اسم الاحتمال',scSaved:'الاحتمالات المحفوظة',load:'فتح',ask:'اطلب رأي Claude',asking:'Claude يحلل…',
 mm:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],
 chkT:'مراجعة ملف Excel',chkS:'أخطاء وجدتها في الملف الأصلي. صحّحت الإشارات والأخطاء الواضحة عند الاستيراد؛ البنود المعلّمة «راجع» تحتاج قرارك.',auto:'فحص تلقائي للبيانات الحالية',autoS:'بنود ثابتة غائبة، أو مبالغ بعيدة جداً عن المعتاد.',missing:'غائب',high:'مرتفع جداً',low:'منخفض جداً',fix:'تصحيح',review:'راجع',fixed:'صُحّح',okAll:'لا ملاحظات ✓'},
-en:{dir:'ltr',sub:'Finance',tabs:{results:'Results',cash:'Cash flow',sim:'What-if simulator',ledger:'Ledger & fixes',invoices:'Invoices & expenses',bank:'Bank statement',debts:'Loans & cards',plan:'2027 plan',checks:'File review'},
+en:{dir:'ltr',sub:'Finance',tabs:{results:'Results',sales:'Sales',cash:'Cash flow',sim:'What-if simulator',ledger:'Ledger & fixes',invoices:'Invoices & expenses',bank:'Bank statement',debts:'Loans & cards',plan:'2027 plan',checks:'File review'},
 loading:'Loading data…',noDb:'Could not reach the server — reload the page.',live:'Live ✓',offlineNote:'Data not confirmed yet — may be out of date',
 RESULTS:'RESULTS',netx:'NET PROFIT before one-offs',cashp:'CASH PROFIT (before depreciation & one-offs)',gains:'Gains',loss:'Loss',pct:'Net margin %',net:'NET PROFIT',op:'OPERATING PROFIT',gross:'GROSS PROFIT',sales:'TOTAL SALES',texp:'Total Expenses',total:'Total',
 from:'From',to:'To',vsPrev:'vs previous period',avgM:'monthly average',chart:'Sales and net profit by month',clickCell:'Click any cell to correct it or add a line.',
@@ -216,14 +216,15 @@ const setSt=()=>{$('#st').textContent=!db&&S.ready?t('noDb'):!S.ready?t('loading
 /* ---------- aggregation ---------- */
 function agg(m){const r={cat:{}};for(const l of (S.months[m]?.lines||[]))r.cat[l.cat]=(r.cat[l.cat]||0)+num(l.amt);
  const g=k=>Object.entries(r.cat).filter(([c])=>CAT[c]?.g===k).reduce((a,[,v])=>a+v,0);
+ if(isSim(m)){r.cat.sales=S.sim[m].revenue;r.simpra=S.sim[m]}
  r.sales=r.cat.sales||0;GROUPS.forEach(([k])=>r[k]=g(k));r.gross=r.sales-r.cogsw;r.op=r.gross-r.opex;r.net=r.op-r.taxes-r.other-r.fin;r.netx=r.net+(r.cat.writeoff||0);r.cashp=r.netx+(r.cat.depreciation||0);r.texp=r.cogsw+r.opex+r.taxes+r.other+r.fin;r.draws=DRAWC.reduce((a,c)=>a+(r.cat[c]||0),0);r.after=r.net-r.draws;r.pct=r.sales?r.net/r.sales*100:0;return r}
-const monthsAll=()=>Object.keys(S.months).filter(m=>(S.months[m].lines||[]).length).sort();
+const monthsAll=()=>[...new Set([...Object.keys(S.months).filter(m=>(S.months[m].lines||[]).length),...Object.keys(S.sim||{}).filter(m=>m>=SIMFROM())])].sort();
 function sumA(ms){const o={cat:{},sales:0,cogsw:0,opex:0,taxes:0,other:0,fin:0,gross:0,op:0,net:0,netx:0,cashp:0,texp:0,draws:0,after:0};ms.forEach(m=>{const a=agg(m);['sales','cogsw','opex','taxes','other','fin','gross','op','net','netx','cashp','texp','draws','after'].forEach(k=>o[k]+=a[k]);for(const[c,v]of Object.entries(a.cat))o.cat[c]=(o.cat[c]||0)+v});o.pct=o.sales?o.net/o.sales*100:0;return o}
 const DN=o=>lang==='en'&&o.en?o.en:(o.desc||'');const NM=d=>lang==='en'&&d.en?d.en:(d.name||'');const BK=d=>lang==='en'&&d.bank==='زراعات'?'Ziraat':(d.bank||'');
 /* ---------- db ---------- */
 const wq={};function write(path,data){const p=(wq[path]||Promise.resolve()).then(()=>db.doc(path).set(data));wq[path]=p.catch(()=>{});return p.then(()=>toast(t('saved')),e=>{toast((e&&e.message)||'error');throw e})}
 function delDoc(path){return db.doc(path).delete().catch(e=>toast(e.message||'error'))}
-async function boot(){render();
+async function boot(){render();loadSim();
  try{db=await window.FIN.db()}catch(e){db=null}
  sample=window.FIN.sample
  S.ready=true;if(!db){setSt();render();return}
@@ -272,7 +273,7 @@ V.results=el=>{const all=monthsAll();if(!all.length){el.innerHTML=`<h1>${t('tabs
  h+=`<tr class="res"><td>${t('RESULTS')}</td>${AG.map(a=>`<td class="n"><span class="tag ${a.net>=0?'g':'r'}">${a.net>=0?t('gains'):t('loss')}</span></td>`).join('')}<td class="n"><span class="tag ${A.net>=0?'g':'r'}">${A.net>=0?t('gains'):t('loss')}</span></td></tr>`;
  h+=row(t('pct'),a=>a.pct,'',v=>v.toFixed(1)+'%')+row(t('net'),a=>a.net,'t')+row(lang==='ar'?'− مسحوبات العائلة':'− Family draws',a=>-a.draws,'')+row(lang==='ar'?'الباقي بعد مسحوبات العائلة':'Left after family draws',a=>a.after,'t')+(A.cat.writeoff?row(t('netx'),a=>a.netx,''):'')+row(t('cashp'),a=>a.cashp,'')+row(t('op'),a=>a.op,'t')+row(t('gross'),a=>a.gross,'t')+row(t('sales'),a=>a.sales,'t')+row(t('texp'),a=>a.texp,'t');
  const used=new Set();AG.forEach(a=>Object.keys(a.cat).forEach(c=>used.add(c)));
- const lineRow=c=>`<tr><td>${esc(cn(c))}</td>${ms.map((m,i)=>`<td class="n c" data-m="${m}" data-c="${c}">${AG[i].cat[c]?f0(AG[i].cat[c]):'·'}</td>`).join('')}<td class="n">${f0(A.cat[c]||0)}</td></tr>`;
+ const lineRow=c=>`<tr><td>${esc(cn(c))}${c==='sales'&&ms.some(isSim)?` <span class="tag g">${sx('auto')}</span>`:''}</td>${ms.map((m,i)=>c==='sales'&&isSim(m)?`<td class="n" title="Simpra · ${AG[i].simpra.checks} ${sx('checks')}">${f0(AG[i].cat[c])}${AG[i].simpra.lastDay&&AG[i].simpra.lastDay<monthEnd(m)?`<br><small class="note">${sx('partial').replace('{d}',sdLab(AG[i].simpra.lastDay))}</small>`:''}</td>`:`<td class="n c" data-m="${m}" data-c="${c}">${AG[i].cat[c]?f0(AG[i].cat[c]):'·'}</td>`).join('')}<td class="n">${f0(A.cat[c]||0)}</td></tr>`;
  h+=`<tr class="g"><td>${t('sales')}</td>${AG.map(a=>`<td class="n">${f0(a.sales)}</td>`).join('')}<td class="n">${f0(A.sales)}</td></tr>`+lineRow('sales');
  GROUPS.forEach(([g,ar,en])=>{const cs=CATS.filter(c=>c[1]===g&&(used.has(c[0])||c[4])).map(c=>c[0]);if(!cs.length&&!AG.some(a=>a[g]))return;
   h+=`<tr class="g"><td>${esc(lang==='ar'?ar:en)}</td>${AG.map(a=>`<td class="n">${f0(a[g])}</td>`).join('')}<td class="n">${f0(A[g])}</td></tr>`+cs.map(lineRow).join('')});
@@ -612,12 +613,90 @@ V.sim=el=>{const L=lang==='ar';const dY=s=>s?dLab(s)+' '+s.slice(0,4):'';const c
  $('#srst').onclick=()=>{Object.assign(c,simDefaults());write('meta/settings',{...S.set,sim:{...c}}).then(()=>render())};
  upd()};
 /* ---------- CHECKS ---------- */
-V.checks=el=>{const all=monthsAll();const fx=[];
+V.checks=el=>{const all=monthsAll();const fx=[];setTimeout(()=>simCheck(el),0);
  CATS.filter(c=>c[4]&&c[0]!=='sales').forEach(([c])=>{const vals=all.map(m=>agg(m).cat[c]||0);const nz=vals.filter(v=>v>0).sort((a,b)=>a-b);if(nz.length<all.length*0.6)return;const med=nz[Math.floor(nz.length/2)];
   all.forEach((m,i)=>{if(m<all[Math.max(0,all.length-12)])return;const v=vals[i];if(!v)fx.push([m,c,'r',t('missing'),0]);else if(v>med*2.5)fx.push([m,c,'a',t('high'),v,med]);else if(v<med*.3)fx.push([m,c,'a',t('low'),v,med])})});
  el.innerHTML=`<h1>${t('chkT')}</h1><p class="sub">${t('chkS')}</p><div class="card"><ul class="iss">${ISSUES.map(([s,ar,en])=>`<li><span class="tag ${s==='fixed'?'g':'a'}">${s==='fixed'?t('fixed'):t('review')}</span> ${esc(lang==='ar'?ar:en)}</li>`).join('')}</ul></div>
  <div class="card"><h2>${t('auto')}</h2><p class="sub">${t('autoS')}</p>${fx.length?`<table class="stack"><thead><tr><th>${t('month')}</th><th>${t('cat')}</th><th></th><th class="n">${t('amt')}</th><th></th></tr></thead><tbody>${fx.sort((a,b)=>b[0].localeCompare(a[0])).map(f=>`<tr><td>${mLab(f[0])}</td><td>${esc(cn(f[1]))}</td><td><span class="tag ${f[2]}">${esc(f[3])}</span></td><td class="n">${f[4]?f0(f[4]):'—'}${f[5]?` <span class="note">(~${f0(f[5])})</span>`:''}</td><td><button class="btn s" data-m="${f[0]}" data-c="${f[1]}">${t('fix')}</button></td></tr>`).join('')}</tbody></table>`:`<p>${t('okAll')}</p>`}</div>`;
  el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>editCell(b.dataset.m,b.dataset.c))};
+/* ---------- till sales (Simpra), part of the program ---------- */
+const SIMFROM=()=>S.set.simFrom||'2026-12';            // from this month the sales line comes from the till by itself
+const isSim=m=>m>=SIMFROM()&&!!(S.sim&&S.sim[m]);
+async function loadSim(){try{const r=await window.FIN.api('/admin/dash/monthly?from=2026-01');S.sim=Object.fromEntries(r.months.map(x=>[x.month,x]));S.simToday=r.today;renderSoft()}catch(e){}}
+setInterval(loadSim,5*60000);
+const SX={ar:{tab:'المبيعات',auto:'من Simpra تلقائياً',autoNote:'المبيعات من {m} فما بعد تُؤخذ تلقائياً من الكاشير Simpra (شاملة الضريبة) ولا تُدخل يدوياً.',partial:'حتى {d}',
+  today:'اليوم',yesterday:'أمس',d7:'7 أيام',d30:'30 يوماً',month:'هذا الشهر',lmonth:'الشهر الماضي',year:'هذه السنة',custom:'فترة',
+  rev:'المبيعات',checks:'الفواتير',avg:'متوسط الفاتورة',items:'القطع المباعة',byDay:'المبيعات اليومية',byHour:'حسب الساعة',byWd:'حسب يوم الأسبوع (متوسط اليوم)',byGroup:'حسب القسم',
+  products:'الأصناف',top:'الأكثر مبيعاً',bottom:'الأقل مبيعاً',extras:'الإضافات',all:'الكل',product:'الصنف',group:'القسم',qty:'الكمية',share:'الحصة',
+  compare:'مقارنة أصناف',pick:'اكتب اسم صنف لإضافته للمقارنة…',vs:'مقارنةً بـ',prev:'الفترة السابقة',none:'بدون',total:'المجموع',change:'التغيّر',
+  inc:'⏳ جزء من هذه الفترة ما زال يُنسخ من Simpra — الأرقام ستكتمل خلال دقائق.',empty:'لا مبيعات في هذه الفترة.',
+  wd:['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],chkT:'المبيعات: ملف الإكسل مقابل Simpra',chkS:'للأشهر التي أُدخلت يدوياً. فرق كبير يعني رقماً يحتاج مراجعة.',excel:'الإكسل',simpra:'Simpra',diff:'الفرق'},
+ en:{tab:'Sales',auto:'from Simpra',autoNote:'Sales from {m} on come from the Simpra till by themselves (VAT included) and are not typed in.',partial:'to {d}',
+  today:'Today',yesterday:'Yesterday',d7:'7 days',d30:'30 days',month:'This month',lmonth:'Last month',year:'This year',custom:'Range',
+  rev:'Sales',checks:'Checks',avg:'Average check',items:'Items sold',byDay:'Daily sales',byHour:'By hour',byWd:'By weekday (average day)',byGroup:'By group',
+  products:'Products',top:'Best sellers',bottom:'Slowest',extras:'Extras',all:'All',product:'Product',group:'Group',qty:'Qty',share:'Share',
+  compare:'Compare products',pick:'Type a product name to compare…',vs:'Compared with',prev:'Previous period',none:'None',total:'Total',change:'Change',
+  inc:'⏳ Part of this period is still being copied from Simpra — numbers complete in a few minutes.',empty:'No sales in this period.',
+  wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],chkT:'Sales: Excel file vs Simpra',chkS:'For months entered by hand. A large gap means a number to check.',excel:'Excel',simpra:'Simpra',diff:'Gap'}};
+const sx=k=>SX[lang][k];
+const SL={p:'month',from:'',to:'',ptab:'top',cmp:[],cmpB:'prev',data:null,cdata:null,products:null};
+const istD=(o=0)=>new Date(Date.now()+3*36e5+o*864e5).toISOString().slice(0,10);
+const shD=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*864e5).toISOString().slice(0,10);
+function sRange(p){const td=istD(),m=td.slice(0,7);if(p==='today')return[td,td];if(p==='yesterday')return[istD(-1),istD(-1)];if(p==='d7')return[istD(-6),td];if(p==='d30')return[istD(-29),td];if(p==='month')return[m+'-01',td];
+ if(p==='lmonth'){const d=shD(m+'-01',-1);return[d.slice(0,7)+'-01',d]}if(p==='year')return[td.slice(0,4)+'-01-01',td];return[SL.from||istD(-13),SL.to||td]}
+const sdLab=d=>{const x=new Date(d+'T00:00:00Z');return x.toLocaleDateString(lang==='ar'?'ar-u-nu-latn':'en-GB',{day:'numeric',month:'short',timeZone:'UTC'})};
+const pctTag=(a,b)=>{if(!b)return'';const p=(a-b)/b*100;return`<small class="${p>=0?'up':'dn'}">${p>=0?'▲':'▼'} ${Math.abs(p).toFixed(1)}%</small>`};
+V.sales=async el=>{const[from,to]=sRange(SL.p);
+ const chips=['today','yesterday','d7','d30','month','lmonth','year','custom'].map(p=>`<button class="btn s${p===SL.p?' p':''}" data-p="${p}">${sx(p)}</button>`).join('');
+ el.innerHTML=`<div class="row"><div><h1>${sx('tab')}</h1><p class="sub">${from===to?sdLab(from):sdLab(from)+' – '+sdLab(to)} · Simpra</p></div></div>
+ <div class="row" style="margin:14px 0">${chips}${SL.p==='custom'?`<input type="date" id="sf" value="${from}"><input type="date" id="st2" value="${to}">`:''}</div><div id="sbody"><p class="sub">${t('loading')}</p></div>`;
+ el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{SL.p=b.dataset.p;if(SL.p==='custom'&&!SL.from){SL.from=istD(-13);SL.to=istD()}render()});
+ if(SL.p==='custom'){$('#sf').onchange=e=>{SL.from=e.target.value;render()};$('#st2').onchange=e=>{SL.to=e.target.value;render()}}
+ let d;try{d=await window.FIN.api(`/admin/dash/summary?from=${from}&to=${to}`)}catch(e){$('#sbody').innerHTML=`<div class="card err">${esc(e.message)}</div>`;return}
+ if(S.view!=='sales')return;const k=d.kpis,p=d.previous,B=$('#sbody');if(!B)return;
+ const main=d.items.filter(i=>!i.extra&&i.qty>0),tot=main.reduce((a,i)=>a+i.revenue,0)||1;
+ const rows=SL.ptab==='top'?main.slice(0,20):SL.ptab==='bottom'?main.slice().sort((a,b)=>a.qty-b.qty).slice(0,20):SL.ptab==='extras'?d.items.filter(i=>i.extra):d.items;
+ const gm=Math.max(1,...d.byGroup.map(x=>x.revenue)),wm=Math.max(1,...d.byWeekday.map(x=>x.avgPerDay));
+ const bar=(lab,v,max,txt)=>`<div class="row" style="gap:8px;margin:5px 0"><span style="width:7em">${esc(lab)}</span><span style="flex:1;height:10px;background:var(--line);border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:${v/max*100}%;background:var(--sky)"></i></span><span class="note" style="width:7em;text-align:end">${txt}</span></div>`;
+ B.innerHTML=`${d.incomplete?`<div class="verdict wait">${sx('inc')}</div>`:''}
+ <div class="kp"><div class="k hi"><span>${sx('rev')}</span><b>${fm(k.revenue)}</b>${pctTag(k.revenue,p.revenue)}</div><div class="k"><span>${sx('checks')}</span><b>${f0(k.checks)}</b>${pctTag(k.checks,p.checks)}</div><div class="k"><span>${sx('avg')}</span><b>${fm(k.avg)}</b>${pctTag(k.avg,p.avg)}</div><div class="k"><span>${sx('items')}</span><b>${f0(k.items)}</b>${pctTag(k.items,p.items)}</div></div>
+ <div class="card"><h2>${sx('byDay')}</h2><div class="fig" style="min-height:220px"><svg id="sday"></svg></div></div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-bottom:16px">
+  <div class="card" style="margin:0"><h2>${sx('byHour')}</h2><div class="fig" style="min-height:200px"><svg id="shour"></svg></div></div>
+  <div class="card" style="margin:0"><h2>${sx('byWd')}</h2>${[2,3,4,5,6,7,1].map(n=>{const w=d.byWeekday.find(x=>x.weekday===n);return bar(sx('wd')[n-1],w?w.avgPerDay:0,wm,w?f0(w.avgPerDay):'—')}).join('')}</div>
+  <div class="card" style="margin:0"><h2>${sx('byGroup')}</h2>${d.byGroup.filter(x=>x.revenue>0).map(x=>bar(x.group==='—'?'·':x.group,x.revenue,gm,f0(x.revenue))).join('')||`<p class="note">${sx('empty')}</p>`}</div></div>
+ <div class="card"><div class="row"><h2 style="margin:0">${sx('products')}</h2><span class="sp"></span>${['top','bottom','extras','all'].map(x=>`<button class="btn s${x===SL.ptab?' p':''}" data-t="${x}">${sx(x)}</button>`).join('')}</div>
+  <div class="scroll" style="margin-top:10px"><table><thead><tr><th>#</th><th>${sx('product')}</th><th>${sx('group')}</th><th class="n">${sx('qty')}</th><th class="n">${sx('rev')}</th><th class="n">${sx('share')}</th></tr></thead><tbody>${rows.map((i,n)=>`<tr><td>${n+1}</td><td>${esc(i.name)}</td><td class="note">${esc(i.group)}</td><td class="n">${f0(i.qty)}</td><td class="n">${f0(i.revenue)}</td><td class="n">${i.extra?'—':(i.revenue/tot*100).toFixed(1)+'%'}</td></tr>`).join('')||`<tr><td colspan="6" class="note">${sx('empty')}</td></tr>`}</tbody></table></div></div>
+ <div class="card" id="scmp"></div>`;
+ B.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{SL.ptab=b.dataset.t;render()});
+ const days=[];for(let x=from;x<=to;x=shD(x,1))days.push(x);const dm=Object.fromEntries(d.byDay.map(x=>[x.date,x]));
+ sBars($('#sday'),days.map(x=>({lab:sdLab(x),v:dm[x]?dm[x].revenue:0,tip:`${sdLab(x)}: ${f0(dm[x]?dm[x].revenue:0)} · ${dm[x]?dm[x].checks:0} ${sx('checks')}`})));
+ const hs=[];for(let h=8;h<=24;h++){const r=d.byHour.find(x=>x.hour===h%24);hs.push({lab:String(h%24).padStart(2,'0'),v:r?r.revenue:0,tip:`${String(h%24).padStart(2,'0')}:00 · ${f0(r?r.revenue:0)}`})}sBars($('#shour'),hs);
+ sCompare(from,to)};
+function sBars(svg,pts){if(!svg)return;const fg=svg.parentNode;const draw=()=>{const W=fg.clientWidth,H=fg.clientHeight;if(!W)return;const pad=44,bw=(W-pad-6)/Math.max(1,pts.length),mx=Math.max(1,...pts.map(p=>p.v))*1.08,y=v=>8+(H-34)*(1-v/mx);
+ let g='';for(let i=0;i<=3;i++){const v=mx*i/3;g+=`<line x1="${pad}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".12"/><text x="2" y="${y(v)+4}" font-size="10" fill="currentColor" opacity=".6">${Math.round(v/1000)}k</text>`}
+ const step=Math.ceil(pts.length/Math.max(2,Math.floor((W-pad)/56)));
+ pts.forEach((p,i)=>{const x=pad+i*bw;g+=`<rect x="${x+bw*.15}" width="${bw*.7}" y="${y(p.v)}" height="${Math.max(1,y(0)-y(p.v))}" rx="2" fill="${p.v?'var(--sky)':'var(--line)'}"><title>${esc(p.tip)}</title></rect>`;if(i%step===0)g+=`<text x="${x+bw/2}" y="${H-8}" font-size="10" text-anchor="middle" fill="currentColor" opacity=".7">${esc(p.lab)}</text>`});
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.direction='ltr';svg.innerHTML=g};new ResizeObserver(draw).observe(fg);draw()}
+async function sCompare(from,to){const el=$('#scmp');if(!el)return;if(!SL.products){try{SL.products=(await window.FIN.api('/admin/dash/products')).products}catch(e){SL.products=[]}}
+ const n=Math.round((Date.parse(to)-Date.parse(from))/864e5)+1,bF=shD(from,-n),bT=shD(from,-1);
+ el.innerHTML=`<h2>${sx('compare')}</h2><div class="row" style="position:relative"><input id="cq" placeholder="${sx('pick')}" style="flex:1" autocomplete="off"><label>${sx('vs')}<select id="cb"><option value="prev"${SL.cmpB==='prev'?' selected':''}>${sx('prev')} (${sdLab(bF)} – ${sdLab(bT)})</option><option value="none"${SL.cmpB==='none'?' selected':''}>${sx('none')}</option></select></label><div id="cdd" class="card" style="position:absolute;top:48px;inset-inline:0;z-index:5;max-height:280px;overflow:auto;padding:6px" hidden></div></div>
+ <div class="row" style="margin:10px 0">${SL.cmp.map((p,i)=>`<span class="tag">${esc(p.name)} <button class="btn s" data-x="${i}" style="min-height:22px;padding:0 6px">×</button></span>`).join('')}</div><div id="cout"></div>`;
+ $('#cb').onchange=e=>{SL.cmpB=e.target.value;sCompare(from,to)};
+ el.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{SL.cmp.splice(+b.dataset.x,1);sCompare(from,to)});
+ const q=$('#cq'),dd=$('#cdd');q.oninput=()=>{const v=q.value.trim().toLocaleLowerCase('tr');if(!v){dd.hidden=true;return}const hits=SL.products.filter(p=>p.name.toLocaleLowerCase('tr').includes(v)&&!SL.cmp.find(c=>c.itemId===p.itemId)).slice(0,25);
+  dd.innerHTML=hits.map(p=>`<div data-id="${esc(p.itemId)}" style="padding:6px 8px;cursor:pointer;display:flex;justify-content:space-between"><span>${esc(p.name)}</span><span class="note">${esc(p.group||'')}</span></div>`).join('')||'<p class="note">—</p>';dd.hidden=false;
+  dd.querySelectorAll('[data-id]').forEach(x=>x.onclick=()=>{const p=SL.products.find(p=>p.itemId===x.dataset.id);if(SL.cmp.length<12)SL.cmp.push(p);sCompare(from,to)})};q.onblur=()=>setTimeout(()=>dd.hidden=true,200);
+ if(!SL.cmp.length)return;
+ try{const r=await window.FIN.api(`/admin/dash/compare?items=${encodeURIComponent(SL.cmp.map(c=>c.itemId).join(','))}&aFrom=${from}&aTo=${to}${SL.cmpB==='prev'?`&bFrom=${bF}&bTo=${bT}`:''}&step=day`);
+  let ta=0,tb=0,ra=0,rb=0;const rows=SL.cmp.map((c,i)=>{const A=r.a.rows[i],B=r.b?r.b.rows[i]:null;ta+=A.qty;ra+=A.revenue;if(B){tb+=B.qty;rb+=B.revenue}return`<tr><td>${esc(c.name)}</td><td class="n">${f0(A.qty)}</td>${B?`<td class="n">${f0(B.qty)}</td><td class="n">${pctTag(A.qty,B.qty)||'—'}</td>`:''}<td class="n">${f0(A.revenue)}</td>${B?`<td class="n">${f0(B.revenue)}</td><td class="n">${pctTag(A.revenue,B.revenue)||'—'}</td>`:''}</tr>`}).join('');
+  const hb=!!r.b,lab=`${sdLab(from)} – ${sdLab(to)}`,labB=`${sdLab(bF)} – ${sdLab(bT)}`;
+  $('#cout').innerHTML=`<div class="scroll"><table><thead><tr><th>${sx('product')}</th><th class="n">${sx('qty')} · ${lab}</th>${hb?`<th class="n">${labB}</th><th class="n">${sx('change')}</th>`:''}<th class="n">${sx('rev')} · ${lab}</th>${hb?`<th class="n">${labB}</th><th class="n">${sx('change')}</th>`:''}</tr></thead><tbody>${rows}<tr class="t"><td>${sx('total')}</td><td class="n">${f0(ta)}</td>${hb?`<td class="n">${f0(tb)}</td><td class="n">${pctTag(ta,tb)}</td>`:''}<td class="n">${f0(ra)}</td>${hb?`<td class="n">${f0(rb)}</td><td class="n">${pctTag(ra,rb)}</td>`:''}</tr></tbody></table></div>`}catch(e){$('#cout').innerHTML=`<p class="err">${esc(e.message)}</p>`}}
+
+const monthEnd=m=>{const[y,mo]=m.split('-').map(Number);return new Date(Date.UTC(y,mo,0)).toISOString().slice(0,10)};
+function simCheck(el){if(!S.sim)return;const ms=Object.keys(S.sim).filter(m=>m<SIMFROM()&&S.months[m]).sort();if(!ms.length)return;
+ const rows=ms.map(m=>{const ex=(S.months[m].lines||[]).filter(l=>l.cat==='sales').reduce((a,l)=>a+num(l.amt),0),si=S.sim[m].revenue,d=ex?(si-ex)/ex*100:0;return`<tr><td>${mLab(m)}</td><td class="n">${f0(ex)}</td><td class="n">${f0(si)}</td><td class="n"><span class="tag ${Math.abs(d)<2?'g':Math.abs(d)<8?'a':'r'}">${d>=0?'+':''}${d.toFixed(1)}%</span></td></tr>`}).join('');
+ el.insertAdjacentHTML('beforeend',`<div class="card"><h2>${sx('chkT')}</h2><p class="sub">${sx('chkS')}</p><div class="scroll"><table><thead><tr><th>${t('month')}</th><th class="n">${sx('excel')}</th><th class="n">${sx('simpra')}</th><th class="n">${sx('diff')}</th></tr></thead><tbody>${rows}</tbody></table></div></div>`)}
 window.FIN.whenReady(boot);
 }
 </script>
