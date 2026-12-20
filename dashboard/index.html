@@ -142,7 +142,7 @@ async function start(){if(!tok){if(!$i('login'))loginUI();return}
 const CATS=[
 ['sales','sales','المبيعات','Sales',1],
 ['cogs','cogsw','تكلفة البضاعة (المشتريات)','Cost of goods (purchases)',1],['salaries','cogsw','الرواتب والأجور','Salaries & wages',1],['food','cogsw','بدل الطعام','Food allowances',1],['bonus','cogsw','مكافآت (prim)','Bonuses (prim)',0],
-['rent','opex','إيجار المحل','Shop rent',1],['electricity','opex','الكهرباء','Electricity',1],['water','opex','المياه','Water',1],['gas','opex','الغاز','Gas',0],['internet','opex','الإنترنت','Internet',1],['pos','opex','رسوم POS','POS fees',1],['aidat','opex','عائدات المبنى (aidat)','Building fee (aidat)',1],['accounting','opex','المحاسب','Accountant',1],['hygiene','opex','مواد النظافة','Hygiene products',1],['car','opex','السيارة (kasko)','Car (kasko)',1],['maintenance','opex','الصيانة','Maintenance',0],['filter','opex','فلتر المياه','Water filter',0],['ice','opex','الثلج','Ice',0],['events','opex','فعاليات ومعارض','Events & fairs',0],['other_exp','opex','مصاريف أخرى','Other expenses',0],['depreciation','opex','الإهلاك (غير نقدي)','Depreciation (non-cash)',1],
+['rent','opex','إيجار المحل','Shop rent',1],['electricity','opex','الكهرباء','Electricity',1],['water','opex','المياه','Water',1],['gas','opex','الغاز','Gas',0],['internet','opex','الإنترنت','Internet',1],['pos','opex','رسوم POS','POS fees',1],['aidat','opex','عائدات المبنى (aidat)','Building fee (aidat)',1],['accounting','opex','المحاسب','Accountant',1],['hygiene','opex','مواد النظافة','Hygiene products',1],['car','opex','السيارة (kasko)','Car (kasko)',1],['maintenance','opex','الصيانة','Maintenance',0],['filter','opex','فلتر المياه','Water filter',0],['ice','opex','الثلج','Ice',0],['events','opex','فعاليات ومعارض','Events & fairs',0],['other_exp','opex','مصاريف متنوعة','Miscellaneous expenses',0],['depreciation','opex','الإهلاك (غير نقدي)','Depreciation (non-cash)',1],
 ['kdv','taxes','ضريبة القيمة المضافة KDV','VAT (KDV)',0],['withholding','taxes','الاستقطاع (Stopaj/Muhtasar)','Withholding (Stopaj/Muhtasar)',1],['sgk','taxes','تأمينات الموظفين SGK','Staff insurance (SGK)',1],['stamp','taxes','ضريبة الدمغة','Stamp duty',1],['corp_temp','taxes','ضريبة الشركات المؤقتة','Corporate tax (provisional)',0],['corp_tax','taxes','ضريبة الشركات','Corporate tax',0],['municipal','taxes','رسوم البلدية','Municipal fees',0],['penalty','taxes','غرامات','Penalties',0],
 ['marketing','other','الإعلان والتسويق','Advertising & marketing',0],['writeoff','other','شطب تجهيزات المحل السابق (لمرة واحدة، غير نقدي)','Previous shop write-off (one-off, non-cash)',0],
 ['interest','fin','فوائد القروض والبطاقات','Loan & card interest',0],
@@ -700,12 +700,14 @@ function simCheck(el){if(!S.sim)return;const ms=Object.keys(S.sim).filter(m=>m<S
  el.insertAdjacentHTML('beforeend',`<div class="card"><h2>${sx('chkT')}</h2><p class="sub">${sx('chkS')}</p><div class="scroll"><table><thead><tr><th>${t('month')}</th><th class="n">${sx('excel')}</th><th class="n">${sx('simpra')}</th><th class="n">${sx('diff')}</th></tr></thead><tbody>${rows}</tbody></table></div></div>`)}
 /* ---------- monthly expenses: one form, grouped like the Excel file ---------- */
 const EX_SECTIONS=[
- ['buy',{ar:'المشتريات والمواد',en:'Purchases & materials'},['cogs'],{ar:'المشتريات التي تدخل المخزن (بضاعة، حليب، بن، أكواب…). تُقارن أدناه بالتكلفة التقديرية من الوصفات.',en:'Purchases that go into stock. Compared below with the estimate from recipes.'}],
- ['staff',{ar:'الرواتب والتأمينات',en:'Staff'},['salaries','food','bonus','sgk'],null],
- ['opex',{ar:'النفقات التشغيلية',en:'Operating costs'},['rent','electricity','water','gas','internet','pos','aidat','accounting','hygiene','car','maintenance','filter','ice','events','other_exp'],null],
- ['tax',{ar:'الضرائب والرسوم',en:'Taxes & fees'},['kdv','withholding','stamp','corp_temp','corp_tax','municipal','penalty'],null],
- ['more',{ar:'التسويق والتمويل وغير النقدي',en:'Marketing, finance, non-cash'},['marketing','interest','depreciation','writeoff'],null],
+ ['opex',{ar:'النفقات التشغيلية',en:'Operational expenses'},['electricity','internet','other_exp','gas','water','pos','aidat','accounting','ice','hygiene','car','events','rent','depreciation','maintenance','filter'],null],
+ ['buy',{ar:'تكلفة البضاعة + الرواتب',en:'COGS + salaries and wage expense'},['cogs','salaries','food','bonus'],{ar:'تكلفة البضاعة = المشتريات التي تدخل المخزن (بضاعة، حليب، بن، أكواب…). تُقارن أدناه بالتكلفة التقديرية من الوصفات.',en:'COGS = purchases that go into stock. Compared below with the estimate from recipes.'}],
+ ['tax',{ar:'الضرائب',en:'Taxes'},['kdv','stamp','withholding','corp_temp','penalty','corp_tax','sgk','municipal'],null],
+ ['more',{ar:'أخرى',en:'Others'},['marketing'],null],
+ ['extra',{ar:'بنود إضافية (ليست في صفحة الإكسل الرئيسية)',en:'Extra lines (not on the Excel main page)'},['interest','writeoff'],null],
  ['draws',{ar:'مسحوبات العائلة (لا تدخل في الربح)',en:'Family draws (not part of profit)'},['draw_card','draw_cash','draw_transfer'],null]];
+const EXL={electricity:'Electricity',internet:'Internet',other_exp:'EXPENSES',gas:'GAZ TUPU',water:'su',pos:'POS',aidat:'AIDAT',accounting:'muhasebe aidat',ice:'buz',hygiene:'HYGINE PRODUCTS',car:'kasko expenses',events:'kahve festivali',rent:'Dukkan Rent',depreciation:'Depreciation',maintenance:'Maintenance',filter:'water filter change',
+ cogs:'Cost of Goods Sold (COGS)',salaries:'SALARIES AND WAGES',food:'Food Allowances',bonus:'prim',kdv:'KDV',stamp:'DAMGA VERGISI',withholding:'Stopaj + (MUHTASAR)',corp_temp:'kurum gecici vergi',penalty:'TECELLI TAHSILAT (CEZA)',corp_tax:'kurumlar vergisi',sgk:'PERSONEL SIGORTA',municipal:'belediye taxes',marketing:'Reklam'};
 const EXT={ar:{tab:'النفقات',title:'نفقات الشهر',sub:'أدخل مبلغ كل بند واحفظ مرة واحدة. الرقم الرمادي = الشهر السابق للمقارنة.',month:'الشهر',prev:'الشهر السابق',copyAll:'انسخ البنود الثابتة من الشهر السابق',copy:'نسخ',saveAll:'حفظ النفقات',saved:'تم الحفظ ✓',
   filled:'{a} من {b} بنداً ثابتاً مُدخلة',missing:'لم يُدخل',fromInv:'من {n} فواتير — عدّلها من «القيود»',sales:'المبيعات (Simpra)',net:'صافي الربح المتوقع',texp:'إجمالي النفقات',
   est:'التكلفة التقديرية للمواد من الوصفات',estNo:'تظهر عندما تُضاف أسعار المواد في الوصفات.',estVs:'المشتريات الفعلية مقابل التقدير',diff:'الفرق',unsaved:'تغييرات غير محفوظة'},
@@ -721,7 +723,7 @@ V.expenses=el=>{const now=new Date(Date.now()+3*36e5).toISOString().slice(0,7);i
  const recur=CATS.filter(c=>c[4]&&c[0]!=='sales').map(c=>c[0]);const done=recur.filter(c=>num(val(c))>0).length;
  const opts=[...new Set([...monthsAll(),now,addM(now,1)])].sort().reverse().map(x=>`<option value="${x}" ${x===m?'selected':''}>${mLab(x)}</option>`).join('');
  const row=c=>{const many=byCat(lines,c).length>1,cur=val(c),pv=sumC(pl,c),rec=CAT[c].rec;
-  return`<tr><td>${esc(cn(c))}${rec&&!num(cur)?` <span class="tag a">${et('missing')}</span>`:''}</td>
+  return`<tr><td>${esc(cn(c))}${EXL[c]?` <small class="note" dir="ltr">· ${EXL[c]}</small>`:''}${rec&&!num(cur)?` <span class="tag a">${et('missing')}</span>`:''}</td>
    <td class="n">${many?`<b>${f0(sumC(lines,c))}</b><br><small class="note">${et('fromInv').replace('{n}',byCat(lines,c).length)}</small>`:`<input data-c="${c}" inputmode="decimal" value="${esc(cur)}" style="width:9em;text-align:end">`}</td>
    <td class="n note">${pv?f0(pv):'·'}</td><td>${!many&&pv?`<button class="btn s" data-cp="${c}">${et('copy')}</button>`:''}</td></tr>`};
  const a=agg(m);
@@ -740,8 +742,9 @@ V.expenses=el=>{const now=new Date(Date.now()+3*36e5).toISOString().slice(0,7);i
  $('#exs').onclick=save;$('#exs2').onclick=save;
  // estimated material cost from the recipes, against actual purchases
  const est=$('#exest');const f=m+'-01',to=monthEnd(m);
- window.FIN.api(`/admin/dash/consumption?from=${f}&to=${to}`).then(r=>{if(!est)return;const c=r.a.materials.reduce((s,x)=>s+x.cost,0);const buy=sumC(lines,'cogs');
-  est.innerHTML=c?`<b>${et('est')}:</b> ${f0(c)} ₺ · ${et('estVs')}: ${f0(buy)} / ${f0(c)} — ${et('diff')} <span class="tag ${Math.abs(buy-c)/c<.1?'g':'a'}">${buy?((buy-c)/c*100).toFixed(0)+'%':'—'}</span>`:`<b>${et('est')}:</b> ${et('estNo')}`}).catch(()=>{})};
+ window.FIN.api('/admin/fin/all').then(r=>{if(!est)return;const sc=(r.cols.stockcogs||{})[m];const c=sc?+sc.estCost||0:0;const buy=sumC(lines,'cogs');
+  const cov=sc&&sc.revenue?Math.round(sc.matchedRevenue/sc.revenue*100):0;
+  est.innerHTML=c?`<b>${et('est')}:</b> ${f0(c)} ₺ <small class="note">(${lang==='ar'?'حتى':'to'} ${sc.to} · ${lang==='ar'?'تغطي الوصفات':'recipes cover'} ${cov}% ${lang==='ar'?'من المبيعات':'of sales'})</small> · ${et('estVs')}: ${f0(buy)} / ${f0(c)} — ${et('diff')} <span class="tag ${Math.abs(buy-c)/c<.1?'g':'a'}">${buy?((buy-c)/c*100).toFixed(0)+'%':'—'}</span>`:`<b>${et('est')}:</b> ${lang==='ar'?'افتح «الاستهلاك من المبيعات» في المخزن لهذا الشهر لتُحسب التكلفة.':'Open «Consumption from sales» in the stockroom for this month to calculate it.'}`}).catch(()=>{})};
 
 window.FIN.whenReady(boot);
 }
