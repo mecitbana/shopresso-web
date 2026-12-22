@@ -90,8 +90,8 @@ ul.iss{padding-inline-start:20px;margin:0}ul.iss li{margin-bottom:10px}
 const API='https://shopresso-backend-production.up.railway.app/api',TK='shopresso_dash_token',DV='shopresso_dash_device';
 const $i=id=>document.getElementById(id);
 const L=()=>{try{return localStorage.getItem('fin_lang')||'ar'}catch(e){return'ar'}};
-const W={ar:{t:'الإدارة المالية',email:'البريد الإلكتروني',pw:'كلمة المرور',go:'دخول',team:'أو دخول الفريق',wrong:'البريد أو كلمة المرور غير صحيحة',net:'تعذّر الاتصال — حاول مرة أخرى',no:'هذا الحساب لا يملك صلاحية الإدارة المالية.',pin:'الرمز غير صحيح',out:'خروج',sales:'المبيعات (Simpra)'},
- en:{t:'Finance',email:'Email',pw:'Password',go:'Sign in',team:'or team sign-in',wrong:'Wrong email or password',net:'Could not connect — try again',no:'This account cannot open the finance program.',pin:'Wrong PIN',out:'Sign out',sales:'Sales (Simpra)'}};
+const W={ar:{t:'الإدارة المالية',email:'البريد الإلكتروني',pw:'كلمة المرور',go:'دخول',team:'أو دخول الفريق',wrong:'البريد أو كلمة المرور غير صحيحة',net:'تعذّر الاتصال — حاول مرة أخرى',no:'هذا الحساب لا يملك صلاحية الإدارة المالية.',pin:'الرمز غير صحيح',out:'خروج',sales:'المبيعات (Simpra)',dev:'اعتماد هذا الجهاز للفريق',devT:'بعد الاعتماد يظهر على هذا الجهاز دخول الفريق (Mecit / Tarik) بالرمز',devN:'اسم هذا الجهاز (مثلاً: لابتوب طارق)',devOk:'تم. عند الخروج ستظهر بلاطات الفريق على هذا الجهاز، ويدخل كل شخص برمزه.'},
+ en:{t:'Finance',email:'Email',pw:'Password',go:'Sign in',team:'or team sign-in',wrong:'Wrong email or password',net:'Could not connect — try again',no:'This account cannot open the finance program.',pin:'Wrong PIN',out:'Sign out',sales:'Sales (Simpra)',dev:'Approve this device for the team',devT:'After approval this device shows the team sign-in (Mecit / Tarik) with a PIN',devN:'Name for this device (e.g. Tarik laptop)',devOk:'Done. After signing out, this device shows the team tiles; each person signs in with their PIN.'}};
 const w=k=>(W[L()]||W.ar)[k];
 let tok=null;try{tok=localStorage.getItem(TK)}catch(e){}
 async function api(path,opt={}){const h={'Content-Type':'application/json',...(opt.headers||{})};if(tok&&!opt.noAuth)h.Authorization='Bearer '+tok;
@@ -121,7 +121,7 @@ function loginUI(){const el=document.createElement('div');el.id='login';el.inner
  $i('lf').onsubmit=async e=>{e.preventDefault();$i('lerr').textContent='';$i('lb').disabled=true;
   try{const r=await api('/auth/login',{method:'POST',noAuth:true,body:JSON.stringify({email:$i('le').value.trim(),password:$i('lp').value})});if(r.user?.role!=='admin')throw Object.assign(new Error('no'),{status:403});tok=r.token;localStorage.setItem(TK,tok);$i('lp').value='';start()}
   catch(err){$i('lerr').textContent=err.status===403?w('no'):err.status===400||err.status===401?w('wrong'):w('net')}finally{$i('lb').disabled=false}};
- const dev=(()=>{try{return localStorage.getItem(DV)}catch(e){return null}})();
+ let dev=(()=>{try{return localStorage.getItem(DV)}catch(e){return null}})();
  if(dev)api('/staff-auth/tiles',{noAuth:true,headers:{'X-Device-Token':dev}}).then(r=>{const list=(r.staff||[]).filter(s=>s.active!==false&&(s.role==='owner'||s.role==='manager'));if(!list.length)return;$i('teamBox').hidden=false;
   $i('tiles').innerHTML=list.map(s=>`<button class="tile" data-id="${s.id}" data-new="${s.hasPin?0:1}"><b>${(s.name||'?')[0]}</b>${s.name}</button>`).join('');
   $i('tiles').querySelectorAll('.tile').forEach(b=>b.onclick=()=>pin(b.dataset.id,b.dataset.new==='1',dev))}).catch(()=>{})}
@@ -132,7 +132,8 @@ function pin(id,isNew,dev){const box=$i('pins');box.hidden=false;$i('perr').text
 async function start(){if(!tok){if(!$i('login'))loginUI();return}
  let me;try{me=await api('/admin/staff/me')}catch(e){if(!$i('login'))loginUI();return}
  if(me.role!=='owner'&&me.role!=='manager'){try{localStorage.removeItem(TK)}catch(e){}tok=null;if(!$i('login'))loginUI();$i('lerr').textContent=w('no');return}
- $i('login')?.remove();const hb=document.querySelector('.hb');if(hb&&!$i('who')){hb.insertAdjacentHTML('beforeend',`<span class="st" id="who">${me.name||''}</span><button class="lg" id="outb">${w('out')}</button>`);$i('outb').onclick=signOut}
+ $i('login')?.remove();const hb=document.querySelector('.hb');if(hb&&!$i('who')){hb.insertAdjacentHTML('beforeend',`<span class="st" id="who">${me.name||''}</span>${me.role==='owner'&&!(()=>{try{return localStorage.getItem(DV)}catch(e){return null}})()?`<button class="lg" id="devb" title="${w('devT')}">📱 ${w('dev')}</button>`:''}<button class="lg" id="outb">${w('out')}</button>`);$i('outb').onclick=signOut;
+   const db=$i('devb');if(db)db.onclick=async()=>{const n=prompt(w('devN'),'');if(n===null)return;try{const r=await api('/staff-auth/devices',{method:'POST',body:JSON.stringify({name:(n||'').trim()||'Finance device'})});localStorage.setItem(DV,r.deviceToken);db.remove();alert(w('devOk'))}catch(e){alert(w('net'))}}}
  ready&&ready();ready=null}
 })();
 </script>
