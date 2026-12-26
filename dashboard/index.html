@@ -209,7 +209,7 @@ const ISSUES=[
 ['review','لا أقساط قروض ولا فوائد ولا بطاقات ائتمان في الملف — أضفها في «القروض والبطاقات».','No loan installments, interest or credit cards in the file — add them under “Loans & cards”.']];
 /* ---------- state ---------- */
 let lang;try{lang=localStorage.getItem('fin_lang')||'ar'}catch(e){lang='ar'}
-const S={cashp:{},debts:{},scen:{},banks:{},set:{cash:0,reserve:1},ready:false,fresh:false,view:(location.hash||'#results').slice(1),from:'',to:'',lm:'',inv:null,bank:null,plan:{items:[],n:6,g:10,extra:0},ai:null};
+const S={plOpen:(()=>{try{return !!localStorage.getItem('fin_pl_open')}catch(e){return false}})(),cashp:{},debts:{},scen:{},banks:{},set:{cash:0,reserve:1},ready:false,fresh:false,view:(location.hash||'#results').slice(1),from:'',to:'',lm:'',inv:null,bank:null,plan:{items:[],n:6,g:10,extra:0},ai:null};
 let db=null,sample=null;const T=()=>TX[lang];const t=k=>TX[lang][k]??k;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=()=>new Intl.NumberFormat(lang==='ar'?'ar-u-nu-latn':'en-GB',{maximumFractionDigits:0});
@@ -282,12 +282,16 @@ V.results=el=>{const all=monthsAll();if(!all.length){el.innerHTML=`<h1>${t('tabs
  const title=lang==='ar'?`صافي الربح ${fm(A.net)} ₺ — هامش ${A.pct.toFixed(1)}%`:`Net profit ${fm(A.net)} ₺ — ${A.pct.toFixed(1)}% margin`;
  el.innerHTML=`<div class="row"><div><h1>${esc(title)}</h1><p class="sub">${mLab(S.from)} – ${mLab(S.to)} · ${t('clickCell')}</p></div><span class="sp"></span>
  <label>${t('from')}<select id="rf">${opt(S.from)}</select></label><label>${t('to')}<select id="rt">${opt(S.to)}</select></label></div>
- <div class="kp"><div class="k"><span>${t('sales')}</span><b>${fm(A.sales)}</b>${ch(A.sales,P.sales)}<br><small class="note">${t('avgM')} ${fm(A.sales/n)}</small></div>
- <div class="k"><span>${t('gross')}</span><b>${fm(A.gross)}</b>${ch(A.gross,P.gross)}</div><div class="k"><span>${t('op')}</span><b>${fm(A.op)}</b>${ch(A.op,P.op)}</div>
- <div class="k hi"><span>${t('net')}</span><b>${fm(A.net)}</b>${ch(A.net,P.net)}<br><small>${t('avgM')} ${fm(A.net/n)}</small></div><div class="k"><span>${t('texp')}</span><b>${fm(A.texp)}</b>${ch(A.texp,P.texp,-1)}</div></div>
- <div class="card"><div class="row"><h2>${t('chart')}</h2><span class="sp"></span><div class="lgd"><span><i style="background:var(--sky)"></i>${t('sales')}</span><span><i style="background:var(--teal)"></i>${t('net')}</span></div></div><div class="fig" id="fg"><svg id="sv"></svg></div></div>
+ <div class="kp kp4">${(()=>{const AR=lang==='ar',pc=(v)=>A.nsales?` <small class="note">${(v/A.nsales*100).toFixed(1)}%</small>`:'';
+   const card=(lab,v,pv,hint,hi,np)=>`<div class="k${hi?' hi':''}"><span>${lab}</span><b class="${v<0?'dn':''}">${fm(v)}</b>${np?'':pc(v)}${ch(v,pv)}<br><small class="note">${hint}</small></div>`;
+   return card(AR?'المبيعات الصافية':'Net sales',A.nsales,P.nsales,AR?'بدون KDV':'without KDV',0,1)
+    +card(AR?'مجمل الربح':'Gross profit',A.gross,P.gross,AR?'بعد تكلفة المواد':'after materials')
+    +card(AR?'الربح التشغيلي':'Operating profit',A.op,P.op,AR?'بعد الموظفين والمصاريف والإهلاك':'after staff, expenses, depreciation')
+    +card(AR?'صافي الربح':'Net profit',A.net,P.net,(AR?'متوسط شهري ':'monthly avg ')+fm(A.net/n),1)})()}</div>
+ <div class="card"><div class="row"><h2>${t('chart')}</h2><span class="sp"></span><div class="lgd"><span><i style="background:var(--sky)"></i>${lang==='ar'?'المبيعات الصافية':'Net sales'}</span><span><i style="background:var(--teal)"></i>${t('net')}</span></div></div><div class="fig" id="fg"><svg id="sv"></svg></div></div>
  <div class="card" id="kpc"></div>
- <div class="card"><div class="scroll"><table id="pl"></table></div></div>`;
+ <div class="card"><div class="row"><h2>${lang==='ar'?'التفاصيل — قائمة الدخل كاملة':'Details — full income statement'}</h2><span class="sp"></span><button class="btn" id="pltg">${S.plOpen?(lang==='ar'?'إخفاء':'Hide'):(lang==='ar'?'عرض التفاصيل':'Show details')}</button></div><div class="scroll" id="plw" ${S.plOpen?'':'hidden'}><table id="pl"></table></div></div>`;
+ $('#pltg').onclick=()=>{S.plOpen=!S.plOpen;try{localStorage.setItem('fin_pl_open',S.plOpen?'1':'')}catch(e){}render()};
  const mk=(id,set)=>$(id).onchange=e=>{set(e.target.value);if(S.from>S.to)[S.from,S.to]=[S.to,S.from];render()};mk('#rf',v=>S.from=v);mk('#rt',v=>S.to=v);
  const AG=ms.map(agg);kpiCard(ms,AG);
  const row=(lab,fn,cls='',fmt=fm)=>`<tr class="${cls}"><td>${esc(lab)}</td>${AG.map(a=>`<td class="n">${fmt(fn(a))}</td>`).join('')}<td class="n">${fmt(fn(A))}</td></tr>`;
@@ -313,9 +317,9 @@ V.results=el=>{const all=monthsAll();if(!all.length){el.innerHTML=`<h1>${t('tabs
  if(memo.length)h+=`<tr class="g"><td>${L2('للمعلومة — دفعات نقدية لا تدخل في الربح','For information — cash payments, not part of profit')}</td>${AG.map(()=>'<td></td>').join('')}<td></td></tr>`+memo.join('');
  $('#pl').innerHTML=h+'</tbody>';
  $('#pl').onclick=e=>{const c=e.target.closest('td.c');if(c)editCell(c.dataset.m,c.dataset.c)};
- const s=$('#sv'),fg=$('#fg');const draw=()=>{const W=fg.clientWidth,H=fg.clientHeight;if(!W)return;const pad=48,bw=(W-pad-10)/n;const mx=Math.max(1,...AG.map(a=>Math.max(a.sales,a.net))),mn=Math.min(0,...AG.map(a=>a.net));
+ const s=$('#sv'),fg=$('#fg');const draw=()=>{const W=fg.clientWidth,H=fg.clientHeight;if(!W)return;const pad=48,bw=(W-pad-10)/n;const mx=Math.max(1,...AG.map(a=>Math.max(a.nsales,a.net))),mn=Math.min(0,...AG.map(a=>a.net));
   const y=v=>10+(H-40)*(mx-v)/(mx-mn);let g=`<g font-size="11" fill="currentColor" opacity=".6">`;for(let i=0;i<=4;i++){const v=mn+(mx-mn)*i/4;g+=`<line x1="${pad}" x2="${W-5}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".15"/><text x="4" y="${y(v)+4}">${W<520?Math.round(v/1000)+'k':f0(v)}</text>`}g+='</g>';
-  AG.forEach((a,i)=>{const x=pad+i*bw;g+=`<rect x="${x+bw*.12}" width="${bw*.38}" y="${y(a.sales)}" height="${Math.max(0,y(0)-y(a.sales))}" fill="var(--sky)" rx="3"><title>${esc(mLab(ms[i]))}: ${f0(a.sales)}</title></rect><rect x="${x+bw*.52}" width="${bw*.38}" y="${Math.min(y(a.net),y(0))}" height="${Math.abs(y(0)-y(a.net))}" fill="${a.net<0?'var(--red)':'var(--teal)'}" rx="3"><title>${esc(mLab(ms[i]))}: ${f0(a.net)}</title></rect>`;
+  AG.forEach((a,i)=>{const x=pad+i*bw;g+=`<rect x="${x+bw*.12}" width="${bw*.38}" y="${y(a.nsales)}" height="${Math.max(0,y(0)-y(a.nsales))}" fill="var(--sky)" rx="3"><title>${esc(mLab(ms[i]))}: ${f0(a.nsales)}</title></rect><rect x="${x+bw*.52}" width="${bw*.38}" y="${Math.min(y(a.net),y(0))}" height="${Math.abs(y(0)-y(a.net))}" fill="${a.net<0?'var(--red)':'var(--teal)'}" rx="3"><title>${esc(mLab(ms[i]))}: ${f0(a.net)}</title></rect>`;
    if(W>=520||i%2===0)g+=`<text x="${x+bw/2}" y="${H-12}" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">${esc(mLab(ms[i]))}</text>`});
   s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.style.direction='ltr';s.innerHTML=g};
  const ro=new ResizeObserver(draw);ro.observe(fg);draw()};
