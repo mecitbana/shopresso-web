@@ -149,6 +149,15 @@ const CATS=[
 ['interest','fin','فوائد القروض والبطاقات','Loan & card interest',0],
 ['draw_card','draws','مسحوبات العائلة — مشتريات وسحب بالبطاقة','Family draws — card purchases & withdrawals',0],['draw_cash','draws','مسحوبات العائلة — نقداً','Family draws — cash',0],['draw_transfer','draws','مسحوبات العائلة — تحويلات','Family draws — transfers',0]];
 const DRAWC=['draw_card','draw_cash','draw_transfer'];
+/* income statement in the proper order: net sales → materials → gross profit → staff → operating → EBITDA → depreciation
+   → operating profit → non-operating → profit before tax → corporate tax → net profit. KDV is not income or expense. */
+const SEC=[['mat',['mat','cogs'],'تكلفة المواد','Cost of materials'],
+ ['staff',['salaries','food','bonus','sgk','withholding'],'تكلفة الموظفين','Staff costs'],
+ ['opx',['rent','electricity','water','gas','internet','pos','aidat','accounting','hygiene','car','maintenance','filter','ice','events','marketing','stamp','municipal','other_exp'],'المصاريف التشغيلية','Operating expenses'],
+ ['dep',['depreciation'],'الإهلاك (غير نقدي)','Depreciation (non-cash)'],
+ ['nonop',['interest','penalty','writeoff'],'بنود غير تشغيلية','Non-operating items'],
+ ['ctax',['corp_temp','corp_tax'],'ضريبة الشركات','Corporate tax']];
+const VATR=()=>{const v=num(S.set&&S.set.vatRate);return (v>0?v:10)/100};
 const CAT={};CATS.forEach(c=>CAT[c[0]]={k:c[0],g:c[1],ar:c[2],en:c[3],rec:c[4]});
 const GROUPS=[['cogsw','تكلفة البضاعة + الرواتب','COGS + salaries & wages'],['opex','المصاريف التشغيلية','Operational expenses'],['taxes','الضرائب والتأمينات','Taxes & insurance'],['other','أخرى','Others'],['fin','مصاريف التمويل','Finance costs']];
 const BANKX=[['income','إيراد (لا يُرحّل)','Income (not posted)'],['transfer','تحويل داخلي (تجاهل)','Internal transfer (ignore)'],['loan_pay','قسط قرض','Loan installment'],['card_pay','سداد بطاقة','Card payment'],['ignore','تجاهل','Ignore']];
@@ -227,9 +236,12 @@ function agg(m){const r={cat:{}};for(const l of (S.months[m]?.lines||[]))r.cat[l
  if(!r.cat.mat){const mc=matCostOf(m);if(mc){r.cat.purch=r.cat.cogs||0;delete r.cat.cogs;r.cat.mat=mc.val;r.matSrc=mc.src}}
  const g=k=>Object.entries(r.cat).filter(([c])=>CAT[c]?.g===k).reduce((a,[,v])=>a+v,0);
  if(isSim(m)){r.cat.sales=S.sim[m].revenue;r.simpra=S.sim[m]}
- r.sales=r.cat.sales||0;GROUPS.forEach(([k])=>r[k]=g(k));r.gross=r.sales-r.cogsw;r.op=r.gross-r.opex;r.net=r.op-r.taxes-r.other-r.fin;r.netx=r.net+(r.cat.writeoff||0);r.cashp=r.netx+(r.cat.depreciation||0);r.texp=r.cogsw+r.opex+r.taxes+r.other+r.fin;r.draws=DRAWC.reduce((a,c)=>a+(r.cat[c]||0),0);r.after=r.net-r.draws;r.pct=r.sales?r.net/r.sales*100:0;return r}
+ r.sales=r.cat.sales||0;GROUPS.forEach(([k])=>r[k]=g(k));
+ const sec=k=>SEC.find(x=>x[0]===k)[1].reduce((a,c)=>a+(r.cat[c]||0),0);SEC.forEach(([k])=>r['s_'+k]=sec(k));
+ r.vatOut=r.sales-r.sales/(1+VATR());r.nsales=r.sales-r.vatOut;r.gross=r.nsales-r.s_mat;r.ebitda=r.gross-r.s_staff-r.s_opx;r.op=r.ebitda-r.s_dep;r.pbt=r.op-r.s_nonop;r.net=r.pbt-r.s_ctax;
+ r.netx=r.net+(r.cat.writeoff||0);r.cashp=r.netx+(r.cat.depreciation||0);r.texp=SEC.reduce((a,[k])=>a+r['s_'+k],0);r.draws=DRAWC.reduce((a,c)=>a+(r.cat[c]||0),0);r.after=r.net-r.draws;r.pct=r.nsales?r.net/r.nsales*100:0;return r}
 const monthsAll=()=>[...new Set([...Object.keys(S.months).filter(m=>(S.months[m].lines||[]).length),...Object.keys(S.sim||{}).filter(m=>m>=SIMFROM())])].sort();
-function sumA(ms){const o={cat:{},sales:0,cogsw:0,opex:0,taxes:0,other:0,fin:0,gross:0,op:0,net:0,netx:0,cashp:0,texp:0,draws:0,after:0};ms.forEach(m=>{const a=agg(m);['sales','cogsw','opex','taxes','other','fin','gross','op','net','netx','cashp','texp','draws','after'].forEach(k=>o[k]+=a[k]);for(const[c,v]of Object.entries(a.cat))o.cat[c]=(o.cat[c]||0)+v});o.pct=o.sales?o.net/o.sales*100:0;return o}
+function sumA(ms){const K=['sales','cogsw','opex','taxes','other','fin','gross','op','net','netx','cashp','texp','draws','after','vatOut','nsales','ebitda','pbt',...SEC.map(x=>'s_'+x[0])];const o={cat:{}};K.forEach(k=>o[k]=0);ms.forEach(m=>{const a=agg(m);K.forEach(k=>o[k]+=a[k]||0);for(const[c,v]of Object.entries(a.cat))o.cat[c]=(o.cat[c]||0)+v});o.pct=o.nsales?o.net/o.nsales*100:0;return o}
 const DN=o=>lang==='en'&&o.en?o.en:(o.desc||'');const NM=d=>lang==='en'&&d.en?d.en:(d.name||'');const BK=d=>lang==='en'&&d.bank==='زراعات'?'Ziraat':(d.bank||'');
 /* ---------- db ---------- */
 const wq={};function write(path,data){const p=(wq[path]||Promise.resolve()).then(()=>db.doc(path).set(data));wq[path]=p.catch(()=>{});return p.then(()=>toast(t('saved')),e=>{toast((e&&e.message)||'error');throw e})}
@@ -281,13 +293,24 @@ V.results=el=>{const all=monthsAll();if(!all.length){el.innerHTML=`<h1>${t('tabs
  const row=(lab,fn,cls='',fmt=fm)=>`<tr class="${cls}"><td>${esc(lab)}</td>${AG.map(a=>`<td class="n">${fmt(fn(a))}</td>`).join('')}<td class="n">${fmt(fn(A))}</td></tr>`;
  let h=`<thead><tr><th></th>${ms.map(m=>`<th class="n">${mLab(m)}</th>`).join('')}<th class="n">${t('total')}</th></tr></thead><tbody>`;
  h+=`<tr class="res"><td>${t('RESULTS')}</td>${AG.map(a=>`<td class="n"><span class="tag ${a.net>=0?'g':'r'}">${a.net>=0?t('gains'):t('loss')}</span></td>`).join('')}<td class="n"><span class="tag ${A.net>=0?'g':'r'}">${A.net>=0?t('gains'):t('loss')}</span></td></tr>`;
- h+=row(t('pct'),a=>a.pct,'',v=>v.toFixed(1)+'%')+row(t('net'),a=>a.net,'t')+row(lang==='ar'?'− مسحوبات العائلة':'− Family draws',a=>-a.draws,'')+row(lang==='ar'?'الباقي بعد مسحوبات العائلة':'Left after family draws',a=>a.after,'t')+(A.cat.writeoff?row(t('netx'),a=>a.netx,''):'')+row(t('cashp'),a=>a.cashp,'')+row(t('op'),a=>a.op,'t')+row(t('gross'),a=>a.gross,'t')+row(t('sales'),a=>a.sales,'t')+row(t('texp'),a=>a.texp,'t');
+ const AR=lang==='ar',L2=(x,y)=>AR?x:y;
  const used=new Set();AG.forEach(a=>Object.keys(a.cat).forEach(c=>used.add(c)));
- const lineRow=c=>`<tr><td>${esc(cn(c))}${c==='sales'&&ms.some(isSim)?` <span class="tag g">${sx('auto')}</span>`:''}</td>${ms.map((m,i)=>c==='sales'&&isSim(m)?`<td class="n" title="Simpra · ${AG[i].simpra.checks} ${sx('checks')}">${f0(AG[i].cat[c])}${AG[i].simpra.lastDay&&AG[i].simpra.lastDay<monthEnd(m)?`<br><small class="note">${sx('partial').replace('{d}',sdLab(AG[i].simpra.lastDay))}</small>`:''}</td>`:`<td class="n c" data-m="${m}" data-c="${c}">${AG[i].cat[c]?f0(AG[i].cat[c]):'·'}</td>`).join('')}<td class="n">${f0(A.cat[c]||0)}</td></tr>`;
- h+=`<tr class="g"><td>${t('sales')}</td>${AG.map(a=>`<td class="n">${f0(a.sales)}</td>`).join('')}<td class="n">${f0(A.sales)}</td></tr>`+lineRow('sales');
- GROUPS.forEach(([g,ar,en])=>{const cs=CATS.filter(c=>c[1]===g&&(used.has(c[0])||c[4])).map(c=>c[0]);if(!cs.length&&!AG.some(a=>a[g]))return;
-  h+=`<tr class="g"><td>${esc(lang==='ar'?ar:en)}</td>${AG.map(a=>`<td class="n">${f0(a[g])}</td>`).join('')}<td class="n">${f0(A[g])}</td></tr>`+cs.map(lineRow).join('')});
- h+=`<tr class="g"><td>${lang==='ar'?'مسحوبات العائلة (تُسجَّل ولا تدخل في الربح)':'Family draws (recorded, not part of profit)'}</td>${AG.map(a=>`<td class="n">${f0(a.draws)}</td>`).join('')}<td class="n">${f0(A.draws)}</td></tr>`+DRAWC.map(lineRow).join('')+row(lang==='ar'?'الباقي بعد مسحوبات العائلة':'Left after family draws',a=>a.after,'t');
+ const lineRow=c=>`<tr><td style="padding-inline-start:18px">${esc(cn(c))}${c==='sales'&&ms.some(isSim)?` <span class="tag g">${sx('auto')}</span>`:''}</td>${ms.map((m,i)=>c==='sales'&&isSim(m)?`<td class="n" title="Simpra · ${AG[i].simpra.checks} ${sx('checks')}">${f0(AG[i].cat[c])}${AG[i].simpra.lastDay&&AG[i].simpra.lastDay<monthEnd(m)?`<br><small class="note">${sx('partial').replace('{d}',sdLab(AG[i].simpra.lastDay))}</small>`:''}</td>`:`<td class="n c" data-m="${m}" data-c="${c}">${AG[i].cat[c]?f0(AG[i].cat[c]):'·'}</td>`).join('')}<td class="n">${f0(A.cat[c]||0)}</td></tr>`;
+ const grp=(lab,fn,sign='−')=>`<tr class="g"><td>${sign} ${esc(lab)}</td>${AG.map(a=>`<td class="n">${f0(fn(a))}</td>`).join('')}<td class="n">${f0(fn(A))}</td></tr>`;
+ const tot=(lab,fn,hi)=>`<tr class="t"${hi?' style="background:var(--soft,#eef6f7);font-size:1.05em"':''}><td>= ${esc(lab)}</td>${AG.map(a=>`<td class="n"><b class="${fn(a)<0?'dn':''}">${f0(fn(a))}</b></td>`).join('')}<td class="n"><b class="${fn(A)<0?'dn':''}">${f0(fn(A))}</b></td></tr>`;
+ const sect=k=>{const[,cs,ar,en]=SEC.find(x=>x[0]===k);const list=cs.filter(c=>CAT[c]&&(used.has(c)||CAT[c].rec)&&!(k==='mat'&&c==='cogs'&&AG.some(a=>a.cat.mat)&&!AG.some(a=>a.cat.cogs)));return grp(AR?ar:en,a=>a['s_'+k])+list.map(lineRow).join('')};
+ h+=grp(L2('المبيعات (مع KDV)','Sales (incl. KDV)'),a=>a.sales,'')+lineRow('sales')
+  +`<tr><td style="padding-inline-start:18px">− ${L2('KDV المحصّلة على المبيعات','KDV collected on sales')} (${Math.round(VATR()*100)}%)</td>${AG.map(a=>`<td class="n">${f0(a.vatOut)}</td>`).join('')}<td class="n">${f0(A.vatOut)}</td></tr>`
+  +tot(L2('المبيعات الصافية','Net sales'),a=>a.nsales)
+  +sect('mat')+tot(L2('مجمل الربح','Gross profit'),a=>a.gross)
+  +sect('staff')+sect('opx')+tot(L2('الربح التشغيلي قبل الإهلاك (EBITDA)','Operating profit before depreciation (EBITDA)'),a=>a.ebitda)
+  +sect('dep')+tot(L2('الربح التشغيلي','Operating profit'),a=>a.op)
+  +sect('nonop')+tot(L2('الربح قبل ضريبة الشركات','Profit before corporate tax'),a=>a.pbt)
+  +sect('ctax')+tot(t('net'),a=>a.net,1)
+  +row(L2('هامش صافي الربح % (من المبيعات الصافية)','Net margin % (of net sales)'),a=>a.pct,'',v=>v.toFixed(1)+'%');
+ h+=`<tr class="g"><td>${L2('مسحوبات العائلة (تُسجَّل ولا تدخل في الربح)','Family draws (recorded, not part of profit)')}</td>${AG.map(a=>`<td class="n">${f0(a.draws)}</td>`).join('')}<td class="n">${f0(A.draws)}</td></tr>`+DRAWC.map(lineRow).join('')+row(L2('الباقي بعد مسحوبات العائلة','Left after family draws'),a=>a.after,'t');
+ const memo=[];if(used.has('kdv'))memo.push(lineRow('kdv'));if(AG.some(a=>a.cat.purch))memo.push(`<tr><td style="padding-inline-start:18px">${L2('المشتريات (فواتير المواد — نقدياً)','Purchases (material invoices — cash)')}</td>${AG.map(a=>`<td class="n">${a.cat.purch?f0(a.cat.purch):'·'}</td>`).join('')}<td class="n">${f0(A.cat.purch||0)}</td></tr>`);
+ if(memo.length)h+=`<tr class="g"><td>${L2('للمعلومة — دفعات نقدية لا تدخل في الربح','For information — cash payments, not part of profit')}</td>${AG.map(()=>'<td></td>').join('')}<td></td></tr>`+memo.join('');
  $('#pl').innerHTML=h+'</tbody>';
  $('#pl').onclick=e=>{const c=e.target.closest('td.c');if(c)editCell(c.dataset.m,c.dataset.c)};
  const s=$('#sv'),fg=$('#fg');const draw=()=>{const W=fg.clientWidth,H=fg.clientHeight;if(!W)return;const pad=48,bw=(W-pad-10)/n;const mx=Math.max(1,...AG.map(a=>Math.max(a.sales,a.net))),mn=Math.min(0,...AG.map(a=>a.net));
@@ -297,7 +320,7 @@ V.results=el=>{const all=monthsAll();if(!all.length){el.innerHTML=`<h1>${t('tabs
   s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.style.direction='ltr';s.innerHTML=g};
  const ro=new ResizeObserver(draw);ro.observe(fg);draw()};
 const KPI=[['cogs','max',30,'تكلفة المواد','Cost of materials'],['rent','max',12,'الإيجار','Rent'],['otherx','max',2,'المصاريف الأخرى','Other expenses'],['staff','info',0,'الرواتب والتأمينات','Staff & insurance'],['net','min',25,'صافي الهامش','Net margin'],['cash','min',30,'الهامش النقدي','Cash margin']];
-const kv=(a,k)=>!a.sales?null:k==='cogs'?(a.cat.mat??a.cat.cogs??0)/a.sales*100:k==='rent'?(a.cat.rent||0)/a.sales*100:k==='otherx'?(a.cat.other_exp||0)/a.sales*100:k==='staff'?((a.cat.salaries||0)+(a.cat.food||0)+(a.cat.bonus||0)+(a.cat.sgk||0))/a.sales*100:k==='net'?a.pct:a.cashp/a.sales*100;
+const kv=(a,k)=>!a.nsales?null:k==='cogs'?a.s_mat/a.nsales*100:k==='rent'?(a.cat.rent||0)/a.nsales*100:k==='otherx'?(a.cat.other_exp||0)/a.nsales*100:k==='staff'?a.s_staff/a.nsales*100:k==='net'?a.pct:a.cashp/a.nsales*100;
 const kc=(type,v,tg)=>v==null||type==='info'?'':type==='max'?(v<=tg?'g':v<=tg*1.15?'a':'r'):(v>=tg?'g':v>=tg*0.8?'a':'r');
 function kpiCard(ms,AG){const el=$('#kpc');if(!el)return;const TG={...Object.fromEntries(KPI.map(k=>[k[0],k[2]])),...(S.set.targets||{})};const L=lang==='ar';
  el.innerHTML=`<div class="row"><h2 style="margin:0">${L?'المؤشرات مقابل الأهداف':'KPIs vs targets'}</h2><span class="sp"></span><div class="lgd"><span><i style="background:#d6f3e3"></i>${L?'ضمن الهدف':'on target'}</span><span><i style="background:#fff1bf"></i>${L?'قريب':'close'}</span><span><i style="background:#ffe1dd"></i>${L?'خارج الهدف':'off target'}</span></div></div>
