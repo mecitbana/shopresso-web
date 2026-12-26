@@ -52,6 +52,8 @@ td.n,th.n{text-align:end;font-variant-numeric:tabular-nums}
 tr.g td{font-weight:700;background:light-dark(#eef5f6,#182f34)}tr.t td{font-weight:800}
 tr.res td{font-weight:800}td.c{cursor:pointer}td.c:hover{background:light-dark(#fff6cc,#3a3413)}
 .scroll{overflow-x:auto}
+.plwide{width:min(1840px,calc(100vw - 24px));margin-inline:calc(50% - min(920px,calc(50vw - 12px)))}
+#pl{table-layout:auto}#pl th,#pl td{padding:6px 6px}#pl td:first-child,#pl th:first-child{white-space:normal;min-width:11em;max-width:22em}#pl td.n small{white-space:normal}
 .fig{position:relative;min-height:280px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;background:var(--line)}
 .tag.r{background:#ffe1dd;color:#8f1d14}.tag.a{background:#fff1bf;color:#6b5200}.tag.g{background:#d6f3e3;color:#145c38}
@@ -308,7 +310,7 @@ V.results=el=>{const all=monthsAll();if(!all.length){el.innerHTML=`<h1>${t('tabs
     +card(AR?'صافي الربح':'Net profit',A.net,P.net,(AR?'متوسط شهري ':'monthly avg ')+fm(A.net/n),1)})()}</div>
  <div class="card"><div class="row"><h2>${t('chart')}</h2><span class="sp"></span><div class="lgd"><span><i style="background:var(--sky)"></i>${lang==='ar'?'المبيعات الصافية':'Net sales'}</span><span><i style="background:var(--teal)"></i>${t('net')}</span></div></div><div class="fig" id="fg"><svg id="sv"></svg></div></div>
  <div class="card" id="kpc"></div>
- <div class="card"><div class="row"><h2>${lang==='ar'?'التفاصيل — قائمة الدخل كاملة':'Details — full income statement'}</h2><span class="sp"></span><button class="btn" id="pltg">${S.plOpen?(lang==='ar'?'إخفاء':'Hide'):(lang==='ar'?'عرض التفاصيل':'Show details')}</button></div><div class="scroll" id="plw" ${S.plOpen?'':'hidden'}><table id="pl"></table></div></div>`;
+ <div class="card${S.plOpen?' plwide':''}"><div class="row"><h2>${lang==='ar'?'التفاصيل — قائمة الدخل كاملة':'Details — full income statement'}</h2><span class="sp"></span><button class="btn" id="pltg">${S.plOpen?(lang==='ar'?'إخفاء':'Hide'):(lang==='ar'?'عرض التفاصيل':'Show details')}</button></div><div id="plw" ${S.plOpen?'':'hidden'}><table id="pl" style="font-size:${n<=6?13.5:n<=9?12.5:n<=12?11.5:10.5}px"></table></div></div>`;
  $('#pltg').onclick=()=>{S.plOpen=!S.plOpen;try{localStorage.setItem('fin_pl_open',S.plOpen?'1':'')}catch(e){}render()};
  const mk=(id,set)=>$(id).onchange=e=>{set(e.target.value);if(S.from>S.to)[S.from,S.to]=[S.to,S.from];render()};mk('#rf',v=>S.from=v);mk('#rt',v=>S.to=v);
  const AG=ms.map(agg);kpiCard(ms,AG);
