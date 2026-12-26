@@ -308,12 +308,13 @@ V.results=el=>{const all=monthsAll();if(!all.length){el.innerHTML=`<h1>${t('tabs
     +card(AR?'مجمل الربح':'Gross profit',A.gross,P.gross,AR?'بعد تكلفة المواد':'after materials')
     +card(AR?'الربح التشغيلي':'Operating profit',A.op,P.op,AR?'بعد الموظفين والمصاريف والإهلاك':'after staff, expenses, depreciation')
     +card(AR?'صافي الربح':'Net profit',A.net,P.net,(AR?'متوسط شهري ':'monthly avg ')+fm(A.net/n),1)})()}</div>
+ <div class="card" id="rd"></div><div class="card" id="fc"></div>
  <div class="card"><div class="row"><h2>${t('chart')}</h2><span class="sp"></span><div class="lgd"><span><i style="background:var(--sky)"></i>${lang==='ar'?'المبيعات الصافية':'Net sales'}</span><span><i style="background:var(--teal)"></i>${t('net')}</span></div></div><div class="fig" id="fg"><svg id="sv"></svg></div></div>
  <div class="card" id="kpc"></div>
  <div class="card${S.plOpen?' plwide':''}"><div class="row"><h2>${lang==='ar'?'التفاصيل — قائمة الدخل كاملة':'Details — full income statement'}</h2><span class="sp"></span><button class="btn" id="pltg">${S.plOpen?(lang==='ar'?'إخفاء':'Hide'):(lang==='ar'?'عرض التفاصيل':'Show details')}</button></div><div id="plw" ${S.plOpen?'':'hidden'}><table id="pl" style="font-size:${n<=6?13.5:n<=9?12.5:n<=12?11.5:10.5}px"></table></div></div>`;
  $('#pltg').onclick=()=>{S.plOpen=!S.plOpen;try{localStorage.setItem('fin_pl_open',S.plOpen?'1':'')}catch(e){}render()};
  const mk=(id,set)=>$(id).onchange=e=>{set(e.target.value);if(S.from>S.to)[S.from,S.to]=[S.to,S.from];render()};mk('#rf',v=>S.from=v);mk('#rt',v=>S.to=v);
- const AG=ms.map(agg);kpiCard(ms,AG);
+ const AG=ms.map(agg);kpiCard(ms,AG);readCard(ms,AG);forecastCard();
  const row=(lab,fn,cls='',fmt=fm)=>`<tr class="${cls}"><td>${esc(lab)}</td>${AG.map(a=>`<td class="n">${fmt(fn(a))}</td>`).join('')}<td class="n">${fmt(fn(A))}</td></tr>`;
  let h=`<thead><tr><th></th>${ms.map(m=>`<th class="n">${mLab(m)}</th>`).join('')}<th class="n">${t('total')}</th></tr></thead><tbody>`;
  h+=`<tr class="res"><td>${t('RESULTS')}</td>${AG.map(a=>`<td class="n"><span class="tag ${a.net>=0?'g':'r'}">${a.net>=0?t('gains'):t('loss')}</span></td>`).join('')}<td class="n"><span class="tag ${A.net>=0?'g':'r'}">${A.net>=0?t('gains'):t('loss')}</span></td></tr>`;
@@ -819,6 +820,56 @@ V.expenses=el=>{const now=new Date(Date.now()+3*36e5).toISOString().slice(0,7);i
    <p style="margin-top:10px"><b>${ex(['المعتمد في النتائج','Used in the results'])}:</b> ${f0(mc.val)} ₺${pct(mc.val)}
    ${mc.act!=null&&mc.est?` · ${ex(['الفرق بين الفعلية والوصفات (هدر ومشروبات غير مسجلة)','Actual vs recipes (waste and unrecorded drinks)'])}: <span class="tag ${Math.abs(mc.act-mc.est)/mc.est<=.05?'g':'a'}">${((mc.act-mc.est)/mc.est*100).toFixed(1)}%</span>`:''}
    ${buy?`<br><small class="note">${ex(['فواتير المواد المسجّلة هنا (للتدفق النقدي فقط)','Material invoices entered here (cash flow only)'])}: ${f0(buy)} ₺</small>`:''}</p>`}}};
+
+/* ---------- reading the results: what moved the profit, and what looks wrong ---------- */
+const curM=()=>new Date(Date.now()+3*36e5).toISOString().slice(0,7);
+const isPartial=m=>m===curM();
+const daysIn=m=>+monthEnd(m).slice(8,10);
+const daysDone=m=>{const ld=S.sim&&S.sim[m]&&S.sim[m].lastDay;const d=ld?+ld.slice(8,10):+new Date(Date.now()+3*36e5).toISOString().slice(8,10);return Math.max(1,Math.min(daysIn(m),d))};
+const pct=(a,b)=>b?(a-b)/Math.abs(b)*100:0;
+const SECN=()=>({nsales:lang==='ar'?'المبيعات الصافية':'net sales',s_mat:lang==='ar'?'تكلفة المواد':'materials',s_staff:lang==='ar'?'تكلفة الموظفين':'staff costs',s_opx:lang==='ar'?'المصاريف التشغيلية':'operating expenses',s_dep:lang==='ar'?'الإهلاك والإطفاء':'depreciation & amortization',s_nonop:lang==='ar'?'البنود غير التشغيلية':'non-operating items',s_ctax:lang==='ar'?'ضريبة الشركات':'corporate tax'});
+/* effect of each part on net profit between two months (positive = helped) */
+function drivers(a,b){const N=SECN();return Object.keys(N).map(k=>({k,lab:N[k],eff:k==='nsales'?(a.nsales-b.nsales):-(a[k]-b[k])})).filter(x=>Math.abs(x.eff)>=1).sort((x,y)=>Math.abs(y.eff)-Math.abs(x.eff))}
+function topCats(a,b,n=3){const keys=new Set([...Object.keys(a.cat),...Object.keys(b.cat)]);return [...keys].filter(c=>CAT[c]&&!['sales','cogs','purch','kdv',...DRAWC].includes(c)).map(c=>({c,d:(a.cat[c]||0)-(b.cat[c]||0)})).filter(x=>Math.abs(x.d)>=1000).sort((x,y)=>Math.abs(y.d)-Math.abs(x.d)).slice(0,n)}
+function readMonth(m,pm){const AR=lang==='ar',L2=(x,y)=>AR?x:y,a=agg(m),b=pm&&monthsAll().includes(pm)?agg(pm):null,out=[],warn=[];
+ if(isPartial(m))out.push(L2(`الشهر لم يكتمل: الأرقام حتى يوم ${daysDone(m)} من ${daysIn(m)}، بينما الإيجار والرواتب والإهلاك مسجّلة لشهر كامل. انظر «التوقع» أدناه.`,`The month is not over: figures to day ${daysDone(m)} of ${daysIn(m)}, while rent, salaries and depreciation are for the whole month. See the forecast below.`));
+ if(b&&!isPartial(m)){const ds=pct(a.nsales,b.nsales);let why='';const sa=S.sim&&S.sim[m],sb=S.sim&&S.sim[pm];
+  if(sa&&sb&&sa.checks&&sb.checks){const dc=pct(sa.checks,sb.checks),dt=pct(sa.revenue/sa.checks,sb.revenue/sb.checks);why=L2(` (عدد الفواتير ${dc>=0?'+':''}${dc.toFixed(0)}%، متوسط الفاتورة ${dt>=0?'+':''}${dt.toFixed(0)}%)`,` (checks ${dc>=0?'+':''}${dc.toFixed(0)}%, average check ${dt>=0?'+':''}${dt.toFixed(0)}%)`)}
+  out.push(L2(`المبيعات الصافية ${ds>=0?'ارتفعت':'انخفضت'} ${Math.abs(ds).toFixed(0)}% عن ${mLab(pm)}${why}.`,`Net sales ${ds>=0?'rose':'fell'} ${Math.abs(ds).toFixed(0)}% vs ${mLab(pm)}${why}.`));
+  const dv=drivers(a,b).slice(0,3),dn=a.netx-b.netx;
+  if(dv.length)out.push(L2(`صافي الربح (بدون البنود الاستثنائية) ${dn>=0?'زاد':'نقص'} ${f0(Math.abs(dn))} ₺. أكبر الأسباب: `,`Net profit (before one-offs) ${dn>=0?'grew':'fell'} by ${f0(Math.abs(dn))} ₺. Main reasons: `)+dv.map(x=>`${x.lab} ${x.eff>=0?'▲':'▼'} ${f0(Math.abs(x.eff))}`).join(' · ')+'.');
+  const tc=topCats(a,b);if(tc.length)out.push(L2('أكبر تغيّر في البنود: ','Biggest line changes: ')+tc.map(x=>`${cn(x.c)} ${x.d>=0?'+':'−'}${f0(Math.abs(x.d))}`).join(' · ')+'.')}
+ if(a.nsales){const mp=a.s_mat/a.nsales*100,rp=(a.cat.rent||0)/a.nsales*100,op=(a.cat.other_exp||0)/a.nsales*100,sp=a.s_staff/a.nsales*100;
+  out.push(L2(`من كل 100 ₺ مبيعات: مواد ${mp.toFixed(0)}، موظفون ${sp.toFixed(0)}، إيجار ${rp.toFixed(0)}، وصافي الربح ${a.pct.toFixed(0)}.`,`Of every 100 ₺ of sales: materials ${mp.toFixed(0)}, staff ${sp.toFixed(0)}, rent ${rp.toFixed(0)}, net profit ${a.pct.toFixed(0)}.`));
+  if(mp>32&&!isPartial(m))warn.push(L2(`تكلفة المواد ${mp.toFixed(0)}% فوق الهدف (30%)${a.matSrc?'':' — المحسوبة من المشتريات، لا من الاستهلاك'}.`,`Materials ${mp.toFixed(0)}% above the 30% target${a.matSrc?'':' — taken from purchases, not use'}.`));
+  if(op>3)warn.push(L2(`مصاريف متنوعة غير مصنّفة ${f0(a.cat.other_exp)} ₺ (${op.toFixed(0)}% من المبيعات): وزّعها على بنودها.`,`Unclassified expenses ${f0(a.cat.other_exp)} ₺ (${op.toFixed(0)}% of sales): split them into their lines.`))}
+ if(b){const miss=CATS.filter(c=>c[4]&&!['sales','cogs','depreciation'].includes(c[0])&&!(a.cat[c[0]])&&(b.cat[c[0]]||0)>0).map(c=>cn(c[0]));if(miss.length)warn.push(L2('لم يُسجَّل هذا الشهر وكان مسجّلاً في السابق: ','Not entered this month but entered last month: ')+miss.join('، ')+'.')}
+ if(a.cat.asset_wo||a.cat.writeoff)warn.push(L2(`فيه خسارة استثنائية لمرة واحدة ${f0((a.cat.asset_wo||0)+(a.cat.writeoff||0))} ₺: قارن الأشهر بـ«صافي الربح بدون البنود الاستثنائية».`,`It has a one-off loss of ${f0((a.cat.asset_wo||0)+(a.cat.writeoff||0))} ₺: compare months on «net profit before one-offs».`));
+ return{out,warn}}
+function readCard(ms,AG){const el=$('#rd');if(!el)return;const AR=lang==='ar',L2=(x,y)=>AR?x:y;const m=ms[ms.length-1],r=readMonth(m,addM(m,-1));let range='';
+ if(ms.length>2){const full=ms.map((x,i)=>({m:x,a:AG[i]})).filter(x=>!isPartial(x.m));if(full.length>1){const avg={};['nsales',...Object.keys(SECN()).filter(k=>k!=='nsales'),'netx'].forEach(k=>avg[k]=full.reduce((s,x)=>s+x.a[k],0)/full.length);avg.cat={};
+  const w=full.reduce((p,x)=>x.a.netx<p.a.netx?x:p),bst=full.reduce((p,x)=>x.a.netx>p.a.netx?x:p);const dv=drivers(w.a,avg).filter(x=>x.eff<0).slice(0,2);
+  range=`<p>${L2(`أفضل شهر في الفترة: <b>${mLab(bst.m)}</b> (${f0(bst.a.netx)} ₺). أضعف شهر: <b>${mLab(w.m)}</b> (${f0(w.a.netx)} ₺)`,`Best month in the period: <b>${mLab(bst.m)}</b> (${f0(bst.a.netx)} ₺). Weakest: <b>${mLab(w.m)}</b> (${f0(w.a.netx)} ₺)`)}${dv.length?L2('، والسبب مقارنة بمتوسط الفترة: ',', because, against the period average: ')+dv.map(x=>`${x.lab} ${f0(Math.abs(x.eff))} ₺ ${x.k==='nsales'?L2('أقل','lower'):L2('أعلى','higher')}`).join(L2(' و',' and ')):''}.</p>`}}
+ el.innerHTML=`<h2>${L2('قراءة النتائج','Reading the results')} — ${mLab(m)}</h2>${range}${r.out.map(x=>`<p>${esc(x)}</p>`).join('')}${r.warn.length?`<div style="margin-top:8px">${r.warn.map(x=>`<p class="note">⚠️ ${esc(x)}</p>`).join('')}</div>`:''}`}
+/* ---------- forecast: the current month to its end, and the next two ---------- */
+function forecastMonth(m,base){const AR=lang==='ar';const last=base[base.length-1],A=base.map(agg),la=A[A.length-1];const v=1+VATR();
+ const avgS=A.reduce((s,a)=>s+a.sales,0)/A.length;let sales,how;
+ if(isPartial(m)){const a=agg(m);sales=a.sales/daysDone(m)*daysIn(m);how=AR?`معدل ${daysDone(m)} يوماً`:`${daysDone(m)}-day run rate`}
+ else{const prevY=addM(m,-12),pb=base.map(x=>addM(x,-12)),all=monthsAll();let f=1;if(all.includes(prevY)&&pb.every(x=>all.includes(x))){const py=agg(prevY).sales,pa=pb.reduce((s,x)=>s+agg(x).sales,0)/pb.length;if(py>0&&pa>0)f=py/pa}
+  f=Math.max(.7,Math.min(1.3,f));sales=avgS*f;how=f!==1?(AR?`متوسط 3 أشهر × موسمية ${mLab(prevY)} (${f>=1?'+':''}${((f-1)*100).toFixed(0)}%)`:`3-month average × ${mLab(prevY)} seasonality (${f>=1?'+':''}${((f-1)*100).toFixed(0)}%)`):(AR?'متوسط آخر 3 أشهر':'last 3 months average')}
+ const ns=sales/v,matP=A.reduce((s,a)=>s+a.s_mat,0)/Math.max(1,A.reduce((s,a)=>s+a.nsales,0));
+ const cur=isPartial(m)?agg(m):null,val=c=>{const x=cur&&cur.cat[c];return x?x:(la.cat[c]||0)};
+ const SC=k=>SEC.find(x=>x[0]===k)[1];const staff=SC('staff').reduce((s,c)=>s+val(c),0),opx=SC('opx').filter(c=>c!=='small_eq').reduce((s,c)=>s+val(c),0);
+ const t=hasAssets()?assetTotals(m):null,dep=t?t.dep+t.amo:(la.cat.depreciation||0)+(la.cat.amortization||0),fin=val('interest');
+ const mat=ns*matP,net=ns-mat-staff-opx-dep-fin;return{m,ns,mat,staff,opx,dep,net,pct:ns?net/ns*100:0,how}}
+function forecastCard(){const el=$('#fc');if(!el)return;const AR=lang==='ar',L2=(x,y)=>AR?x:y;const cm=curM();const done=monthsAll().filter(m=>m<cm&&agg(m).sales>0);if(done.length<2){el.hidden=true;return}
+ const base=done.slice(-3);const list=[...(monthsAll().includes(cm)?[cm]:[]),addM(cm,1),addM(cm,2)].map(m=>forecastMonth(m,base));
+ const th=x=>`<th class="n">${x}</th>`;
+ el.innerHTML=`<h2>${L2('التوقع','Forecast')}</h2><p class="sub">${L2(`تقدير بناءً على آخر 3 أشهر مكتملة (${base.map(mLab).join('، ')}): نسبة المواد نفسها، والرواتب والمصاريف كما في آخر شهر (أو كما سُجّلت هذا الشهر)، والإهلاك من سجل الأصول. قبل ضريبة الشركات والبنود الاستثنائية.`,`Estimate from the last 3 complete months (${base.map(mLab).join(', ')}): same materials ratio, salaries and expenses as last month (or as entered this month), depreciation from the asset register. Before corporate tax and one-offs.`)}</p>
+ <div class="scroll"><table><thead><tr><th></th>${list.map(f=>th(mLab(f.m)+(isPartial(f.m)?L2(' (حتى نهايته)',' (to month end)'):''))).join('')}</tr></thead><tbody>
+ ${[[L2('المبيعات الصافية','Net sales'),'ns'],[L2('− المواد','− Materials'),'mat'],[L2('− الموظفون','− Staff'),'staff'],[L2('− المصاريف التشغيلية','− Operating expenses'),'opx'],[L2('− الإهلاك والإطفاء','− Depreciation & amortization'),'dep']].map(([l,k])=>`<tr><td>${l}</td>${list.map(f=>`<td class="n">${f0(f[k])}</td>`).join('')}</tr>`).join('')}
+ <tr class="t"><td>= ${L2('صافي الربح المتوقع','Expected net profit')}</td>${list.map(f=>`<td class="n"><b class="${f.net<0?'dn':''}">${f0(f.net)}</b><br><small class="note">${f.pct.toFixed(1)}%</small></td>`).join('')}</tr>
+ <tr><td class="note">${L2('أساس المبيعات','Sales basis')}</td>${list.map(f=>`<td class="n note" style="white-space:normal">${esc(f.how)}</td>`).join('')}</tr></tbody></table></div>`}
 
 /* ---------- ASSETS ---------- */
 V.assets=el=>{const AR=lang==='ar',L2=(a,b)=>AR?a:b;const now=new Date(Date.now()+3*36e5).toISOString().slice(0,7);
