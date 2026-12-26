@@ -142,7 +142,7 @@ async function start(){if(!tok){if(!$i('login'))loginUI();return}
 /* ---------- categories: [key, group, ar, en, recurring] ---------- */
 const CATS=[
 ['sales','sales','المبيعات','Sales',1],
-['cogs','cogsw','تكلفة البضاعة (المشتريات)','Cost of goods (purchases)',1],['salaries','cogsw','الرواتب والأجور','Salaries & wages',1],['food','cogsw','بدل الطعام','Food allowances',1],['bonus','cogsw','مكافآت (prim)','Bonuses (prim)',0],
+['cogs','cogsw','المشتريات (فواتير المواد)','Purchases (material invoices)',1],['mat','cogsw','تكلفة المواد المستهلكة','Cost of materials used',0],['salaries','cogsw','الرواتب والأجور','Salaries & wages',1],['food','cogsw','بدل الطعام','Food allowances',1],['bonus','cogsw','مكافآت (prim)','Bonuses (prim)',0],
 ['rent','opex','إيجار المحل','Shop rent',1],['electricity','opex','الكهرباء','Electricity',1],['water','opex','المياه','Water',1],['gas','opex','الغاز','Gas',0],['internet','opex','الإنترنت','Internet',1],['pos','opex','رسوم POS','POS fees',1],['aidat','opex','عائدات المبنى (aidat)','Building fee (aidat)',1],['accounting','opex','المحاسب','Accountant',1],['hygiene','opex','مواد النظافة','Hygiene products',1],['car','opex','السيارة (kasko)','Car (kasko)',1],['maintenance','opex','الصيانة','Maintenance',0],['filter','opex','فلتر المياه','Water filter',0],['ice','opex','الثلج','Ice',0],['events','opex','فعاليات ومعارض','Events & fairs',0],['other_exp','opex','مصاريف متنوعة','Miscellaneous expenses',0],['depreciation','opex','الإهلاك (غير نقدي)','Depreciation (non-cash)',1],
 ['kdv','taxes','ضريبة القيمة المضافة KDV','VAT (KDV)',0],['withholding','taxes','الاستقطاع (Stopaj/Muhtasar)','Withholding (Stopaj/Muhtasar)',1],['sgk','taxes','تأمينات الموظفين SGK','Staff insurance (SGK)',1],['stamp','taxes','ضريبة الدمغة','Stamp duty',1],['corp_temp','taxes','ضريبة الشركات المؤقتة','Corporate tax (provisional)',0],['corp_tax','taxes','ضريبة الشركات','Corporate tax',0],['municipal','taxes','رسوم البلدية','Municipal fees',0],['penalty','taxes','غرامات','Penalties',0],
 ['marketing','other','الإعلان والتسويق','Advertising & marketing',0],['writeoff','other','شطب تجهيزات المحل السابق (لمرة واحدة، غير نقدي)','Previous shop write-off (one-off, non-cash)',0],
@@ -215,7 +215,16 @@ const $=s=>document.querySelector(s);
 const toast=m=>{$('#st').textContent=m;clearTimeout(toast.t);toast.t=setTimeout(()=>setSt(),3500);let b=document.getElementById('ftoast');if(!b){b=document.createElement('div');b.id='ftoast';b.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1f2d33;color:#fff;padding:12px 22px;border-radius:12px;font-size:15px;z-index:9999;box-shadow:0 6px 24px rgba(0,0,0,.25);transition:opacity .3s;max-width:90vw;text-align:center';document.body.appendChild(b)}b.textContent=m;b.style.opacity='1';clearTimeout(toast.f);toast.f=setTimeout(()=>b.style.opacity='0',4000)};
 const setSt=()=>{$('#st').textContent=!db&&S.ready?t('noDb'):!S.ready?t('loading'):S.fresh?t('live'):t('offlineNote')};
 /* ---------- aggregation ---------- */
+/* cost of materials used in a month: by stock count (opening + purchases − closing, stockroom + bar) when both
+   month-end counts exist, otherwise the recipe estimate from Simpra sales + recorded waste + staff use */
+function matCostOf(m){const sc=(S.scogs||{})[m];if(!sc)return null;
+ const ct=c=>c?num(c.storeValue)+num(c.barValue):null;const o=ct(sc.countOpen),c=ct(sc.countClose);
+ const est=num(sc.estCost)+num(sc.wasteCost)+num(sc.staffCost);
+ const act=o!=null&&c!=null?o+num(sc.purchases)-c:null;
+ if(act!=null&&act>0)return{val:act,src:'count',est,act,o,c,sc};
+ return num(sc.estCost)>0?{val:est,src:'recipes',est,act,o,c,sc}:null}
 function agg(m){const r={cat:{}};for(const l of (S.months[m]?.lines||[]))r.cat[l.cat]=(r.cat[l.cat]||0)+num(l.amt);
+ if(!r.cat.mat){const mc=matCostOf(m);if(mc){r.cat.purch=r.cat.cogs||0;delete r.cat.cogs;r.cat.mat=mc.val;r.matSrc=mc.src}}
  const g=k=>Object.entries(r.cat).filter(([c])=>CAT[c]?.g===k).reduce((a,[,v])=>a+v,0);
  if(isSim(m)){r.cat.sales=S.sim[m].revenue;r.simpra=S.sim[m]}
  r.sales=r.cat.sales||0;GROUPS.forEach(([k])=>r[k]=g(k));r.gross=r.sales-r.cogsw;r.op=r.gross-r.opex;r.net=r.op-r.taxes-r.other-r.fin;r.netx=r.net+(r.cat.writeoff||0);r.cashp=r.netx+(r.cat.depreciation||0);r.texp=r.cogsw+r.opex+r.taxes+r.other+r.fin;r.draws=DRAWC.reduce((a,c)=>a+(r.cat[c]||0),0);r.after=r.net-r.draws;r.pct=r.sales?r.net/r.sales*100:0;return r}
@@ -232,7 +241,7 @@ async function boot(){render();loadSim();
  const tm=setTimeout(()=>{setSt();render()},10000);
  const sub=(col,key,fn)=>db.collection(col).onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());S[key]=o;if(!s.metadata.fromCache){S.fresh=true;clearTimeout(tm)}fn&&fn();setSt();renderSoft()},e=>{clearTimeout(tm);toast(e.message||e.code)});
  sub('ledger','months',()=>{const ms=monthsAll();if(ms.length&&!S.to){S.to=ms[ms.length-1];S.from=ms[Math.max(0,ms.length-6)];S.lm=S.to}});
- sub('debts','debts');sub('cashplan','cashp');sub('scenarios','scen');sub('banks','banks');
+ sub('debts','debts');sub('stockcogs','scogs');sub('cashplan','cashp');sub('scenarios','scen');sub('banks','banks');
  db.doc('meta/settings').onSnapshot(d=>{if(d.exists)S.set={...S.set,...d.data()};renderSoft()},()=>{});}
 let softT;function renderSoft(){clearTimeout(softT);softT=setTimeout(()=>{const ae=document.activeElement;if(ae&&$('#app').contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName))return renderSoft();render()},200)}
 /* ---------- shell ---------- */
@@ -287,8 +296,8 @@ V.results=el=>{const all=monthsAll();if(!all.length){el.innerHTML=`<h1>${t('tabs
    if(W>=520||i%2===0)g+=`<text x="${x+bw/2}" y="${H-12}" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">${esc(mLab(ms[i]))}</text>`});
   s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.style.direction='ltr';s.innerHTML=g};
  const ro=new ResizeObserver(draw);ro.observe(fg);draw()};
-const KPI=[['cogs','max',30,'تكلفة البضاعة','Cost of goods'],['rent','max',12,'الإيجار','Rent'],['otherx','max',2,'المصاريف الأخرى','Other expenses'],['staff','info',0,'الرواتب والتأمينات','Staff & insurance'],['net','min',25,'صافي الهامش','Net margin'],['cash','min',30,'الهامش النقدي','Cash margin']];
-const kv=(a,k)=>!a.sales?null:k==='cogs'?(a.cat.cogs||0)/a.sales*100:k==='rent'?(a.cat.rent||0)/a.sales*100:k==='otherx'?(a.cat.other_exp||0)/a.sales*100:k==='staff'?((a.cat.salaries||0)+(a.cat.food||0)+(a.cat.bonus||0)+(a.cat.sgk||0))/a.sales*100:k==='net'?a.pct:a.cashp/a.sales*100;
+const KPI=[['cogs','max',30,'تكلفة المواد','Cost of materials'],['rent','max',12,'الإيجار','Rent'],['otherx','max',2,'المصاريف الأخرى','Other expenses'],['staff','info',0,'الرواتب والتأمينات','Staff & insurance'],['net','min',25,'صافي الهامش','Net margin'],['cash','min',30,'الهامش النقدي','Cash margin']];
+const kv=(a,k)=>!a.sales?null:k==='cogs'?(a.cat.mat??a.cat.cogs??0)/a.sales*100:k==='rent'?(a.cat.rent||0)/a.sales*100:k==='otherx'?(a.cat.other_exp||0)/a.sales*100:k==='staff'?((a.cat.salaries||0)+(a.cat.food||0)+(a.cat.bonus||0)+(a.cat.sgk||0))/a.sales*100:k==='net'?a.pct:a.cashp/a.sales*100;
 const kc=(type,v,tg)=>v==null||type==='info'?'':type==='max'?(v<=tg?'g':v<=tg*1.15?'a':'r'):(v>=tg?'g':v>=tg*0.8?'a':'r');
 function kpiCard(ms,AG){const el=$('#kpc');if(!el)return;const TG={...Object.fromEntries(KPI.map(k=>[k[0],k[2]])),...(S.set.targets||{})};const L=lang==='ar';
  el.innerHTML=`<div class="row"><h2 style="margin:0">${L?'المؤشرات مقابل الأهداف':'KPIs vs targets'}</h2><span class="sp"></span><div class="lgd"><span><i style="background:#d6f3e3"></i>${L?'ضمن الهدف':'on target'}</span><span><i style="background:#fff1bf"></i>${L?'قريب':'close'}</span><span><i style="background:#ffe1dd"></i>${L?'خارج الهدف':'off target'}</span></div></div>
@@ -417,7 +426,7 @@ function editDebt(d){const card=d.kind==='card';const f=(k,lab,v)=>`<label>${lab
   md.querySelector('#ds').onclick=()=>{const o={kind:d.kind};if(d.intQ)o.intQ=1;if(d.en)o.en=d.en;if(d.note)o.note=d.note;md.querySelectorAll('[data-k]').forEach(i=>o[i.dataset.k]=['name','bank','end','mode','dueDate'].includes(i.dataset.k)?i.value.trim():num(i.value));if(!o.name)return;write('debts/'+(d.id||uid()),o).then(close)}})}
 /* ---------- PLAN ---------- */
 function baseline(n){const all=monthsAll();const ms=all.slice(-n);const A=sumA(ms);const k=ms.length||1;const dep=ms.length?(agg(ms[ms.length-1]).cat.depreciation||0):0;
- return{ms,sales:A.sales/k,cogsPct:A.sales?(A.cat.cogs||0)/A.sales:.32,staff:((A.cat.salaries||0)+(A.cat.food||0)+(A.cat.bonus||0)+(A.cat.sgk||0))/k,opex:(A.opex-(A.cat.depreciation||0)-(A.cat.rent||0))/k+(()=>{for(let i=all.length-1;i>=0;i--){const r=agg(all[i]).cat.rent;if(r)return r}return 0})(),taxes:(A.taxes-(A.cat.sgk||0))/k,other:(A.other-(A.cat.writeoff||0))/k,dep}}
+ return{ms,sales:A.sales/k,cogsPct:A.sales?(A.cat.mat??A.cat.cogs??0)/A.sales:.32,staff:((A.cat.salaries||0)+(A.cat.food||0)+(A.cat.bonus||0)+(A.cat.sgk||0))/k,opex:(A.opex-(A.cat.depreciation||0)-(A.cat.rent||0))/k+(()=>{for(let i=all.length-1;i>=0;i--){const r=agg(all[i]).cat.rent;if(r)return r}return 0})(),taxes:(A.taxes-(A.cat.sgk||0))/k,other:(A.other-(A.cat.writeoff||0))/k,dep}}
 function planStart(){try{const C=cashSet();if(C.openDate&&C.openDate<='2026-12-31'){const P=projCash({...C,from:C.openDate,to:'2026-12-31'});if(P.days.length)return P.days[P.days.length-1].bal}}catch(e){}return num(S.set.cash)}
 function runPlan(items,P,shift=0){const b=baseline(P.n);const M=range('2027-01','2027-12');const debts=Object.entries(S.debts).map(([id,d])=>({id,...d}));
  items.forEach((it,j)=>{if(it.t==='equip'&&it.pay==='loan'){const r=num(it.lr)/100,n=Math.max(1,num(it.lm)),pv=num(it.price);const inst=r?pv*r/(1-Math.pow(1+r,-n)):pv/n;debts.push({id:'eq'+j,kind:'loan',bal:pv,rate:num(it.lr),inst,startI:num(it.start)-1+shift})}});
@@ -481,7 +490,7 @@ const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOff
 const addD=(s,n)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
 const dLab=s=>{const[y,m,d]=s.split('-');return `${+d} ${T().mm[+m-1]}`};
 function cashSet(){const all=monthsAll();const last=all.length?agg(all[all.length-1]):null;const C=S.set.cash2||{};
- return{open:C.open??0,openDate:C.openDate||today(),din:C.din??(last?Math.round(last.sales/30):0),dout:C.dout??(last?Math.round((last.cat.cogs||0)/30):0),from:C.from||today(),to:C.to||addD(today(),60),reserve:C.reserve??0,all:!!C.all}}
+ return{open:C.open??0,openDate:C.openDate||today(),din:C.din??(last?Math.round(last.sales/30):0),dout:C.dout??(last?Math.round((last.cat.purch??last.cat.cogs??0)/30):0),from:C.from||today(),to:C.to||addD(today(),60),reserve:C.reserve??0,all:!!C.all}}
 const debtPay=d=>d.mode==='bullet'?num(d.bal)*num(d.rate)/100:d.kind==='card'?(num(d.planned)||num(d.bal)*num(d.minp||5)/100):num(d.inst);
 function debtObs(openDate,to){const out=[];Object.entries(S.debts).forEach(([id,d])=>{
  if(d.mode==='bullet'){const dd=d.dueDate;if(dd&&dd>=openDate&&dd<=to)out.push({id:'debt:'+id,d:dd,desc:(lang==='ar'?'سداد كامل: ':'Full repayment: ')+NM(d),kind:'loan',amt:-num(d.bal),auto:1});
@@ -702,13 +711,13 @@ function simCheck(el){if(!S.sim)return;const ms=Object.keys(S.sim).filter(m=>m<S
 /* ---------- monthly expenses: one form, grouped like the Excel file ---------- */
 const EX_SECTIONS=[
  ['opex',{ar:'النفقات التشغيلية',en:'Operational expenses'},['electricity','internet','other_exp','gas','water','pos','aidat','accounting','ice','hygiene','car','events','rent','depreciation','maintenance','filter'],null],
- ['buy',{ar:'تكلفة البضاعة + الرواتب',en:'COGS + salaries and wage expense'},['cogs','salaries','food','bonus'],{ar:'تكلفة البضاعة = المشتريات التي تدخل المخزن (بضاعة، حليب، بن، أكواب…). تُقارن أدناه بالتكلفة التقديرية من الوصفات.',en:'COGS = purchases that go into stock. Compared below with the estimate from recipes.'}],
+ ['buy',{ar:'تكلفة البضاعة + الرواتب',en:'COGS + salaries and wage expense'},['cogs','salaries','food','bonus'],{ar:'المشتريات = فواتير المواد (للتدفق النقدي). أما النتيجة فتُخصم منها «تكلفة المواد المستهلكة» المحسوبة أدناه: بالجرد إن وُجد، وإلا من الوصفات + الهدر.',en:'Purchases = material invoices (cash flow). The results use the «cost of materials used» below: by stock count when available, otherwise recipes + waste.'}],
  ['tax',{ar:'الضرائب',en:'Taxes'},['kdv','stamp','withholding','corp_temp','penalty','corp_tax','sgk','municipal'],null],
  ['more',{ar:'أخرى',en:'Others'},['marketing'],null],
  ['extra',{ar:'بنود إضافية (ليست في صفحة الإكسل الرئيسية)',en:'Extra lines (not on the Excel main page)'},['interest','writeoff'],null],
  ['draws',{ar:'مسحوبات العائلة (لا تدخل في الربح)',en:'Family draws (not part of profit)'},['draw_card','draw_cash','draw_transfer'],null]];
 const EXL={electricity:'Electricity',internet:'Internet',other_exp:'EXPENSES',gas:'GAZ TUPU',water:'su',pos:'POS',aidat:'AIDAT',accounting:'muhasebe aidat',ice:'buz',hygiene:'HYGINE PRODUCTS',car:'kasko expenses',events:'kahve festivali',rent:'Dukkan Rent',depreciation:'Depreciation',maintenance:'Maintenance',filter:'water filter change',
- cogs:'Cost of Goods Sold (COGS)',salaries:'SALARIES AND WAGES',food:'Food Allowances',bonus:'prim',kdv:'KDV',stamp:'DAMGA VERGISI',withholding:'Stopaj + (MUHTASAR)',corp_temp:'kurum gecici vergi',penalty:'TECELLI TAHSILAT (CEZA)',corp_tax:'kurumlar vergisi',sgk:'PERSONEL SIGORTA',municipal:'belediye taxes',marketing:'Reklam'};
+ cogs:'Purchases',salaries:'SALARIES AND WAGES',food:'Food Allowances',bonus:'prim',kdv:'KDV',stamp:'DAMGA VERGISI',withholding:'Stopaj + (MUHTASAR)',corp_temp:'kurum gecici vergi',penalty:'TECELLI TAHSILAT (CEZA)',corp_tax:'kurumlar vergisi',sgk:'PERSONEL SIGORTA',municipal:'belediye taxes',marketing:'Reklam'};
 const EXT={ar:{tab:'النفقات',title:'نفقات الشهر',sub:'أدخل مبلغ كل بند واحفظ مرة واحدة. الرقم الرمادي = الشهر السابق للمقارنة.',month:'الشهر',prev:'الشهر السابق',copyAll:'انسخ البنود الثابتة من الشهر السابق',copy:'نسخ',saveAll:'حفظ النفقات',saved:'تم الحفظ ✓',
   filled:'{a} من {b} بنداً ثابتاً مُدخلة',missing:'لم يُدخل',fromInv:'من {n} فواتير — عدّلها من «القيود»',sales:'المبيعات (Simpra)',net:'صافي الربح المتوقع',texp:'إجمالي النفقات',
   est:'التكلفة التقديرية للمواد من الوصفات',estNo:'تظهر عندما تُضاف أسعار المواد في الوصفات.',estVs:'المشتريات الفعلية مقابل التقدير',diff:'الفرق',unsaved:'تغييرات غير محفوظة'},
@@ -741,11 +750,27 @@ V.expenses=el=>{const now=new Date(Date.now()+3*36e5).toISOString().slice(0,7);i
    if(i>=0){if(amt)ls[i]={...ls[i],amt,src:ls[i].src==='excel'&&ls[i].amt!==amt?'manual':ls[i].src};else ls.splice(i,1)}else if(amt)ls.push({id:uid(),cat:c,amt,note:'',src:'manual'})}
   write('ledger/'+m,{m,lines:ls}).then(()=>{EXD={};render()})};
  $('#exs').onclick=save;$('#exs2').onclick=save;
- // estimated material cost from the recipes, against actual purchases
- const est=$('#exest');const f=m+'-01',to=monthEnd(m);
- window.FIN.api('/admin/fin/all').then(r=>{if(!est)return;const sc=(r.cols.stockcogs||{})[m];const c=sc?+sc.estCost||0:0;const buy=sumC(lines,'cogs');
-  const cov=sc&&sc.revenue?Math.round(sc.matchedRevenue/sc.revenue*100):0;
-  est.innerHTML=c?`<b>${et('est')}:</b> ${f0(c)} ₺ <small class="note">(${lang==='ar'?'حتى':'to'} ${sc.to} · ${lang==='ar'?'تغطي الوصفات':'recipes cover'} ${cov}% ${lang==='ar'?'من المبيعات':'of sales'})</small> · ${et('estVs')}: ${f0(buy)} / ${f0(c)} — ${et('diff')} <span class="tag ${Math.abs(buy-c)/c<.1?'g':'a'}">${buy?((buy-c)/c*100).toFixed(0)+'%':'—'}</span>`:`<b>${et('est')}:</b> ${lang==='ar'?'افتح «الاستهلاك من المبيعات» في المخزن لهذا الشهر لتُحسب التكلفة.':'Open «Consumption from sales» in the stockroom for this month to calculate it.'}`}).catch(()=>{})};
+ // cost of materials used: recipes + waste, and by stock count when both month-end counts exist
+ const est=$('#exest');if(est){const mc=matCostOf(m),sc=(S.scogs||{})[m],buy=sumC(lines,'cogs'),A=lang==='ar';
+  if(!sc||!mc){est.innerHTML=`<b>${A?'تكلفة المواد المستهلكة':'Cost of materials used'}:</b> ${A?'افتح «الاستهلاك من المبيعات» في المخزن لهذا الشهر لتُحسب التكلفة.':'Open «Consumption from sales» in the stockroom for this month to calculate it.'}`}
+  else{const cov=sc.revenue?Math.round(sc.matchedRevenue/sc.revenue*100):0,sales=agg(m).sales,pct=v=>sales?` <small class="note">(${(v/sales*100).toFixed(1)}% ${A?'من المبيعات':'of sales'})</small>`:'';
+   const row=(l,v,b)=>`<tr${b?' style="font-weight:700"':''}><td>${l}</td><td class="n">${v==null?'—':f0(v)+' ₺'}</td></tr>`;
+   const ex=x=>A?x[0]:x[1];
+   est.innerHTML=`<h3 style="margin:6px 0 8px">${A?'تكلفة المواد المستهلكة':'Cost of materials used'} <span class="tag ${mc.src==='count'?'g':'a'}">${mc.src==='count'?(A?'فعلية بالجرد':'actual, by count'):(A?'تقديرية من الوصفات':'estimate from recipes')}</span></h3>
+   <div class="scroll"><table><tbody>
+   ${row(ex(['حسب الوصفات من مبيعات Simpra','Recipes × Simpra sales'])+` <small class="note">(${A?'حتى':'to'} ${esc(sc.to||'')} · ${A?'تغطي':'covers'} ${cov}%)</small>`,num(sc.estCost))}
+   ${row(ex(['+ الهدر المسجّل في المخزن','+ waste recorded in the stockroom']),num(sc.wasteCost))}
+   ${num(sc.staffCost)?row(ex(['+ استهلاك الفريق المسجّل','+ staff use recorded']),num(sc.staffCost)):''}
+   ${row(ex(['= التقديرية','= estimate']),mc.est,1)}
+   <tr><td colspan="2" style="padding-top:12px" class="note">${ex(['بالجرد: مخزون أول الشهر + المشتريات − مخزون آخر الشهر (المخزن + البار)','By count: opening stock + purchases − closing stock (stockroom + bar)'])}</td></tr>
+   ${row(ex(['مخزون أول الشهر','Opening stock'])+(sc.countOpen?` <small class="note">(${esc(sc.countOpen.date)})</small>`:` <small class="note">${ex(['— لا يوجد جرد آخر الشهر السابق','— no count at the end of last month'])}</small>`),mc.o)}
+   ${row(ex(['+ المشتريات (من المخزن)','+ purchases (stockroom)']),num(sc.purchases))}
+   ${row(ex(['− مخزون آخر الشهر','− closing stock'])+(sc.countClose?` <small class="note">(${esc(sc.countClose.date)})</small>`:` <small class="note">${ex(['— لم يُجرد بعد','— not counted yet'])}</small>`),mc.c)}
+   ${row(ex(['= الفعلية','= actual']),mc.act,1)}
+   </tbody></table></div>
+   <p style="margin-top:10px"><b>${ex(['المعتمد في النتائج','Used in the results'])}:</b> ${f0(mc.val)} ₺${pct(mc.val)}
+   ${mc.act!=null&&mc.est?` · ${ex(['الفرق بين الفعلية والوصفات (هدر ومشروبات غير مسجلة)','Actual vs recipes (waste and unrecorded drinks)'])}: <span class="tag ${Math.abs(mc.act-mc.est)/mc.est<=.05?'g':'a'}">${((mc.act-mc.est)/mc.est*100).toFixed(1)}%</span>`:''}
+   ${buy?`<br><small class="note">${ex(['فواتير المواد المسجّلة هنا (للتدفق النقدي فقط)','Material invoices entered here (cash flow only)'])}: ${f0(buy)} ₺</small>`:''}</p>`}}};
 
 window.FIN.whenReady(boot);
 }
