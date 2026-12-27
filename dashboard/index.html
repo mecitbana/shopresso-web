@@ -302,11 +302,13 @@ V.results=el=>{const all=monthsAll();if(!all.length){el.innerHTML=`<h1>${t('tabs
  const title=lang==='ar'?`صافي الربح ${fm(A.net)} ₺ — هامش ${A.pct.toFixed(1)}%`:`Net profit ${fm(A.net)} ₺ — ${A.pct.toFixed(1)}% margin`;
  el.innerHTML=`<div class="row"><div><h1>${esc(title)}</h1><p class="sub">${mLab(S.from)} – ${mLab(S.to)} · ${t('clickCell')}</p></div><span class="sp"></span>
  <label>${t('from')}<select id="rf">${opt(S.from)}</select></label><label>${t('to')}<select id="rt">${opt(S.to)}</select></label></div>
- <div class="kp kp4">${(()=>{const AR=lang==='ar',pc=(v)=>A.nsales?` <small class="note">${(v/A.nsales*100).toFixed(1)}%</small>`:'';
-   const card=(lab,v,pv,hint,hi,np)=>`<div class="k${hi?' hi':''}"><span>${lab}</span><b class="${v<0?'dn':''}">${fm(v)}</b>${np?'':pc(v)}${ch(v,pv)}<br><small class="note">${hint}</small></div>`;
+ <div class="kp kp4" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">${(()=>{const AR=lang==='ar',pc=(v)=>A.nsales?` <small class="note">${(v/A.nsales*100).toFixed(1)}%</small>`:'';
+   const mg=v=>A.nsales?`<div style="font-size:13px;font-weight:700;margin-top:2px">${AR?'الهامش':'Margin'} ${(v/A.nsales*100).toFixed(1)}%</div>`:'';
+   const card=(lab,v,pv,hint,hi,np)=>`<div class="k${hi?' hi':''}"><span>${lab}</span><b class="${v<0?'dn':''}">${fm(v)}</b>${np?'':mg(v)}${ch(v,pv)}<br><small class="note">${hint}</small></div>`;
    return card(AR?'المبيعات الصافية':'Net sales',A.nsales,P.nsales,AR?'بدون KDV':'without KDV',0,1)
     +card(AR?'مجمل الربح':'Gross profit',A.gross,P.gross,AR?'بعد تكلفة المواد':'after materials')
-    +card(AR?'الربح التشغيلي':'Operating profit',A.op,P.op,AR?'بعد الموظفين والمصاريف والإهلاك':'after staff, expenses, depreciation')
+    +card('EBITDA',A.ebitda,P.ebitda,AR?'الربح التشغيلي قبل الإهلاك — أداء التشغيل':'operating profit before depreciation')
+    +card(AR?'الربح التشغيلي':'Operating profit',A.op,P.op,AR?'بعد الإهلاك والإطفاء':'after depreciation & amortization')
     +card(AR?'صافي الربح':'Net profit',A.net,P.net,(AR?'متوسط شهري ':'monthly avg ')+fm(A.net/n),1)})()}</div>
  <div class="card" id="rd"></div><div class="card" id="fc"></div>
  <div class="card"><div class="row"><h2>${t('chart')}</h2><span class="sp"></span><div class="lgd"><span><i style="background:var(--sky)"></i>${lang==='ar'?'المبيعات الصافية':'Net sales'}</span><span><i style="background:var(--teal)"></i>${t('net')}</span></div></div><div class="fig" id="fg"><svg id="sv"></svg></div></div>
@@ -322,15 +324,16 @@ V.results=el=>{const all=monthsAll();if(!all.length){el.innerHTML=`<h1>${t('tabs
  const used=new Set();AG.forEach(a=>Object.keys(a.cat).forEach(c=>used.add(c)));
  const lineRow=c=>`<tr><td style="padding-inline-start:18px">${esc(cn(c))}${c==='sales'&&ms.some(isSim)?` <span class="tag g">${sx('auto')}</span>`:''}</td>${ms.map((m,i)=>c==='sales'&&isSim(m)?`<td class="n" title="Simpra · ${AG[i].simpra.checks} ${sx('checks')}">${f0(AG[i].cat[c])}${AG[i].simpra.lastDay&&AG[i].simpra.lastDay<monthEnd(m)?`<br><small class="note">${sx('partial').replace('{d}',sdLab(AG[i].simpra.lastDay))}</small>`:''}</td>`:`<td class="n c" data-m="${m}" data-c="${c}">${AG[i].cat[c]?f0(AG[i].cat[c]):'·'}</td>`).join('')}<td class="n">${f0(A.cat[c]||0)}</td></tr>`;
  const grp=(lab,fn,sign='−')=>`<tr class="g"><td>${sign} ${esc(lab)}</td>${AG.map(a=>`<td class="n">${f0(fn(a))}</td>`).join('')}<td class="n">${f0(fn(A))}</td></tr>`;
+ const mrow=(fn)=>`<tr><td style="padding-inline-start:18px" class="note">${L2('الهامش من المبيعات الصافية','Margin of net sales')}</td>${AG.map(a=>`<td class="n note">${a.nsales?(fn(a)/a.nsales*100).toFixed(1)+'%':'—'}</td>`).join('')}<td class="n note">${A.nsales?(fn(A)/A.nsales*100).toFixed(1)+'%':'—'}</td></tr>`;
  const tot=(lab,fn,hi)=>`<tr class="t"${hi?' style="background:var(--soft,#eef6f7);font-size:1.05em"':''}><td>= ${esc(lab)}</td>${AG.map(a=>`<td class="n"><b class="${fn(a)<0?'dn':''}">${f0(fn(a))}</b></td>`).join('')}<td class="n"><b class="${fn(A)<0?'dn':''}">${f0(fn(A))}</b></td></tr>`;
  const sect=k=>{const[,cs,ar,en]=SEC.find(x=>x[0]===k);const list=cs.filter(c=>CAT[c]&&(used.has(c)||CAT[c].rec)&&!(k==='mat'&&c==='cogs'&&AG.some(a=>a.cat.mat)&&!AG.some(a=>a.cat.cogs)));return grp(AR?ar:en,a=>a['s_'+k])+list.map(lineRow).join('')};
  h+=grp(L2('المبيعات (مع KDV)','Sales (incl. KDV)'),a=>a.sales,'')+lineRow('sales')
   +`<tr><td style="padding-inline-start:18px">− ${L2('KDV المحصّلة على المبيعات','KDV collected on sales')} (${Math.round(VATR()*100)}%)</td>${AG.map(a=>`<td class="n">${f0(a.vatOut)}</td>`).join('')}<td class="n">${f0(A.vatOut)}</td></tr>`
   +tot(L2('المبيعات الصافية','Net sales'),a=>a.nsales)
-  +sect('mat')+tot(L2('مجمل الربح','Gross profit'),a=>a.gross)
-  +sect('staff')+sect('opx')+tot(L2('الربح التشغيلي قبل الإهلاك (EBITDA)','Operating profit before depreciation (EBITDA)'),a=>a.ebitda)
-  +sect('dep')+tot(L2('الربح التشغيلي','Operating profit'),a=>a.op)
-  +sect('nonop')+tot(L2('الربح قبل ضريبة الشركات','Profit before corporate tax'),a=>a.pbt)
+  +sect('mat')+tot(L2('مجمل الربح','Gross profit'),a=>a.gross)+mrow(a=>a.gross)
+  +sect('staff')+sect('opx')+tot(L2('الربح التشغيلي قبل الإهلاك (EBITDA)','Operating profit before depreciation (EBITDA)'),a=>a.ebitda)+mrow(a=>a.ebitda)
+  +sect('dep')+tot(L2('الربح التشغيلي','Operating profit'),a=>a.op)+mrow(a=>a.op)
+  +sect('nonop')+tot(L2('الربح قبل ضريبة الشركات','Profit before corporate tax'),a=>a.pbt)+mrow(a=>a.pbt)
   +sect('ctax')+tot(t('net'),a=>a.net,1)
   +((A.cat.writeoff||A.cat.asset_wo)?row(L2('صافي الربح بدون البنود الاستثنائية (للمقارنة بين الأشهر)','Net profit before one-offs (to compare months)'),a=>a.netx,'t'):'')
   +row(L2('هامش صافي الربح % (من المبيعات الصافية)','Net margin % (of net sales)'),a=>a.pct,'',v=>v.toFixed(1)+'%');
