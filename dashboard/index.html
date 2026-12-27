@@ -302,10 +302,11 @@ V.results=el=>{const all=monthsAll();if(!all.length){el.innerHTML=`<h1>${t('tabs
  const title=lang==='ar'?`صافي الربح ${fm(A.net)} ₺ — هامش ${A.pct.toFixed(1)}%`:`Net profit ${fm(A.net)} ₺ — ${A.pct.toFixed(1)}% margin`;
  el.innerHTML=`<div class="row"><div><h1>${esc(title)}</h1><p class="sub">${mLab(S.from)} – ${mLab(S.to)} · ${t('clickCell')}</p></div><span class="sp"></span>
  <label>${t('from')}<select id="rf">${opt(S.from)}</select></label><label>${t('to')}<select id="rt">${opt(S.to)}</select></label></div>
- <div class="kp kp4" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">${(()=>{const AR=lang==='ar',pc=(v)=>A.nsales?` <small class="note">${(v/A.nsales*100).toFixed(1)}%</small>`:'';
+ <div class="kp kp4" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">${(()=>{const AR=lang==='ar',pc=(v)=>A.nsales?` <small class="note">${(v/A.nsales*100).toFixed(1)}%</small>`:'';
    const mg=v=>A.nsales?`<div style="font-size:13px;font-weight:700;margin-top:2px">${AR?'الهامش':'Margin'} ${(v/A.nsales*100).toFixed(1)}%</div>`:'';
    const card=(lab,v,pv,hint,hi,np)=>`<div class="k${hi?' hi':''}"><span>${lab}</span><b class="${v<0?'dn':''}">${fm(v)}</b>${np?'':mg(v)}${ch(v,pv)}<br><small class="note">${hint}</small></div>`;
-   return card(AR?'المبيعات الصافية':'Net sales',A.nsales,P.nsales,AR?'بدون KDV':'without KDV',0,1)
+   return card(AR?'المبيعات الإجمالية':'Gross sales',A.sales,P.sales,AR?`مع KDV — كما في Simpra (KDV ${f0(A.vatOut)})`:`incl. KDV — as in Simpra (KDV ${f0(A.vatOut)})`,0,1)
+    +card(AR?'المبيعات الصافية':'Net sales',A.nsales,P.nsales,AR?'بدون KDV — أساس الهوامش':'without KDV — base of the margins',0,1)
     +card(AR?'مجمل الربح':'Gross profit',A.gross,P.gross,AR?'بعد تكلفة المواد':'after materials')
     +card('EBITDA',A.ebitda,P.ebitda,AR?'الربح التشغيلي قبل الإهلاك — أداء التشغيل':'operating profit before depreciation')
     +card(AR?'الربح التشغيلي':'Operating profit',A.op,P.op,AR?'بعد الإهلاك والإطفاء':'after depreciation & amortization')
