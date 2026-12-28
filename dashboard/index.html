@@ -860,13 +860,13 @@ function readCard(ms,AG){const el=$('#rd');if(!el)return;const AR=lang==='ar',L2
  el.innerHTML=`<h2>${L2('قراءة النتائج','Reading the results')} — ${mLab(m)}</h2>${range}${r.out.map(x=>`<p>${esc(x)}</p>`).join('')}${r.warn.length?`<div style="margin-top:8px">${r.warn.map(x=>`<p class="note">⚠️ ${esc(x)}</p>`).join('')}</div>`:''}`}
 /* ---------- forecast: the current month to its end, and the next two ---------- */
 function forecastMonth(m,base){const AR=lang==='ar';const last=base[base.length-1],A=base.map(agg),la=A[A.length-1];const v=1+VATR();
- const avgS=A.reduce((s,a)=>s+a.sales,0)/A.length;let sales,how;
+ const avgS=A.reduce((s,a)=>s+a.sales,0)/A.length;let sales,how,sDone=null,sRest=null,nRest=0;
  if(isPartial(m)&&S.days&&S.daysToday){const today=S.daysToday,wd=x=>new Date(x+'T12:00:00Z').getUTCDay();const past=Object.entries(S.days).filter(([d])=>d<today);
    const byW={};past.forEach(([d,v])=>{(byW[wd(d)]=byW[wd(d)]||[]).push(v)});const all=past.map(x=>x[1]),avgAll=all.length?all.reduce((a,b)=>a+b,0)/all.length:0;
    const exp=d=>{const l=byW[wd(d)];return l&&l.length?l.reduce((a,b)=>a+b,0)/l.length:avgAll};
    let done=0;for(const [d,v] of past)if(d.slice(0,7)===m)done+=v;let rest=0;
-   for(let d=today;d<=monthEnd(m);d=new Date(new Date(d+'T12:00:00Z').getTime()+864e5).toISOString().slice(0,10))rest+=d===today?Math.max(exp(d),S.days[today]||0):exp(d);
-   sales=done+rest;
+   for(let d=today;d<=monthEnd(m);d=new Date(new Date(d+'T12:00:00Z').getTime()+864e5).toISOString().slice(0,10)){rest+=d===today?Math.max(exp(d),S.days[today]||0):exp(d);nRest++}
+   sales=done+rest;sDone=done/v;sRest=rest/v;
    how=AR?`المبيعات الفعلية حتى أمس + متوسط كل يوم من أيام الأسبوع (آخر 8 أسابيع) للأيام الباقية`:`actual sales to yesterday + each weekday's average (last 8 weeks) for the days left`}
  else if(isPartial(m)){const a=agg(m);sales=a.sales/daysDone(m)*daysIn(m);how=AR?`معدل ${daysDone(m)} يوماً`:`${daysDone(m)}-day run rate`}
  else{const prevY=addM(m,-12),pb=base.map(x=>addM(x,-12)),all=monthsAll();let f=1;if(all.includes(prevY)&&pb.every(x=>all.includes(x))&&pb[0]>=addM(all[0],6)){const py=agg(prevY).sales,pa=pb.reduce((s,x)=>s+agg(x).sales,0)/pb.length;if(py>0&&pa>0)f=py/pa}
@@ -879,9 +879,12 @@ function forecastMonth(m,base){const AR=lang==='ar';const last=base[base.length-
  const avg3=c=>A.reduce((s,a)=>s+(a.cat[c]||0),0)/A.length;
  /* not entered yet this month: monthly bills at last month's figure, irregular expenses (misc, gas, filter…) at their 3-month average */
  const val=c=>cur?(cur.cat[c]||(CAT[c]&&CAT[c].rec?(la.cat[c]||0):avg3(c))):(la.cat[c]||0);
- const SC=k=>SEC.find(x=>x[0]===k)[1];const staff=SC('staff').reduce((s,c)=>s+val(c),0),opx=SC('opx').filter(c=>c!=='small_eq').reduce((s,c)=>s+val(c),0);
+ const SC=k=>SEC.find(x=>x[0]===k)[1],stC=SC('staff'),oxC=SC('opx').filter(c=>c!=='small_eq');const staff=stC.reduce((s,c)=>s+val(c),0),opx=oxC.reduce((s,c)=>s+val(c),0);
+ /* for the current month: what is actual and what is estimated, line by line, so it can be checked */
+ let det=null;if(cur){const est=[...stC,...oxC].filter(c=>!cur.cat[c]&&val(c)>0).map(c=>({c,amt:val(c),rec:!!(CAT[c]&&CAT[c].rec),sec:stC.includes(c)?'staff':'opx'}));
+  const ent=cs=>cs.reduce((s,c)=>s+(cur.cat[c]||0),0);det={sDone,sRest,nRest,matOwn:!!(cur.nsales&&cur.s_mat),matP,stE:ent(stC),oxE:ent(oxC),est,foodQ:!cur.cat.food&&!!cur.cat.salaries&&est.some(e=>e.c==='food')}}
  const t=hasAssets()?assetTotals(m):null,dep=t?t.dep+t.amo:(la.cat.depreciation||0)+(la.cat.amortization||0),fin=val('interest');
- const mat=ns*matP,net=ns-mat-staff-opx-dep-fin;return{m,ns,mat,staff,opx,dep,net,pct:ns?net/ns*100:0,how}}
+ const mat=ns*matP,net=ns-mat-staff-opx-dep-fin;return{m,ns,mat,staff,opx,dep,net,pct:ns?net/ns*100:0,how,det}}
 function forecastCard(){const el=$('#fc');if(!el)return;const AR=lang==='ar',L2=(x,y)=>AR?x:y;const cm=curM();const done=monthsAll().filter(m=>m<cm&&agg(m).sales>0);if(done.length<2){el.hidden=true;return}
  const base=done.slice(-3);const list=[...(monthsAll().includes(cm)?[cm]:[]),addM(cm,1),addM(cm,2)].map(m=>forecastMonth(m,base));
  const th=x=>`<th class="n">${x}</th>`;
@@ -889,7 +892,20 @@ function forecastCard(){const el=$('#fc');if(!el)return;const AR=lang==='ar',L2=
  <div class="scroll"><table><thead><tr><th></th>${list.map(f=>th(mLab(f.m)+(isPartial(f.m)?L2(' (حتى نهايته)',' (to month end)'):''))).join('')}</tr></thead><tbody>
  ${[[L2('المبيعات الصافية','Net sales'),'ns'],[L2('− المواد','− Materials'),'mat'],[L2('− الموظفون','− Staff'),'staff'],[L2('− المصاريف التشغيلية','− Operating expenses'),'opx'],[L2('− الإهلاك والإطفاء','− Depreciation & amortization'),'dep']].map(([l,k])=>`<tr><td>${l}</td>${list.map(f=>`<td class="n">${f0(f[k])}</td>`).join('')}</tr>`).join('')}
  <tr class="t"><td>= ${L2('صافي الربح المتوقع','Expected net profit')}</td>${list.map(f=>`<td class="n"><b class="${f.net<0?'dn':''}">${f0(f.net)}</b><br><small class="note">${f.pct.toFixed(1)}%</small></td>`).join('')}</tr>
- <tr><td class="note">${L2('أساس المبيعات','Sales basis')}</td>${list.map(f=>`<td class="n note" style="white-space:normal">${esc(f.how)}</td>`).join('')}</tr></tbody></table></div>`}
+ <tr><td class="note">${L2('أساس المبيعات','Sales basis')}</td>${list.map(f=>`<td class="n note" style="white-space:normal">${esc(f.how)}</td>`).join('')}</tr></tbody></table></div>${fcDetail(list[0])}`}
+function fcDetail(f){if(!f||!f.det)return'';const AR=lang==='ar',L2=(x,y)=>AR?x:y,d=f.det;const nm=c=>CAT[c]?(AR?CAT[c].ar:CAT[c].en):c;
+ const sE=d.est.filter(e=>e.sec==='staff').reduce((s,e)=>s+e.amt,0),oE=d.est.filter(e=>e.sec==='opx').reduce((s,e)=>s+e.amt,0);
+ const row=(l,a,e,n)=>`<tr><td>${l}</td><td class="n">${a==null?'—':f0(a)}</td><td class="n">${e==null?'—':f0(e)}</td><td class="note" style="white-space:normal">${n||''}</td></tr>`;
+ return`<h3 style="margin-top:18px">${L2(`تفصيل ${mLab(f.m)}: الفعلي والتقدير`,`${mLab(f.m)} breakdown: actual vs estimated`)}</h3><p class="sub">${L2('«الفعلي» مسجّل ومؤكَّد. «التقدير» هو ما أضافه البرنامج لأنه لم يحدث أو لم يُسجَّل بعد — راجعه، وإذا سجّلت البند الحقيقي يحلّ محل التقدير تلقائياً.','“Actual” is entered and confirmed. “Estimated” is what the program added because it has not happened or been entered yet — check it; entering the real line replaces the estimate automatically.')}</p>
+ <div class="scroll"><table><thead><tr><th></th><th class="n">${L2('الفعلي','Actual')}</th><th class="n">${L2('التقدير','Estimated')}</th><th>${L2('كيف','How')}</th></tr></thead><tbody>
+ ${d.sDone!=null?row(L2('المبيعات الصافية','Net sales'),d.sDone,d.sRest,L2(`الفعلي حتى أمس؛ التقدير لـ${d.nRest} أيام باقية (اليوم ضمنها) بمتوسط نفس يوم الأسبوع في آخر 8 أسابيع`,`actual to yesterday; estimate for ${d.nRest} days left (incl. today) at the same weekday's 8-week average`)):row(L2('المبيعات الصافية','Net sales'),null,f.ns,esc(f.how))}
+ ${row(L2('المواد','Materials'),null,f.mat,L2(`${(d.matP*100).toFixed(1)}% من المبيعات الصافية — ${d.matOwn?'نسبة هذا الشهر':'متوسط آخر 3 أشهر'}`,`${(d.matP*100).toFixed(1)}% of net sales — ${d.matOwn?"this month's ratio":'3-month average'}`))}
+ ${row(L2('الموظفون','Staff'),d.stE,sE,sE?L2('البنود أدناه','items below'):'')}
+ ${row(L2('المصاريف التشغيلية','Operating expenses'),d.oxE,oE,oE?L2('البنود أدناه','items below'):'')}
+ ${row(L2('الإهلاك والإطفاء','Depreciation & amortization'),f.dep,null,L2('من سجل الأصول','from the asset register'))}
+ </tbody></table></div>
+ ${d.est.length?`<p class="sub" style="margin-top:10px"><b>${L2('بنود مقدَّرة (لم تُسجَّل بعد هذا الشهر):','Estimated lines (not entered yet this month):')}</b></p><div class="scroll"><table><tbody>${d.est.map(e=>`<tr><td>${esc(nm(e.c))}</td><td class="n">${f0(e.amt)}</td><td class="note">${e.rec?L2('فاتورة شهرية — بقيمة آخر شهر','monthly bill — last month\'s figure'):L2('مصروف متغير — متوسط آخر 3 أشهر','irregular expense — 3-month average')}</td></tr>`).join('')}</tbody></table></div>`:''}
+ ${d.foodQ?`<p class="sub">⚠️ ${L2('بدل الطعام غير مسجّل هذا الشهر فأُضيف تقديراً. إذا كان داخلاً في مبلغ الرواتب المسجّل فهو محسوب مرتين — افصله عن الرواتب وسجّله كبند مستقل.','Food allowance is not entered this month, so it was added as an estimate. If it is already inside the salaries entered, it is counted twice — split it out and enter it as its own line.')}</p>`:''}`}
 
 /* ---------- ASSETS ---------- */
 V.assets=el=>{const AR=lang==='ar',L2=(a,b)=>AR?a:b;const now=new Date(Date.now()+3*36e5).toISOString().slice(0,7);
