@@ -143,7 +143,7 @@ async function start(){if(!tok){if(!$i('login'))loginUI();return}
 {
 /* ---------- categories: [key, group, ar, en, recurring] ---------- */
 const CATS=[
-['sales','sales','المبيعات','Sales',1],
+['sales','sales','المبيعات','Sales',1],['sales_x','sales','مبيعات من خارج Simpra (فعاليات، طلبيات، جملة…) مع KDV','Sales outside Simpra (events, orders, wholesale…) incl. KDV',0],
 ['cogs','cogsw','المشتريات (فواتير المواد)','Purchases (material invoices)',1],['mat','cogsw','تكلفة المواد المستهلكة','Cost of materials used',0],['salaries','cogsw','الرواتب والأجور','Salaries & wages',1],['food','cogsw','بدل الطعام','Food allowances',1],['bonus','cogsw','مكافآت (prim)','Bonuses (prim)',0],
 ['rent','opex','إيجار المحل','Shop rent',1],['electricity','opex','الكهرباء','Electricity',1],['water','opex','المياه','Water',1],['gas','opex','الغاز','Gas',0],['internet','opex','الإنترنت','Internet',1],['pos','opex','رسوم POS','POS fees',1],['aidat','opex','عائدات المبنى (aidat)','Building fee (aidat)',1],['accounting','opex','المحاسب','Accountant',1],['hygiene','opex','مواد النظافة','Hygiene products',1],['car','opex','السيارة (kasko)','Car (kasko)',1],['maintenance','opex','الصيانة','Maintenance',0],['filter','opex','فلتر المياه','Water filter',0],['ice','opex','الثلج','Ice',0],['events','opex','فعاليات ومعارض','Events & fairs',0],['other_exp','opex','مصاريف متنوعة','Miscellaneous expenses',0],['depreciation','opex','الإهلاك (غير نقدي)','Depreciation (non-cash)',1],['amortization','opex','الإطفاء (غير نقدي)','Amortization (non-cash)',0],['small_eq','opex','تجهيزات صغيرة (تحت حد الرسملة)','Small equipment (below the threshold)',0],
 ['kdv','taxes','ضريبة القيمة المضافة KDV','VAT (KDV)',0],['withholding','taxes','الاستقطاع (Stopaj/Muhtasar)','Withholding (Stopaj/Muhtasar)',1],['sgk','taxes','تأمينات الموظفين SGK','Staff insurance (SGK)',1],['stamp','taxes','ضريبة الدمغة','Stamp duty',1],['corp_temp','taxes','ضريبة الشركات المؤقتة','Corporate tax (provisional)',0],['corp_tax','taxes','ضريبة الشركات','Corporate tax',0],['municipal','taxes','رسوم البلدية','Municipal fees',0],['penalty','taxes','غرامات','Penalties',0],
@@ -256,7 +256,7 @@ function agg(m){const r={cat:{}};for(const l of (S.months[m]?.lines||[]))r.cat[l
  if(!r.cat.mat){const mc=matCostOf(m);if(mc){r.cat.purch=r.cat.cogs||0;delete r.cat.cogs;r.cat.mat=mc.val;r.matSrc=mc.src}}
  const g=k=>Object.entries(r.cat).filter(([c])=>CAT[c]?.g===k).reduce((a,[,v])=>a+v,0);
  if(isSim(m)){r.cat.sales=S.sim[m].revenue;r.simpra=S.sim[m]}
- r.sales=r.cat.sales||0;GROUPS.forEach(([k])=>r[k]=g(k));
+ r.sales=(r.cat.sales||0)+(r.cat.sales_x||0);GROUPS.forEach(([k])=>r[k]=g(k));
  const sec=k=>SEC.find(x=>x[0]===k)[1].reduce((a,c)=>a+(r.cat[c]||0),0);SEC.forEach(([k])=>r['s_'+k]=sec(k));
  r.vatOut=r.sales-r.sales/(1+VATR());r.nsales=r.sales-r.vatOut;r.gross=r.nsales-r.s_mat;r.ebitda=r.gross-r.s_staff-r.s_opx;r.op=r.ebitda-r.s_dep;r.pbt=r.op-r.s_nonop;r.net=r.pbt-r.s_ctax;
  r.netx=r.net+(r.cat.writeoff||0)+(r.cat.asset_wo||0);r.cashp=r.netx+(r.cat.depreciation||0)+(r.cat.amortization||0);r.texp=SEC.reduce((a,[k])=>a+r['s_'+k],0);r.draws=DRAWC.reduce((a,c)=>a+(r.cat[c]||0),0);r.after=r.net-r.draws;r.pct=r.nsales?r.net/r.nsales*100:0;return r}
@@ -328,7 +328,7 @@ V.results=el=>{const all=monthsAll();if(!all.length){el.innerHTML=`<h1>${t('tabs
  const mrow=(fn)=>`<tr><td style="padding-inline-start:18px" class="note">${L2('الهامش من المبيعات الصافية','Margin of net sales')}</td>${AG.map(a=>`<td class="n note">${a.nsales?(fn(a)/a.nsales*100).toFixed(1)+'%':'—'}</td>`).join('')}<td class="n note">${A.nsales?(fn(A)/A.nsales*100).toFixed(1)+'%':'—'}</td></tr>`;
  const tot=(lab,fn,hi)=>`<tr class="t"${hi?' style="background:var(--soft,#eef6f7);font-size:1.05em"':''}><td>= ${esc(lab)}</td>${AG.map(a=>`<td class="n"><b class="${fn(a)<0?'dn':''}">${f0(fn(a))}</b></td>`).join('')}<td class="n"><b class="${fn(A)<0?'dn':''}">${f0(fn(A))}</b></td></tr>`;
  const sect=k=>{const[,cs,ar,en]=SEC.find(x=>x[0]===k);const list=cs.filter(c=>CAT[c]&&(used.has(c)||CAT[c].rec)&&!(k==='mat'&&c==='cogs'&&AG.some(a=>a.cat.mat)&&!AG.some(a=>a.cat.cogs)));return grp(AR?ar:en,a=>a['s_'+k])+list.map(lineRow).join('')};
- h+=grp(L2('المبيعات (مع KDV)','Sales (incl. KDV)'),a=>a.sales,'')+lineRow('sales')
+ h+=grp(L2('المبيعات (مع KDV)','Sales (incl. KDV)'),a=>a.sales,'')+lineRow('sales')+lineRow('sales_x')
   +`<tr><td style="padding-inline-start:18px">− ${L2('KDV المحصّلة على المبيعات','KDV collected on sales')} (${Math.round(VATR()*100)}%)</td>${AG.map(a=>`<td class="n">${f0(a.vatOut)}</td>`).join('')}<td class="n">${f0(A.vatOut)}</td></tr>`
   +tot(L2('المبيعات الصافية','Net sales'),a=>a.nsales)
   +sect('mat')+tot(L2('مجمل الربح','Gross profit'),a=>a.gross)+mrow(a=>a.gross)
@@ -415,7 +415,7 @@ V.invoices=el=>{if(!S.inv)S.inv=emptyInv();const I=S.inv;const L=lang==='ar';
   if(!add.length)return toast(L?'أدخل مبلغاً واحداً على الأقل':'Enter at least one amount');
   write('ledger/'+mm,{m:mm,lines:[...(S.months[mm]?.lines||[]),...add]}).then(()=>{S.inv=emptyInv();S.invAI=false;S.em=mm;render()})}};
 async function readInv(files){if(!files.length)return;if(!sample)return toast(t('noAI'));$('#ist').textContent=t('reading');
- const keys=CATS.filter(c=>!['sales','depreciation','writeoff'].includes(c[0])).map(c=>c[0]+' = '+c[3]).join('; ');
+ const keys=CATS.filter(c=>!['sales','sales_x','depreciation','writeoff'].includes(c[0])).map(c=>c[0]+' = '+c[3]).join('; ');
  const prompt=`You read Turkish café supplier invoices / receipts (e-fatura, e-arşiv, fiş). Return ONLY JSON: {"kind":"purchase"|"expense","vendor":string,"date":"YYYY-MM-DD","invoice_no":string,"total":number,"vat":number,"lines":[{"desc":string,"amount":number,"cat":string}]}. Amounts in TL as plain numbers, VAT included (KDV dahil). Group items into a few meaningful lines; line amounts must add up to the total. cat must be one of: ${keys}. Ingredients, coffee, milk, desserts for resale, cups and packaging = cogs (kind purchase). Cleaning = hygiene. Utilities, rent, services = their categories (kind expense). If unreadable, return {"error":"why"}.`;
  try{const r=await sample(prompt,{images:files,modelTier:'default'});const tx=r.text||'';const j=JSON.parse(tx.slice(tx.indexOf('{'),tx.lastIndexOf('}')+1));if(j.error)throw new Error(j.error);
   S.inv={kind:j.kind==='expense'?'expense':'purchase',vendor:String(j.vendor||''),date:String(j.date||'').slice(0,10),no:String(j.invoice_no||''),total:num(j.total)||'',vat:num(j.vat)||'',pay:'bank',lines:(j.lines||[]).map(l=>({desc:String(l.desc||''),amt:num(l.amount),cat:CAT[l.cat]?l.cat:'other_exp'}))};
@@ -678,7 +678,7 @@ V.sim=el=>{const L=lang==='ar';const dY=s=>s?dLab(s)+' '+s.slice(0,4):'';const c
  upd()};
 /* ---------- CHECKS ---------- */
 V.checks=el=>{const all=monthsAll();const fx=[];setTimeout(()=>simCheck(el),0);
- CATS.filter(c=>c[4]&&c[0]!=='sales').forEach(([c])=>{const vals=all.map(m=>agg(m).cat[c]||0);const nz=vals.filter(v=>v>0).sort((a,b)=>a-b);if(nz.length<all.length*0.6)return;const med=nz[Math.floor(nz.length/2)];
+ CATS.filter(c=>c[4]&&c[0]!=='sales'&&c[0]!=='sales_x').forEach(([c])=>{const vals=all.map(m=>agg(m).cat[c]||0);const nz=vals.filter(v=>v>0).sort((a,b)=>a-b);if(nz.length<all.length*0.6)return;const med=nz[Math.floor(nz.length/2)];
   all.forEach((m,i)=>{if(m<all[Math.max(0,all.length-12)])return;const v=vals[i];if(!v)fx.push([m,c,'r',t('missing'),0]);else if(v>med*2.5)fx.push([m,c,'a',t('high'),v,med]);else if(v<med*.3)fx.push([m,c,'a',t('low'),v,med])})});
  el.innerHTML=`<h1>${t('chkT')}</h1><p class="sub">${t('chkS')}</p><div class="card"><ul class="iss">${ISSUES.map(([s,ar,en])=>`<li><span class="tag ${s==='fixed'?'g':'a'}">${s==='fixed'?t('fixed'):t('review')}</span> ${esc(lang==='ar'?ar:en)}</li>`).join('')}</ul></div>
  <div class="card"><h2>${t('auto')}</h2><p class="sub">${t('autoS')}</p>${fx.length?`<table class="stack"><thead><tr><th>${t('month')}</th><th>${t('cat')}</th><th></th><th class="n">${t('amt')}</th><th></th></tr></thead><tbody>${fx.sort((a,b)=>b[0].localeCompare(a[0])).map(f=>`<tr><td>${mLab(f[0])}</td><td>${esc(cn(f[1]))}</td><td><span class="tag ${f[2]}">${esc(f[3])}</span></td><td class="n">${f[4]?f0(f[4]):'—'}${f[5]?` <span class="note">(~${f0(f[5])})</span>`:''}</td><td><button class="btn s" data-m="${f[0]}" data-c="${f[1]}">${t('fix')}</button></td></tr>`).join('')}</tbody></table>`:`<p>${t('okAll')}</p>`}</div>`;
@@ -837,7 +837,7 @@ const SECN=()=>({nsales:lang==='ar'?'المبيعات الصافية':'net sales
 /* effect of each part on net profit between two months (positive = helped) */
 const oneOff=a=>(a.cat&&((a.cat.writeoff||0)+(a.cat.asset_wo||0)))||0;
 function drivers(a,b){const N=SECN();return Object.keys(N).map(k=>({k,lab:N[k],eff:k==='nsales'?(a.nsales-b.nsales):k==='s_nonop'?-((a[k]-oneOff(a))-(b[k]-(b.oneOff||oneOff(b)))):-(a[k]-b[k])})).filter(x=>Math.abs(x.eff)>=1).sort((x,y)=>Math.abs(y.eff)-Math.abs(x.eff))}
-function topCats(a,b,n=3){const keys=new Set([...Object.keys(a.cat),...Object.keys(b.cat)]);return [...keys].filter(c=>CAT[c]&&!['sales','cogs','purch','kdv',...DRAWC].includes(c)).map(c=>({c,d:(a.cat[c]||0)-(b.cat[c]||0)})).filter(x=>Math.abs(x.d)>=1000).sort((x,y)=>Math.abs(y.d)-Math.abs(x.d)).slice(0,n)}
+function topCats(a,b,n=3){const keys=new Set([...Object.keys(a.cat),...Object.keys(b.cat)]);return [...keys].filter(c=>CAT[c]&&!['sales','sales_x','cogs','purch','kdv',...DRAWC].includes(c)).map(c=>({c,d:(a.cat[c]||0)-(b.cat[c]||0)})).filter(x=>Math.abs(x.d)>=1000).sort((x,y)=>Math.abs(y.d)-Math.abs(x.d)).slice(0,n)}
 function readMonth(m,pm){const AR=lang==='ar',L2=(x,y)=>AR?x:y,a=agg(m),b=pm&&monthsAll().includes(pm)?agg(pm):null,out=[],warn=[];
  if(isPartial(m))out.push(L2(`الشهر لم يكتمل: الأرقام حتى يوم ${daysDone(m)} من ${daysIn(m)}، بينما الإيجار والرواتب والإهلاك مسجّلة لشهر كامل. انظر «التوقع» أدناه.`,`The month is not over: figures to day ${daysDone(m)} of ${daysIn(m)}, while rent, salaries and depreciation are for the whole month. See the forecast below.`));
  if(b&&!isPartial(m)){const ds=pct(a.nsales,b.nsales);let why='';const sa=S.sim&&S.sim[m],sb=S.sim&&S.sim[pm];
@@ -866,9 +866,9 @@ function forecastMonth(m,base){const AR=lang==='ar';const last=base[base.length-
    const exp=d=>{const l=byW[wd(d)];return l&&l.length?l.reduce((a,b)=>a+b,0)/l.length:avgAll};
    let done=0;for(const [d,v] of past)if(d.slice(0,7)===m)done+=v;let rest=0;
    for(let d=today;d<=monthEnd(m);d=new Date(new Date(d+'T12:00:00Z').getTime()+864e5).toISOString().slice(0,10)){rest+=d===today?Math.max(exp(d),S.days[today]||0):exp(d);nRest++}
-   sales=done+rest;sDone=done/v;sRest=rest/v;
+   const sx=agg(m).cat.sales_x||0;sales=done+rest+sx;sDone=(done+sx)/v;sRest=rest/v;
    how=AR?`المبيعات الفعلية حتى أمس + متوسط كل يوم من أيام الأسبوع (آخر 8 أسابيع) للأيام الباقية`:`actual sales to yesterday + each weekday's average (last 8 weeks) for the days left`}
- else if(isPartial(m)){const a=agg(m);sales=a.sales/daysDone(m)*daysIn(m);how=AR?`معدل ${daysDone(m)} يوماً`:`${daysDone(m)}-day run rate`}
+ else if(isPartial(m)){const a=agg(m),sx=a.cat.sales_x||0;sales=(a.sales-sx)/daysDone(m)*daysIn(m)+sx;how=AR?`معدل ${daysDone(m)} يوماً`:`${daysDone(m)}-day run rate`}
  else{const prevY=addM(m,-12),pb=base.map(x=>addM(x,-12)),all=monthsAll();let f=1;if(all.includes(prevY)&&pb.every(x=>all.includes(x))&&pb[0]>=addM(all[0],6)){const py=agg(prevY).sales,pa=pb.reduce((s,x)=>s+agg(x).sales,0)/pb.length;if(py>0&&pa>0)f=py/pa}
   f=Math.max(.7,Math.min(1.3,f));sales=avgS*f;how=f!==1?(AR?`متوسط 3 أشهر × موسمية ${mLab(prevY)} (${f>=1?'+':''}${((f-1)*100).toFixed(0)}%)`:`3-month average × ${mLab(prevY)} seasonality (${f>=1?'+':''}${((f-1)*100).toFixed(0)}%)`):(AR?'متوسط آخر 3 أشهر':'last 3 months average')}
  const cur=isPartial(m)?agg(m):null;
