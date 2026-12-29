@@ -831,6 +831,8 @@ V.expenses=el=>{const now=new Date(Date.now()+3*36e5).toISOString().slice(0,7);i
 const curM=()=>new Date(Date.now()+3*36e5).toISOString().slice(0,7);
 const isPartial=m=>m===curM();
 const daysIn=m=>+monthEnd(m).slice(8,10);
+/* sales outside Simpra are entered day by day: project them to month end from the last day entered */
+const sxProj=m=>{const ls=(S.months[m]?.lines||[]).filter(l=>l.cat==='sales_x');const tot=ls.reduce((a,l)=>a+num(l.amt),0);if(!tot)return{tot:0,proj:0};const ds=ls.map(l=>/^\d{4}-\d{2}-\d{2}/.test(l.date||'')&&l.date.slice(0,7)===m?+l.date.slice(8,10):0).filter(Boolean);const last=ds.length?Math.max(...ds):daysDone(m);return{tot,proj:tot/last*daysIn(m)}};
 const daysDone=m=>{const ld=S.sim&&S.sim[m]&&S.sim[m].lastDay;const d=ld?+ld.slice(8,10):+new Date(Date.now()+3*36e5).toISOString().slice(8,10);return Math.max(1,Math.min(daysIn(m),d))};
 const pct=(a,b)=>b?(a-b)/Math.abs(b)*100:0;
 const SECN=()=>({nsales:lang==='ar'?'المبيعات الصافية':'net sales',s_mat:lang==='ar'?'تكلفة المواد':'materials',s_staff:lang==='ar'?'تكلفة الموظفين':'staff costs',s_opx:lang==='ar'?'المصاريف التشغيلية':'operating expenses',s_dep:lang==='ar'?'الإهلاك والإطفاء':'depreciation & amortization',s_nonop:lang==='ar'?'البنود غير التشغيلية':'non-operating items',s_ctax:lang==='ar'?'ضريبة الشركات':'corporate tax'});
@@ -866,9 +868,9 @@ function forecastMonth(m,base){const AR=lang==='ar';const last=base[base.length-
    const exp=d=>{const l=byW[wd(d)];return l&&l.length?l.reduce((a,b)=>a+b,0)/l.length:avgAll};
    let done=0;for(const [d,v] of past)if(d.slice(0,7)===m)done+=v;let rest=0;
    for(let d=today;d<=monthEnd(m);d=new Date(new Date(d+'T12:00:00Z').getTime()+864e5).toISOString().slice(0,10)){rest+=d===today?Math.max(exp(d),S.days[today]||0):exp(d);nRest++}
-   const sx=agg(m).cat.sales_x||0;sales=done+rest+sx;sDone=(done+sx)/v;sRest=rest/v;
+   const sx=sxProj(m);sales=done+rest+sx.proj;sDone=(done+sx.tot)/v;sRest=(rest+sx.proj-sx.tot)/v;
    how=AR?`المبيعات الفعلية حتى أمس + متوسط كل يوم من أيام الأسبوع (آخر 8 أسابيع) للأيام الباقية`:`actual sales to yesterday + each weekday's average (last 8 weeks) for the days left`}
- else if(isPartial(m)){const a=agg(m),sx=a.cat.sales_x||0;sales=(a.sales-sx)/daysDone(m)*daysIn(m)+sx;how=AR?`معدل ${daysDone(m)} يوماً`:`${daysDone(m)}-day run rate`}
+ else if(isPartial(m)){const a=agg(m),sx=sxProj(m);sales=(a.sales-sx.tot)/daysDone(m)*daysIn(m)+sx.proj;how=AR?`معدل ${daysDone(m)} يوماً`:`${daysDone(m)}-day run rate`}
  else{const prevY=addM(m,-12),pb=base.map(x=>addM(x,-12)),all=monthsAll();let f=1;if(all.includes(prevY)&&pb.every(x=>all.includes(x))&&pb[0]>=addM(all[0],6)){const py=agg(prevY).sales,pa=pb.reduce((s,x)=>s+agg(x).sales,0)/pb.length;if(py>0&&pa>0)f=py/pa}
   f=Math.max(.7,Math.min(1.3,f));sales=avgS*f;how=f!==1?(AR?`متوسط 3 أشهر × موسمية ${mLab(prevY)} (${f>=1?'+':''}${((f-1)*100).toFixed(0)}%)`:`3-month average × ${mLab(prevY)} seasonality (${f>=1?'+':''}${((f-1)*100).toFixed(0)}%)`):(AR?'متوسط آخر 3 أشهر':'last 3 months average')}
  const cur=isPartial(m)?agg(m):null;
