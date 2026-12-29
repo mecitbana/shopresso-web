@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0E1B1E">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Görev">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Shopresso Görev</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+@font-face{font-family:"DM Sans";src:url(../fonts/dmsans.woff) format("woff");font-weight:100 900;font-display:swap}
+@font-face{font-family:Lora;src:url(../fonts/lora.woff) format("woff");font-weight:400 700;font-display:swap}
+:root{--ink:#0E1B1E;--text:#1B2C30;--mute:#5E7176;--cream:#F7F1E8;--paper:#FFFCF7;--line:#EEE7DC;--line2:#DCD3C6;--teal:#2F7383;--blue:#7ABDCC;--blue2:#EAF4F6;--coral:#E8907E;--brown:#7A3A22;--warm:#F6E1D8;--red:#B91C1C;--redbg:#FDECEC}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--cream);color:var(--ink);font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+body[dir=rtl]{font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 18px 6px}
+.top img{height:22px}
+.top .sp{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--blue2);color:#1F5866;white-space:nowrap}
+.chip.warm{background:var(--warm);color:var(--brown)}
+.chip.red{background:var(--redbg);color:var(--red)}
+.chip.ink{background:var(--ink);color:#fff}
+.iconbtn{width:44px;height:44px;border:0;border-radius:12px;background:var(--paper);display:flex;align-items:center;justify-content:center}
+h1{font-family:Lora,Georgia,serif;font-weight:600;font-size:27px;margin:0;letter-spacing:-.01em}
+body[dir=rtl] h1{font-family:inherit;font-weight:700}
+.head{padding:8px 18px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sub{font-size:13px;color:var(--mute)}
+.card{background:var(--paper);border-radius:20px;padding:16px;margin:0 14px 12px}
+.sec{padding:14px 20px 6px;font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.05em;text-transform:uppercase}
+.list{background:var(--paper);border-radius:16px;margin:0 14px 12px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);min-height:52px}
+.row:last-child{border-bottom:0}
+.row .t{flex:1;min-width:0;font-size:15px;line-height:1.35}
+.row .m{font-size:12px;color:var(--mute);margin-top:2px}
+.tm{width:48px;font-size:13px;font-weight:700;flex-shrink:0}
+.ck{width:28px;height:28px;border-radius:9px;border:2px solid var(--line2);background:#fff;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:0}
+.ck.on{background:var(--teal);border-color:var(--teal)}
+.ck svg{display:none}.ck.on svg{display:block}
+.row.late{background:#FFF7F5}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--ink);color:#fff;font-size:16px;font-weight:700;padding:0 16px}
+.btn.sec2{background:var(--paper);color:var(--ink);border:1px solid var(--line2)}
+.btn.teal{background:var(--teal)}
+.btn.red{background:var(--red)}
+.btn.sm{min-height:40px;font-size:14px;width:auto;border-radius:10px}
+.btn:disabled{opacity:.45}
+.pills{display:flex;gap:8px;flex-wrap:wrap;padding:0 14px 12px}
+.pill{border:1px solid var(--line2);background:var(--paper);padding:8px 14px;border-radius:999px;font-size:13px;min-height:38px}
+.pill.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600}
+.bar{height:6px;background:var(--line);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);border-radius:999px}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid #E6DED2;padding:6px 4px calc(8px + env(safe-area-inset-bottom));z-index:5}
+.tabs div{max-width:560px;margin:0 auto;display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+.tab{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--mute);padding:6px 0;min-height:52px}
+.tab.on{color:var(--teal);font-weight:700}
+.field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute)}
+.field input,.field select,.inp{height:46px;border:1px solid var(--line2);border-radius:12px;padding:0 12px;background:#fff;font-size:16px;color:var(--ink);width:100%}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.note{margin:0 14px 12px;padding:12px 14px;border-radius:14px;font-size:13px;line-height:1.45}
+.note.y{background:#FBF1D3;color:#5C4510}.note.b{background:var(--blue2);color:#1F5866}.note.r{background:var(--redbg);color:var(--red)}
+.ring{position:relative;width:64px;height:64px;flex-shrink:0}
+.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px}
+.dark{background:var(--ink);color:#fff}
+.dark .m{color:#A9C2C8}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;padding:12px 16px;border-radius:14px;font-size:14px;display:flex;gap:14px;align-items:center;z-index:20;max-width:92vw;box-shadow:0 6px 24px rgba(0,0,0,.2)}
+.toast button{border:0;background:none;color:var(--blue);font-weight:700}
+.sheet{position:fixed;inset:0;background:rgba(14,27,30,.45);z-index:30;display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--cream);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 14px}
+.tile{border:0;background:var(--paper);border-radius:18px;padding:16px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:110px}
+.av{width:52px;height:52px;border-radius:50%;background:var(--blue2);color:#1F5866;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:12px;justify-content:center;margin:18px 0}
+.pad button{height:72px;border-radius:50%;border:0;background:var(--paper);font-size:26px;font-weight:600}
+.dots{display:flex;gap:14px;justify-content:center;margin:14px 0}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}
+.dots i.on{background:var(--ink)}
+table.ed{width:100%;border-collapse:collapse;font-size:13px}
+table.ed td{border-bottom:1px solid var(--line);padding:6px 4px;vertical-align:top}
+table.ed input,table.ed select{width:100%;border:1px solid var(--line2);border-radius:8px;padding:6px;background:#fff;font-size:13px}
+.empty{padding:22px;text-align:center;color:var(--mute);font-size:14px}
+.err{color:var(--red);font-size:13px;margin-top:8px}
+@media (prefers-reduced-motion:no-preference){.pulse{animation:pl 1.6s ease-in-out infinite}@keyframes pl{50%{opacity:.55}}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const API = 'https://shopresso-backend-production.up.railway.app/api';
+const LS = { get: (k, d = null) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (_) { return d; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (_) {} } };
+const S = { lang: LS.get('gv_lang', 'tr'), dev: LS.get('gv_dev'), tok: LS.get('gv_tok'), view: 'now', now: null, tasks: null, pastry: null, cal: null, rep: null, defs: null, cfg: null, filt: 'open', seen: new Set(), first: true, voice: LS.get('gv_voice') === '1', sound: LS.get('gv_sound', '1') === '1' };
+
+const T = {
+  tr: {
+    approveT: 'Bu cihaz onaylı değil', approveS: 'Mecit bu cihazı bir kez onaylamalı. E-posta ve şifreyi kendisi girer.', email: 'E-posta', pass: 'Şifre', devName: 'Cihaz adı', approve: 'Cihazı onayla',
+    who: 'Kimsin?', pinNew: 'Yeni 4 haneli PIN seç', pin: 'PIN gir', back: 'Geri', hi: 'Merhaba', shiftT: 'Vardiyayı başlat', morning: 'Sabah 09–18', evening: 'Akşam 18–24',
+    solo: 'Tek başıma', bar: 'Bar', salon: 'Salon', role: 'Bugün görevin', start: 'Başla',
+    tNow: 'Şimdi', tTasks: 'Görevler', tSkt: 'SKT', tCal: 'Kalibrasyon', tBreak: 'Mola', tMgr: 'Yönetim',
+    now: 'Şimdi', next: 'Sıradaki', allDone: 'Şu an yapılacak görev yok', late: 'Gecikti', others: 'arkadaşında', peak: 'Yoğun saat · turlar 30 dk', ready: 'Dükkan hazır', openLeft: 'Açılış: {n} görev kaldı', readyDone: 'Dükkan hazır · {by} {at}',
+    undo: 'Geri al', doneT: 'Tamamlandı', endShift: 'Vardiyayı bitir', pending: 'Bitmemiş görevler var', signOut: 'Çıkış', lang: 'العربية', notif: 'Bildirimleri aç', notifOn: 'Bildirimler açık', voice: 'Sesli okuma', sound: 'Ses', iosHint: 'iPhone\'da bildirim için: Paylaş → Ana Ekrana Ekle, sonra uygulamayı oradan aç.', pushNo: 'Bu tarayıcı bildirim desteklemiyor',
+    ph: { open: 'Açılış', round: 'Turlar', auto: 'Otomatik', fixed: 'Saatli', handover: 'Devir', preclose: 'Kapanış öncesi', close: 'Kapanış', weekly: 'Haftalık', monthly: 'Aylık' },
+    area: { bar: 'Bar ve makine', cold: 'Soğuk istasyon', cash: 'Kasa ve kapı', salon: 'Salon', wc: 'Tuvalet', kitchen: 'Mutfak', depot: 'Depo', pastry: 'Tatlılar', all: 'Genel' },
+    sktT: 'SKT kontrolü', sktS: 'Vitrin ve tatlı dolabı', today: 'Bugün bitiyor', tomorrow: 'Yarın bitiyor · önce bunları sat', ok: 'Uygun', expired: 'Tarihi geçmiş', add: 'Ürün ekle', product: 'Ürün', qty: 'Adet', skt: 'SKT', waste: 'Zayi', sold: 'Bitti', front: 'Öne koy',
+    calT: 'Kalibrasyon', dose: 'Doz (g)', out: 'Çıkış (g)', sec: 'Süre (sn)', grind: 'Değirmen ayarı', taste: 'Tat', sour: 'Ekşi', watery: 'Sulu', balanced: 'Dengeli', bitter: 'Acı', dry: 'Kuru', advise: 'Kaydet ve öneri al', todayLog: 'Bugün', tip: 'Asistanın önerisi',
+    brT: 'Mola', brLeft: 'Hakkın: {a} dk · kalan {l} dk', brStart: 'Molaya çık', brEnd: 'Moladan döndüm', onBreak: 'Moladasın', backAt: 'dönüş {t}', cover: 'Görevlerin molada {n}\'e geçti.', rules: 'Kurallar', r1: 'Yoğun saatte mola başlatılamaz.', r2: 'Aynı anda tek kişi molada.', r3: '5 dk gecikmede yöneticiye bildirim gider.', brToday: 'Bugünkü molalar', busy: 'molada',
+    mgrT: 'Yönetim', comp: 'Bugünkü uyum', lateN: 'Geciken', missed: 'Yapılmayan', byArea: 'Bölgelere göre', byStaff: 'Kim ne yaptı', wasteT: 'Zayi', calLog: 'Kalibrasyon', breaks: 'Molalar', settings: 'Ayarlar', editTasks: 'Görev listesi', save: 'Kaydet', saved: 'Kaydedildi', addTask: 'Görev ekle', reset: 'İlk listeye dön',
+    openFrom: 'Açılış saati', peakChecks: 'Yoğunluk: saatte adisyon', lateMin: 'Gecikme (dk)', escalateMin: 'Yöneticiye bildir (dk)', brM: 'Mola sabah (dk)', brE: 'Mola akşam (dk)', finer: 'Değirmen: küçük sayı = daha ince',
+    err: 'Bir şeyler ters gitti', offline: 'Bağlantı yok',
+  },
+  ar: {
+    approveT: 'هالجهاز مش معتمد', approveS: 'لازم صاحب المحل يعتمد الجهاز مرة وحدة، وهو بيدخل الإيميل وكلمة السر بنفسه.', email: 'الإيميل', pass: 'كلمة السر', devName: 'اسم الجهاز', approve: 'اعتماد الجهاز',
+    who: 'مين إنت؟', pinNew: 'اختار رمز PIN من 4 أرقام', pin: 'أدخل الرمز', back: 'رجوع', hi: 'أهلاً', shiftT: 'ابدأ الوردية', morning: 'صباحية 09–18', evening: 'مسائية 18–24',
+    solo: 'لحالي', bar: 'البار', salon: 'الصالة', role: 'مهمتك اليوم', start: 'ابدأ',
+    tNow: 'الآن', tTasks: 'المهام', tSkt: 'الحلويات', tCal: 'المعايرة', tBreak: 'البريك', tMgr: 'الإدارة',
+    now: 'الآن', next: 'التالي', allDone: 'ما في مهام هلق', late: 'متأخرة', others: 'عند زميلك', peak: 'وقت زحمة · الجولات كل 30 دقيقة', ready: 'المحل جاهز', openLeft: 'الافتتاح: باقي {n} مهام', readyDone: 'المحل جاهز · {by} {at}',
+    undo: 'تراجع', doneT: 'تم', endShift: 'إنهاء الوردية', pending: 'في مهام ما خلصت', signOut: 'خروج', lang: 'Türkçe', notif: 'تفعيل الإشعارات', notifOn: 'الإشعارات مفعّلة', voice: 'القراءة بصوت', sound: 'الصوت', iosHint: 'على الآيفون: مشاركة ← إضافة إلى الشاشة الرئيسية، وبعدين افتح التطبيق من هناك.', pushNo: 'هالمتصفح ما بيدعم الإشعارات',
+    ph: { open: 'افتتاح', round: 'جولات', auto: 'تلقائي', fixed: 'ساعة محددة', handover: 'تسليم', preclose: 'قبل الإغلاق', close: 'إغلاق', weekly: 'أسبوعي', monthly: 'شهري' },
+    area: { bar: 'البار والمكينة', cold: 'الستيشن البارد', cash: 'الكاشير والمدخل', salon: 'الصالة', wc: 'الحمام', kitchen: 'المطبخ', depot: 'المخزن', pastry: 'الحلويات', all: 'عام' },
+    sktT: 'تواريخ الحلويات', sktS: 'الفاترينة وبراد الحلويات', today: 'بتخلص اليوم', tomorrow: 'بتخلص بكرة · بيعها أول', ok: 'صالحة', expired: 'منتهية', add: 'إضافة صنف', product: 'الصنف', qty: 'العدد', skt: 'الانتهاء', waste: 'هدر', sold: 'خلصت', front: 'قدّمها',
+    calT: 'المعايرة', dose: 'الجرعة (غ)', out: 'الناتج (غ)', sec: 'الوقت (ث)', grind: 'درجة الطحن', taste: 'الطعم', sour: 'حامض', watery: 'مائي', balanced: 'متوازن', bitter: 'مر', dry: 'جاف', advise: 'احفظ وخذ النصيحة', todayLog: 'اليوم', tip: 'نصيحة المساعد',
+    brT: 'البريك', brLeft: 'حقك: {a} د · باقي {l} د', brStart: 'ابدأ البريك', brEnd: 'رجعت من البريك', onBreak: 'إنت بالبريك', backAt: 'الرجوع {t}', cover: 'مهامك انتقلت لـ{n} وقت البريك.', rules: 'القواعد', r1: 'ما في بريك وقت الزحمة.', r2: 'واحد بس بالبريك بنفس الوقت.', r3: 'إذا تأخرت 5 دقائق بيوصل تنبيه للمدير.', brToday: 'بريكات اليوم', busy: 'بالبريك',
+    mgrT: 'الإدارة', comp: 'الالتزام اليوم', lateN: 'متأخرة', missed: 'ما انعملت', byArea: 'حسب المنطقة', byStaff: 'مين عمل شو', wasteT: 'الهدر', calLog: 'المعايرة', breaks: 'البريكات', settings: 'الإعدادات', editTasks: 'قائمة المهام', save: 'حفظ', saved: 'انحفظ', addTask: 'إضافة مهمة', reset: 'الرجوع للقائمة الأولى',
+    openFrom: 'وقت الافتتاح', peakChecks: 'الزحمة: عدد الفواتير بالساعة', lateMin: 'التأخير (د)', escalateMin: 'تنبيه المدير بعد (د)', brM: 'بريك الصباحية (د)', brE: 'بريك المسائية (د)', finer: 'الطاحونة: الرقم الأصغر = أنعم',
+    err: 'صار خطأ', offline: 'ما في اتصال',
+  },
+};
+const t = (k, v) => { let s = (T[S.lang] && T[S.lang][k]) ?? T.tr[k] ?? k; if (v) for (const [a, b] of Object.entries(v)) s = s.replace('{' + a + '}', b); return s; };
+const ph = (k) => (T[S.lang].ph[k] || k);
+const ar = (k) => (T[S.lang].area[k] || k);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const title = (x) => esc(S.lang === 'ar' ? x.ar || x.tr : x.tr || x.ar);
+const hm = (ms) => new Date(ms).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' });
+const mHM = (m) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const $ = (s) => document.querySelector(s);
+const ICON = {
+  check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>',
+  now: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', tasks: '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',
+  skt: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 10h16M8 6v1M8 14v3"/>', cal: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+  brk: '<path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><path d="M6 2v2M10 2v2M14 2v2"/>', mgr: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+  menu: '<circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/>',
+};
+const svg = (p, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+
+async function api(path, opt = {}) {
+  const h = { 'Content-Type': 'application/json' };
+  if (opt.auth !== false && S.tok) h.Authorization = 'Bearer ' + S.tok;
+  if (opt.dev) h['X-Device-Token'] = S.dev;
+  if (opt.bearer) h.Authorization = 'Bearer ' + opt.bearer;
+  let r;
+  try {
+    r = await fetch(API + path, { method: opt.method || 'GET', headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined, cache: 'no-store' });
+  } catch (_) { throw Object.assign(new Error(t('offline')), { status: 0 }); }
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && path.startsWith('/gorev')) { S.tok = null; LS.set('gv_tok', null); render(); }
+  if (!r.ok) throw Object.assign(new Error(j.message || t('err')), { status: r.status, body: j });
+  return j;
+}
+
+let toastT;
+function toast(msg, action) {
+  document.querySelector('.toast')?.remove();
+  clearTimeout(toastT);
+  const d = document.createElement('div');
+  d.className = 'toast';
+  d.setAttribute('role', 'status');
+  d.innerHTML = `<span>${esc(msg)}</span>` + (action ? `<button>${esc(action.label)}</button>` : '');
+  if (action) d.querySelector('button').onclick = () => { d.remove(); action.fn(); };
+  document.body.appendChild(d);
+  toastT = setTimeout(() => d.remove(), action ? 6000 : 3000);
+}
+function sheet(html, bind) {
+  const s = document.createElement('div');
+  s.className = 'sheet';
+  s.innerHTML = `<div role="dialog" aria-modal="true">${html}</div>`;
+  s.onclick = (e) => { if (e.target === s) s.remove(); };
+  document.body.appendChild(s);
+  bind && bind(s, () => s.remove());
+  return s;
+}
+
+/* ---------- sound, vibration, voice (all free, in the browser) ---------- */
+let actx;
+function unlockAudio() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (_) {} }
+function beep() {
+  if (!S.sound || !actx) return;
+  try {
+    [0, 0.22].forEach((d, i) => { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = i ? 880 : 660; o.connect(g); g.connect(actx.destination); g.gain.setValueAtTime(0.0001, actx.currentTime + d); g.gain.exponentialRampToValueAtTime(0.25, actx.currentTime + d + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + d + 0.18); o.start(actx.currentTime + d); o.stop(actx.currentTime + d + 0.2); });
+  } catch (_) {}
+}
+function speak(text) {
+  if (!S.voice || !('speechSynthesis' in window)) return;
+  try { const u = new SpeechSynthesisUtterance(text); u.lang = S.lang === 'ar' ? 'ar-SA' : 'tr-TR'; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (_) {}
+}
+function alertNew(list) {
+  if (!list.length) return;
+  beep();
+  try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (_) {}
+  speak((S.lang === 'ar' ? 'مهمة جديدة: ' : 'Görev zamanı: ') + list.map((d) => (S.lang === 'ar' ? d.ar : d.tr)).join('. '));
+}
+
+/* ---------- loading ---------- */
+async function loadNow() {
+  const j = await api('/gorev/now');
+  const fresh = j.due.filter((d) => !S.seen.has(d.key));
+  j.due.forEach((d) => S.seen.add(d.key));
+  if (!S.first) alertNew(fresh);
+  S.first = false;
+  S.now = j;
+}
+async function refresh() {
+  if (!S.tok) return;
+  try {
+    await loadNow();
+    if (S.view === 'tasks') S.tasks = await api('/gorev/tasks');
+    if (S.view === 'skt') S.pastry = await api('/gorev/pastry');
+    if (S.view === 'cal') S.cal = await api('/gorev/cal');
+    if (S.view === 'mgr') S.rep = await api('/gorev/report');
+    render();
+  } catch (e) { if (e.status !== 401) console.warn(e.message); }
+}
+setInterval(refresh, 30_000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+navigator.serviceWorker?.addEventListener('message', (e) => { if (e.data?.type === 'refresh') refresh(); });
+document.addEventListener('pointerdown', unlockAudio, { passive: true });
+
+/* ---------- screens ---------- */
+function render() {
+  document.documentElement.lang = S.lang;
+  document.body.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
+  const app = $('#app');
+  if (!S.dev) return (app.innerHTML = vApprove(), bindApprove());
+  if (!S.tok) return vTiles();
+  if (!S.now) return (app.innerHTML = `<div class="wrap"><div class="empty">…</div></div>`, refresh());
+  const me = S.now.me;
+  const mgr = me.role === 'manager' || me.role === 'owner';
+  if (!S.now.shift && !mgr && !S.skipShift) return (app.innerHTML = vShift(), bindShift());
+  const tabs = [['now', ICON.now, t('tNow')], ['tasks', ICON.tasks, t('tTasks')], ['skt', ICON.skt, t('tSkt')], ['cal', ICON.cal, t('tCal')], ['brk', ICON.brk, t('tBreak')]];
+  if (mgr) tabs.push(['mgr', ICON.mgr, t('tMgr')]);
+  const views = { now: vNow, tasks: vTasks, skt: vSkt, cal: vCal, brk: vBrk, mgr: vMgr };
+  app.innerHTML = `<div class="wrap">${vTop()}${(views[S.view] || vNow)()}</div>
+  <nav class="tabs" aria-label="Menü"><div>${tabs.map(([k, i, l]) => `<button class="tab${S.view === k ? ' on' : ''}" data-tab="${k}" aria-current="${S.view === k ? 'page' : 'false'}">${svg(i)}${esc(l)}</button>`).join('')}</div></nav>`;
+  app.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => go(b.dataset.tab)));
+  bindTop();
+  ({ now: bindNow, tasks: bindTasks, skt: bindSkt, cal: bindCal, brk: bindBrk, mgr: bindMgr }[S.view] || (() => {}))();
+}
+async function go(v) {
+  S.view = v;
+  render();
+  try {
+    if (v === 'tasks') S.tasks = await api('/gorev/tasks');
+    if (v === 'skt') S.pastry = await api('/gorev/pastry');
+    if (v === 'cal') S.cal = await api('/gorev/cal');
+    if (v === 'mgr') [S.rep, S.cfg] = await Promise.all([api('/gorev/report'), api('/gorev/cfg')]);
+    if (v === 'now' || v === 'brk') await loadNow();
+    render();
+  } catch (e) { toast(e.message); }
+}
+
+function vTop() {
+  const n = S.now;
+  const sh = n.shift;
+  const chips = [];
+  if (n.peak?.on) chips.push(`<span class="chip warm pulse">${esc(t('peak').split('·')[0])}</span>`);
+  if (sh) chips.push(`<span class="chip">${esc(sh.role === 'solo' ? t('solo') : t(sh.role))}</span>`);
+  return `<div class="top"><img src="../img/wordmark.svg" alt="Shopresso"><span class="sp"></span>${chips.join('')}<button class="iconbtn" id="menu" aria-label="Menü">${svg(ICON.menu)}</button></div>`;
+}
+function bindTop() {
+  $('#menu').onclick = () => {
+    const pushOn = LS.get('gv_push') === '1';
+    const ios = /iPhone|iPad/.test(navigator.userAgent) && !window.navigator.standalone;
+    sheet(`<div style="display:flex;flex-direction:column;gap:10px">
+      <div style="font-weight:700;font-size:17px">${esc(S.now.me.name)}</div>
+      <button class="btn sec2" id="m-lang">${esc(t('lang'))}</button>
+      <button class="btn sec2" id="m-push">${esc(pushOn ? t('notifOn') + ' ✓' : t('notif'))}</button>
+      ${ios ? `<div class="note y" style="margin:0">${esc(t('iosHint'))}</div>` : ''}
+      <label class="row" style="background:var(--paper);border-radius:14px;border:0"><span class="t">${esc(t('sound'))}</span><input type="checkbox" id="m-sound" ${S.sound ? 'checked' : ''} style="width:24px;height:24px"></label>
+      <label class="row" style="background:var(--paper);border-radius:14px;border:0"><span class="t">${esc(t('voice'))}</span><input type="checkbox" id="m-voice" ${S.voice ? 'checked' : ''} style="width:24px;height:24px"></label>
+      ${S.now.shift ? `<button class="btn" id="m-end">${esc(t('endShift'))}</button>` : ''}
+      <button class="btn sec2" id="m-out">${esc(t('signOut'))}</button></div>`, (s, close) => {
+      s.querySelector('#m-lang').onclick = () => { S.lang = S.lang === 'ar' ? 'tr' : 'ar'; LS.set('gv_lang', S.lang); close(); render(); if (LS.get('gv_push') === '1') enablePush(true); };
+      s.querySelector('#m-push').onclick = () => { close(); enablePush(); };
+      s.querySelector('#m-sound').onchange = (e) => { S.sound = e.target.checked; LS.set('gv_sound', S.sound ? '1' : '0'); unlockAudio(); beep(); };
+      s.querySelector('#m-voice').onchange = (e) => { S.voice = e.target.checked; LS.set('gv_voice', S.voice ? '1' : '0'); speak(S.lang === 'ar' ? 'تم تفعيل القراءة بصوت' : 'Sesli okuma açık'); };
+      s.querySelector('#m-end') && (s.querySelector('#m-end').onclick = () => { close(); endShift(); });
+      s.querySelector('#m-out').onclick = async () => { close(); await disablePush(); S.tok = null; S.now = null; LS.set('gv_tok', null); render(); };
+    });
+  };
+}
+
+/* approval of this device by the owner */
+function vApprove() {
+  return `<div class="wrap"><div class="top"><img src="../img/wordmark.svg" alt="Shopresso"></div><div class="head"><h1>${esc(t('approveT'))}</h1></div>
+  <div class="note b">${esc(t('approveS'))}</div>
+  <form class="card" id="ap" style="display:flex;flex-direction:column;gap:10px">
+    <label class="field">${esc(t('devName'))}<input name="name" value="Bar tablet" maxlength="60" required></label>
+    <label class="field">${esc(t('email'))}<input name="email" type="email" autocomplete="username" required></label>
+    <label class="field">${esc(t('pass'))}<input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="btn">${esc(t('approve'))}</button><div class="err" id="ap-err" role="alert"></div></form>
+  <div style="padding:0 18px"><button class="btn sec2 sm" id="ap-lang">${esc(t('lang'))}</button></div></div>`;
+}
+function bindApprove() {
+  $('#ap-lang').onclick = () => { S.lang = S.lang === 'ar' ? 'tr' : 'ar'; LS.set('gv_lang', S.lang); render(); };
+  $('#ap').onsubmit = async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    try {
+      const l = await api('/auth/login', { method: 'POST', auth: false, body: { email: f.get('email'), password: f.get('password') } });
+      const d = await api('/staff-auth/devices', { method: 'POST', auth: false, bearer: l.token, body: { name: f.get('name') } });
+      S.dev = d.deviceToken;
+      LS.set('gv_dev', S.dev);
+      render();
+    } catch (err) { $('#ap-err').textContent = err.message; }
+  };
+}
+
+/* who are you + PIN */
+async function vTiles() {
+  const app = $('#app');
+  app.innerHTML = `<div class="wrap"><div class="empty">…</div></div>`;
+  let j;
+  try { j = await api('/staff-auth/tiles', { auth: false, dev: true }); } catch (e) {
+    if (e.status === 401) { S.dev = null; LS.set('gv_dev', null); return render(); }
+    app.innerHTML = `<div class="wrap"><div class="empty">${esc(e.message)}</div><div style="padding:0 18px"><button class="btn" onclick="render()">↻</button></div></div>`;
+    return;
+  }
+  const av = (s) => s.avatar && s.avatar.startsWith('data:') ? `<img src="${esc(s.avatar)}" alt="">` : esc((s.name || '?')[0]);
+  app.innerHTML = `<div class="wrap"><div class="top"><img src="../img/wordmark.svg" alt="Shopresso"><span class="sp"></span><button class="btn sec2 sm" id="tl-lang">${esc(t('lang'))}</button></div>
+  <div class="head"><h1>${esc(t('who'))}</h1></div><div class="tiles">${j.staff.map((s) => `<button class="tile" data-id="${esc(s.id)}"><span class="av">${av(s)}</span><b>${esc(s.name)}</b><span class="sub">${esc(s.title || '')}</span></button>`).join('')}</div></div>`;
+  $('#tl-lang').onclick = () => { S.lang = S.lang === 'ar' ? 'tr' : 'ar'; LS.set('gv_lang', S.lang); render(); };
+  app.querySelectorAll('.tile').forEach((b) => (b.onclick = () => vPin(j.staff.find((s) => s.id === b.dataset.id))));
+}
+function vPin(st) {
+  let pin = '';
+  const isNew = !st.hasPin;
+  const app = $('#app');
+  const draw = (err = '') => {
+    app.innerHTML = `<div class="wrap"><div class="top"><button class="btn sec2 sm" id="pb">${esc(t('back'))}</button></div>
+    <div class="head" style="justify-content:center;flex-direction:column"><h1>${esc(st.name)}</h1><div class="sub">${esc(isNew ? t('pinNew') : t('pin'))}</div></div>
+    <div class="dots" aria-label="PIN">${[0, 1, 2, 3].map((i) => `<i class="${i < pin.length ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="err" role="alert" style="text-align:center">${esc(err)}</div>
+    <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map((k) => k === '' ? '<span></span>' : `<button data-k="${k}" aria-label="${k === '⌫' ? 'sil' : k}">${k}</button>`).join('')}</div></div>`;
+    $('#pb').onclick = () => render();
+    app.querySelectorAll('[data-k]').forEach((b) => (b.onclick = () => press(b.dataset.k)));
+  };
+  const press = async (k) => {
+    if (k === '⌫') pin = pin.slice(0, -1);
+    else if (pin.length < 4) pin += k;
+    draw();
+    if (pin.length === 4) {
+      try {
+        const r = await api('/staff-auth/login', { method: 'POST', auth: false, dev: true, body: isNew ? { staffId: st.id, newPin: pin } : { staffId: st.id, pin } });
+        S.tok = r.token; LS.set('gv_tok', S.tok); S.now = null; S.first = true; S.seen = new Set(); S.view = 'now';
+        unlockAudio();
+        render();
+        if (LS.get('gv_push') === '1') enablePush(true);
+      } catch (e) { pin = ''; draw(e.message); }
+    }
+  };
+  draw();
+}
+
+/* start of shift */
+function vShift() {
+  const h = Number(new Date().toLocaleString('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Europe/Istanbul' }));
+  S.pickShift = S.pickShift || (h >= 17 || h < 4 ? 'e' : 'm');
+  S.pickRole = S.pickRole || 'solo';
+  const on = S.now.onShift.filter((x) => x.staffId !== S.now.me.id);
+  return `<div class="wrap"><div class="top"><img src="../img/wordmark.svg" alt="Shopresso"></div>
+  <div class="head"><div><div class="sub">${esc(t('hi'))}</div><h1>${esc(S.now.me.name)}</h1></div></div>
+  <div class="sec">${esc(t('shiftT'))}</div><div class="pills">${[['m', t('morning')], ['e', t('evening')]].map(([k, l]) => `<button class="pill${S.pickShift === k ? ' on' : ''}" data-sh="${k}">${esc(l)}</button>`).join('')}</div>
+  <div class="sec">${esc(t('role'))}</div><div class="pills">${[['solo', t('solo')], ['bar', t('bar')], ['salon', t('salon')]].map(([k, l]) => `<button class="pill${S.pickRole === k ? ' on' : ''}" data-rl="${k}">${esc(l)}</button>`).join('')}</div>
+  ${on.length ? `<div class="note b">${on.map((x) => esc(x.name) + ' · ' + esc(x.role === 'solo' ? t('solo') : t(x.role))).join('<br>')}</div>` : ''}
+  <div style="padding:8px 14px"><button class="btn" id="sh-go">${esc(t('start'))}</button></div></div>`;
+}
+function bindShift() {
+  document.querySelectorAll('[data-sh]').forEach((b) => (b.onclick = () => { S.pickShift = b.dataset.sh; render(); }));
+  document.querySelectorAll('[data-rl]').forEach((b) => (b.onclick = () => { S.pickRole = b.dataset.rl; render(); }));
+  $('#sh-go').onclick = async () => {
+    try { await api('/gorev/shift/start', { method: 'POST', body: { shift: S.pickShift, role: S.pickRole } }); await loadNow(); render(); if (LS.get('gv_push') !== '1') enablePush(); } catch (e) { toast(e.message); }
+  };
+}
+async function endShift(force) {
+  try {
+    await api('/gorev/shift/end', { method: 'POST', body: { force: !!force } });
+    S.now = null; S.tok = null; LS.set('gv_tok', null); render();
+  } catch (e) {
+    if (e.status === 409 && e.body?.pending) {
+      const mgr = ['manager', 'owner'].includes(S.now.me.role);
+      sheet(`<div style="font-weight:700;font-size:17px;margin-bottom:10px">${esc(t('pending'))}</div><div class="list" style="margin:0 0 12px">${e.body.pending.map((d) => `<div class="row"><span class="t">${title(d)}</span></div>`).join('')}</div>${mgr ? `<button class="btn red" id="force">${esc(t('endShift'))} !</button>` : ''}`, (s, close) => {
+        const f = s.querySelector('#force'); if (f) f.onclick = () => { close(); endShift(true); };
+      });
+    } else toast(e.message);
+  }
+}
+
+/* now */
+function taskRow(d, opts = {}) {
+  const time = opts.time ?? mHM(d.dueM);
+  return `<div class="row${d.late ? ' late' : ''}"><button class="ck" data-key="${esc(d.key)}" data-id="${esc(d.id)}" aria-label="${esc(t('doneT'))}">${ICON.check}</button>
+  <div class="t">${title(d)}<div class="m">${esc(ar(d.area))}${d.note ? ' · ' + esc(d.note) : ''}${d.late ? ` · <b style="color:var(--red)">${esc(t('late'))} ${esc(time)}</b>` : ''}</div></div><span class="tm" style="text-align:end">${esc(time)}</span></div>`;
+}
+function vNow() {
+  const n = S.now;
+  const total = n.progress.done + n.progress.open;
+  const pct = total ? Math.round((n.progress.done / total) * 100) : 100;
+  const C = 2 * Math.PI * 27;
+  const br = n.brk.active;
+  let html = `<div class="head"><div><div class="sub">${esc(n.day)} · ${esc(n.now)}</div><h1>${esc(t('hi'))} ${esc(n.me.name)}</h1></div>
+  <div class="ring" role="img" aria-label="${pct}%"><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="none" stroke="#EEE7DC" stroke-width="7"/><circle cx="32" cy="32" r="27" fill="none" stroke="#3E8798" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C * pct) / 100} ${C}" transform="rotate(-90 32 32)"/></svg><b>${pct}%</b></div></div>`;
+  if (n.peak?.on) html += `<div class="note y">${esc(t('peak'))}</div>`;
+  if (br) html += `<div class="note b">☕ ${esc(br.name)} ${esc(t('busy'))} · ${esc(t('backAt', { t: hm(br.startAt + br.maxMin * 60000) }))}</div>`;
+  if (n.opening.total && !n.opening.ready) {
+    html += n.opening.left ? `<div class="note y">${esc(t('openLeft', { n: n.opening.left }))}</div>` : `<div style="padding:0 14px 12px"><button class="btn teal" id="ready">${esc(t('ready'))}</button></div>`;
+  }
+  html += `<div class="sec">${esc(t('now'))}</div>`;
+  html += n.due.length ? `<div class="list">${n.due.map((d) => taskRow(d)).join('')}</div>` : `<div class="list"><div class="empty">✓ ${esc(t('allDone'))}</div></div>`;
+  if (n.others) html += `<div class="note b">+${n.others} ${esc(t('others'))}</div>`;
+  if (n.upcoming.length) html += `<div class="sec">${esc(t('next'))}</div><div class="list">${n.upcoming.map((d) => taskRow({ ...d, late: false })).join('')}</div>`;
+  return html;
+}
+function bindCk() {
+  document.querySelectorAll('.ck[data-key]').forEach((b) => (b.onclick = async () => {
+    b.classList.add('on'); b.disabled = true;
+    try {
+      await api('/gorev/done', { method: 'POST', body: { key: b.dataset.key, id: b.dataset.id } });
+      const key = b.dataset.key;
+      toast(t('doneT'), { label: t('undo'), fn: async () => { try { await api('/gorev/undo', { method: 'POST', body: { key } }); await refresh(); } catch (e) { toast(e.message); } } });
+      await refresh();
+    } catch (e) { b.classList.remove('on'); b.disabled = false; toast(e.message); }
+  }));
+}
+function bindNow() {
+  bindCk();
+  const r = $('#ready');
+  if (r) r.onclick = async () => { try { await api('/gorev/ready', { method: 'POST' }); await refresh(); } catch (e) { toast(e.message); } };
+}
+
+/* all tasks */
+const FILT = { open: ['open'], round: ['round', 'auto'], day: ['fixed', 'handover'], close: ['preclose', 'close'], week: ['weekly', 'monthly'] };
+function vTasks() {
+  const L = { open: ph('open'), round: ph('round'), day: ph('fixed'), close: ph('close'), week: ph('weekly') };
+  let html = `<div class="head"><h1>${esc(t('tTasks'))}</h1></div><div class="pills">${Object.keys(FILT).map((k) => `<button class="pill${S.filt === k ? ' on' : ''}" data-f="${k}">${esc(L[k])}</button>`).join('')}</div>`;
+  if (!S.tasks) return html + `<div class="empty">…</div>`;
+  const list = S.tasks.list.filter((x) => FILT[S.filt].includes(x.ph));
+  const areas = [...new Set(list.map((x) => x.area))];
+  for (const a of areas) {
+    const items = list.filter((x) => x.area === a);
+    const done = items.filter((x) => x.status === 'done').length;
+    html += `<div class="sec" style="display:flex;justify-content:space-between"><span>${esc(ar(a))}</span><span>${done} / ${items.length}</span></div><div class="list">`;
+    html += items.map((x) => {
+      const can = x.key && (x.status === 'due' || x.status === 'late' || x.status === 'soon');
+      const when = x.at ? x.at.join(', ') : x.every ? `${x.every} dk` : x.trig ? (x.trig.n ? `${x.trig.n}×` : '↻') : '';
+      const st = x.status === 'done' ? `✓ ${esc(x.last.by)} ${hm(x.last.at)}` : x.status === 'late' ? `<b style="color:var(--red)">${esc(t('late'))}</b>` : '';
+      return `<div class="row${x.status === 'late' ? ' late' : ''}">${can ? `<button class="ck" data-key="${esc(x.key)}" data-id="${esc(x.id)}" aria-label="${esc(t('doneT'))}">${ICON.check}</button>` : `<span class="ck${x.status === 'done' ? ' on' : ''}" aria-hidden="true">${ICON.check}</span>`}
+      <div class="t">${title(x)}<div class="m">${esc(when)}${st ? ' · ' + st : ''}</div></div></div>`;
+    }).join('');
+    html += `</div>`;
+  }
+  if (S.filt === 'open' && S.now.opening.total) html += `<div class="note y">${esc(t('ready'))}: ${S.now.opening.ready ? '✓' : esc(t('openLeft', { n: S.now.opening.left }))}</div>`;
+  return html;
+}
+function bindTasks() {
+  document.querySelectorAll('[data-f]').forEach((b) => (b.onclick = () => { S.filt = b.dataset.f; render(); }));
+  bindCk();
+}
+
+/* pastry expiry */
+function vSkt() {
+  let html = `<div class="head"><div><div class="sub">${esc(t('sktS'))}</div><h1>${esc(t('sktT'))}</h1></div><button class="btn sm" id="sk-add">+ ${esc(t('add'))}</button></div>`;
+  if (!S.pastry) return html + `<div class="empty">…</div>`;
+  const today = S.pastry.today;
+  const tmr = new Date(Date.parse(today + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10);
+  const items = [...S.pastry.items].sort((a, b) => a.skt.localeCompare(b.skt));
+  const groups = [['expired', items.filter((i) => i.skt < today), 'r'], ['today', items.filter((i) => i.skt === today), 'r'], ['tomorrow', items.filter((i) => i.skt === tmr), 'w'], ['ok', items.filter((i) => i.skt > tmr), '']];
+  const fmt = (s) => s.slice(8, 10) + '.' + s.slice(5, 7);
+  for (const [k, list, c] of groups) {
+    if (!list.length) continue;
+    html += `<div class="sec" style="color:${c === 'r' ? 'var(--red)' : c === 'w' ? 'var(--brown)' : 'var(--teal)'}">${esc(t(k))}</div><div class="list"${c === 'r' ? ' style="outline:2px solid #F5C2C2"' : ''}>`;
+    html += list.map((i) => `<div class="row"><div class="t">${esc(i.name)}<div class="m">${i.qty} · ${esc(t('skt'))} ${fmt(i.skt)}</div></div>
+      ${c === 'r' ? `<button class="btn red sm" data-out="${esc(i.id)}" data-r="waste">${esc(t('waste'))}</button>` : `<button class="btn sec2 sm" data-out="${esc(i.id)}" data-r="sold">${esc(t('sold'))}</button>`}</div>`).join('');
+    html += `</div>`;
+  }
+  if (!items.length) html += `<div class="list"><div class="empty">—</div></div>`;
+  return html;
+}
+function bindSkt() {
+  $('#sk-add').onclick = () => {
+    const tmr = new Date(Date.now() + 3 * 36e5 + 864e5).toISOString().slice(0, 10);
+    sheet(`<form id="sk" style="display:flex;flex-direction:column;gap:10px"><div style="font-weight:700;font-size:17px">${esc(t('add'))}</div>
+      <label class="field">${esc(t('product'))}<input name="name" list="sk-names" required maxlength="60"></label>
+      <datalist id="sk-names">${['Tiramisu', 'Cheesecake', 'San Sebastian', 'Brownie', 'Havuçlu kek', 'Kruvasan', 'Kurabiye', 'Magnolia'].map((n) => `<option value="${n}">`).join('')}</datalist>
+      <div class="grid2"><label class="field">${esc(t('qty'))}<input name="qty" type="number" min="1" max="99" value="1" inputmode="numeric"></label>
+      <label class="field">${esc(t('skt'))}<input name="skt" type="date" value="${tmr}" required></label></div>
+      <button class="btn">${esc(t('save'))}</button></form>`, (s, close) => {
+      s.querySelector('#sk').onsubmit = async (e) => {
+        e.preventDefault();
+        const f = new FormData(e.target);
+        try { await api('/gorev/pastry', { method: 'POST', body: { name: f.get('name'), qty: f.get('qty'), skt: f.get('skt') } }); close(); S.pastry = await api('/gorev/pastry'); render(); } catch (err) { toast(err.message); }
+      };
+    });
+  };
+  document.querySelectorAll('[data-out]').forEach((b) => (b.onclick = async () => {
+    try { await api(`/gorev/pastry/${b.dataset.out}/out`, { method: 'POST', body: { reason: b.dataset.r } }); S.pastry = await api('/gorev/pastry'); render(); } catch (e) { toast(e.message); }
+  }));
+}
+
+/* calibration */
+function vCal() {
+  S.calTaste = S.calTaste || 'balanced';
+  const last = S.cal?.list?.slice(-1)[0];
+  let html = `<div class="head"><h1>${esc(t('calT'))}</h1></div>
+  <form class="card" id="cf"><div class="grid2">
+    <label class="field">${esc(t('dose'))}<input name="dose" inputmode="decimal" value="${esc(last?.dose ?? 18)}"></label>
+    <label class="field">${esc(t('out'))}<input name="out" inputmode="decimal" value=""></label>
+    <label class="field">${esc(t('sec'))}<input name="sec" inputmode="decimal" value=""></label>
+    <label class="field">${esc(t('grind'))}<input name="grind" inputmode="decimal" value="${esc(last?.grind ?? '')}"></label></div>
+    <div class="sub" style="margin:14px 0 6px">${esc(t('taste'))}</div>
+    <div class="pills" style="padding:0">${['sour', 'watery', 'balanced', 'bitter', 'dry'].map((k) => `<button type="button" class="pill${S.calTaste === k ? ' on' : ''}" data-taste="${k}">${esc(t(k))}</button>`).join('')}</div>
+    <button class="btn" style="margin-top:14px">${esc(t('advise'))}</button></form>`;
+  if (S.calAdv) html += `<div class="card dark"><div style="font-size:12px;font-weight:700;color:#A9DAE5;letter-spacing:.05em">${esc(t('tip'))}</div><div style="font-size:19px;font-weight:700;margin-top:6px">${esc(S.calAdv.tr)}</div><div class="m" style="margin-top:6px;font-size:13px;line-height:1.5">${esc(S.calAdv.why)}</div></div>`;
+  const list = S.cal?.list ?? [];
+  if (list.length) html += `<div class="sec">${esc(t('todayLog'))}</div><div class="list">${list.slice().reverse().map((c) => `<div class="row"><span class="tm">${hm(c.at)}</span><span class="t">${c.dose} → ${c.out} g · ${c.sec} sn${c.grind != null ? ' · ' + c.grind : ''}<div class="m">${esc(c.by)} · ${esc(t(c.taste))}</div></span><span style="font-size:13px;font-weight:600;color:${c.ok ? 'var(--teal)' : 'var(--brown)'}">${c.ok ? '✓' : '↻'}</span></div>`).join('')}</div>`;
+  return html;
+}
+function bindCal() {
+  document.querySelectorAll('[data-taste]').forEach((b) => (b.onclick = () => { S.calTaste = b.dataset.taste; document.querySelectorAll('[data-taste]').forEach((x) => x.classList.toggle('on', x === b)); }));
+  $('#cf').onsubmit = async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const num = (k) => String(f.get(k) || '').replace(',', '.');
+    try {
+      const r = await api('/gorev/cal', { method: 'POST', body: { dose: num('dose'), out: num('out'), sec: num('sec'), grind: num('grind'), taste: S.calTaste } });
+      S.calAdv = r.advice;
+      S.cal = await api('/gorev/cal');
+      render();
+    } catch (err) { toast(err.message); }
+  };
+}
+
+/* breaks */
+let brTimer;
+function vBrk() {
+  const b = S.now.brk;
+  const mine = b.active && b.active.staffId === S.now.me.id ? b.active : null;
+  let html = `<div class="head"><div><div class="sub">${esc(t('brLeft', { a: b.allowance, l: Math.max(0, b.allowance - b.usedMin) }))}</div><h1>${esc(t('brT'))}</h1></div></div>`;
+  if (mine) {
+    html += `<div class="card" style="display:flex;flex-direction:column;align-items:center;text-align:center">
+      <div class="ring" style="width:200px;height:200px"><svg width="200" height="200" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="86" fill="none" stroke="#EEE7DC" stroke-width="14"/><circle id="br-arc" cx="100" cy="100" r="86" fill="none" stroke="#7ABDCC" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 541" transform="rotate(-90 100 100)"/></svg>
+      <b style="flex-direction:column"><span style="font-size:12px;color:var(--mute)">${esc(t('onBreak'))}</span><span id="br-left" style="font-size:44px;font-weight:800;letter-spacing:-.03em">--:--</span><span style="font-size:12px;color:var(--mute);font-weight:400">${esc(t('backAt', { t: hm(mine.startAt + mine.maxMin * 60000) }))}</span></b></div>
+      ${mine.cover ? `<div class="sub" style="margin-top:12px">${esc(t('cover', { n: mine.cover }))}</div>` : ''}
+      <button class="btn" id="br-end" style="margin-top:14px">${esc(t('brEnd'))}</button></div>`;
+  } else {
+    html += `<div style="padding:0 14px 12px"><button class="btn teal" id="br-start" ${!S.now.shift ? 'disabled' : ''}>${esc(t('brStart'))}</button><div class="err" id="br-err" role="alert"></div></div>`;
+    if (b.active) html += `<div class="note b">☕ ${esc(b.active.name)} ${esc(t('busy'))} · ${esc(t('backAt', { t: hm(b.active.startAt + b.active.maxMin * 60000) }))}</div>`;
+  }
+  html += `<div class="sec">${esc(t('rules'))}</div><div class="list">${['r1', 'r2', 'r3'].map((k) => `<div class="row"><span class="t" style="font-size:14px">${esc(t(k))}</span></div>`).join('')}</div>`;
+  return html;
+}
+function bindBrk() {
+  clearInterval(brTimer);
+  const b = S.now.brk.active;
+  if (b && b.staffId === S.now.me.id) {
+    const tick = () => {
+      const end = b.startAt + b.maxMin * 60000, left = end - Date.now(), el = $('#br-left'), arc = $('#br-arc');
+      if (!el) return clearInterval(brTimer);
+      const s = Math.abs(Math.round(left / 1000));
+      el.textContent = (left < 0 ? '+' : '') + String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+      el.style.color = left < 0 ? 'var(--red)' : '';
+      const frac = Math.max(0, Math.min(1, left / (b.maxMin * 60000)));
+      arc.setAttribute('stroke-dasharray', `${541 * frac} 541`);
+    };
+    tick(); brTimer = setInterval(tick, 1000);
+    $('#br-end').onclick = async () => { try { await api('/gorev/break/end', { method: 'POST' }); await loadNow(); render(); } catch (e) { toast(e.message); } };
+  }
+  const st = $('#br-start');
+  if (st) st.onclick = async () => { try { await api('/gorev/break/start', { method: 'POST' }); await loadNow(); render(); } catch (e) { $('#br-err').textContent = e.message; } };
+}
+
+/* manager */
+function vMgr() {
+  const r = S.rep;
+  let html = `<div class="head"><h1>${esc(t('mgrT'))}</h1><button class="btn sec2 sm" id="mg-ed">${esc(t('editTasks'))}</button></div>`;
+  if (!r) return html + `<div class="empty">…</div>`;
+  const lateNow = r.late.filter((x) => !x.doneAt).length;
+  html += `<div class="grid2" style="grid-template-columns:repeat(3,minmax(0,1fr));padding:0 14px 12px">
+    <div class="card" style="margin:0;padding:12px"><div class="sub">${esc(t('comp'))}</div><div style="font-size:24px;font-weight:700;color:var(--teal)">${r.compliance ?? '—'}${r.compliance != null ? '%' : ''}</div></div>
+    <div class="card" style="margin:0;padding:12px"><div class="sub">${esc(t('lateN'))}</div><div style="font-size:24px;font-weight:700;color:${lateNow ? 'var(--red)' : 'var(--ink)'}">${r.late.length}</div></div>
+    <div class="card" style="margin:0;padding:12px"><div class="sub">${esc(t('wasteT'))}</div><div style="font-size:24px;font-weight:700">${r.waste.reduce((s, w) => s + (w.qty || 1), 0)}</div></div></div>`;
+  if (r.late.length) html += `<div class="sec">${esc(t('lateN'))}</div><div class="list">${r.late.map((x) => `<div class="row"><span class="t">${title(x)}<div class="m">${x.doneAt ? '✓ ' + esc(x.by) + ' ' + hm(x.doneAt) : esc(t('late'))}</div></span></div>`).join('')}</div>`;
+  const areas = Object.entries(r.byArea);
+  if (areas.length) html += `<div class="sec">${esc(t('byArea'))}</div><div class="card" style="display:flex;flex-direction:column;gap:10px">${areas.map(([a, v]) => { const p = v.expected ? Math.round((v.done / v.expected) * 100) : 0; return `<div style="display:flex;align-items:center;gap:10px"><span style="width:110px;font-size:13px">${esc(ar(a))}</span><div class="bar" style="flex:1"><i style="width:${p}%;background:${p >= 90 ? '#3E8798' : '#E8907E'}"></i></div><span style="width:40px;font-size:13px;font-weight:600;text-align:end">${p}%</span></div>`; }).join('')}</div>`;
+  if (r.missed.length) html += `<div class="sec">${esc(t('missed'))}</div><div class="list">${r.missed.slice(0, 30).map((x) => `<div class="row"><span class="t">${title(x)}<div class="m">${esc(ar(x.area))} · ${x.done}/${x.expected}</div></span></div>`).join('')}</div>`;
+  const st = Object.entries(r.byStaff);
+  if (st.length) html += `<div class="sec">${esc(t('byStaff'))}</div><div class="list">${st.sort((a, b) => b[1] - a[1]).map(([n, c]) => `<div class="row"><span class="t">${esc(n)}</span><b>${c}</b></div>`).join('')}</div>`;
+  if (r.breaks.length) html += `<div class="sec">${esc(t('breaks'))}</div><div class="list">${r.breaks.map((b) => { const m = Math.round(((b.endAt || Date.now()) - b.startAt) / 60000); return `<div class="row"><span class="t">${esc(b.name)}<div class="m">${hm(b.startAt)}–${b.endAt ? hm(b.endAt) : '…'}</div></span><b style="color:${m > b.maxMin ? 'var(--red)' : 'var(--teal)'}">${m} dk</b></div>`; }).join('')}</div>`;
+  if (r.waste.length) html += `<div class="sec">${esc(t('wasteT'))}</div><div class="list">${r.waste.map((w) => `<div class="row"><span class="t">${esc(w.name)} ×${w.qty}<div class="m">${esc(w.by)} · ${hm(w.at)}</div></span></div>`).join('')}</div>`;
+  if (r.cal.length) html += `<div class="sec">${esc(t('calLog'))}</div><div class="list">${r.cal.map((c) => `<div class="row"><span class="tm">${hm(c.at)}</span><span class="t">${c.dose} → ${c.out} g · ${c.sec} sn<div class="m">${esc(c.by)} · ${esc(c.advice)}</div></span></div>`).join('')}</div>`;
+  const c = S.cfg?.cfg;
+  if (c) html += `<div class="sec">${esc(t('settings'))}</div><form class="card" id="mg-cfg" style="display:flex;flex-direction:column;gap:10px"><div class="grid2">
+    <label class="field">${esc(t('openFrom'))}<input name="openFrom" type="time" value="${esc(c.openFrom)}"></label>
+    <label class="field">${esc(t('peakChecks'))}<input name="peakChecks" type="number" value="${c.peakChecks}"></label>
+    <label class="field">${esc(t('lateMin'))}<input name="lateMin" type="number" value="${c.lateMin}"></label>
+    <label class="field">${esc(t('escalateMin'))}<input name="escalateMin" type="number" value="${c.escalateMin}"></label>
+    <label class="field">${esc(t('brM'))}<input name="brM" type="number" value="${c.breakMin.m}"></label>
+    <label class="field">${esc(t('brE'))}<input name="brE" type="number" value="${c.breakMin.e}"></label></div>
+    <label style="display:flex;gap:10px;align-items:center;font-size:14px"><input type="checkbox" name="finer" ${c.finerIsLower ? 'checked' : ''} style="width:22px;height:22px">${esc(t('finer'))}</label>
+    <button class="btn">${esc(t('save'))}</button></form>`;
+  return html;
+}
+function bindMgr() {
+  $('#mg-ed').onclick = openEditor;
+  const f = $('#mg-cfg');
+  if (f) f.onsubmit = async (e) => {
+    e.preventDefault();
+    const d = new FormData(f);
+    try {
+      S.cfg = await api('/gorev/cfg', { method: 'PUT', body: { openFrom: d.get('openFrom'), peakChecks: d.get('peakChecks'), lateMin: d.get('lateMin'), escalateMin: d.get('escalateMin'), breakMin: { m: d.get('brM'), e: d.get('brE') }, finerIsLower: !!d.get('finer') } });
+      toast(t('saved'));
+    } catch (err) { toast(err.message); }
+  };
+}
+async function openEditor() {
+  let defs;
+  try { defs = (await api('/gorev/defs')).list; } catch (e) { return toast(e.message); }
+  const PHS = Object.keys(T.tr.ph), AREAS = Object.keys(T.tr.area);
+  const opt = (list, v, lab) => list.map((k) => `<option value="${k}"${k === v ? ' selected' : ''}>${esc(lab(k))}</option>`).join('');
+  const row = (d, i) => `<tr data-i="${i}"><td style="width:26px"><input type="checkbox" data-k="active" ${d.active !== false ? 'checked' : ''} aria-label="aktif"></td>
+    <td><input data-k="tr" value="${esc(d.tr)}" aria-label="TR"><input data-k="ar" value="${esc(d.ar)}" dir="rtl" aria-label="AR" style="margin-top:4px"></td>
+    <td style="width:120px"><select data-k="ph">${opt(PHS, d.ph, ph)}</select><select data-k="area" style="margin-top:4px">${opt(AREAS, d.area, ar)}</select></td>
+    <td style="width:96px"><input data-k="when" value="${esc(d.at ? d.at.join(',') : d.every ? d.every + (d.peakEvery ? '/' + d.peakEvery : '') : d.trig?.n ? '#' + d.trig.n : '')}" placeholder="09:00 · 60/30 · #80" aria-label="saat"><select data-k="who" style="margin-top:4px">${['bar', 'salon', 'any', 'each', 'both'].map((k) => `<option${k === d.who ? ' selected' : ''}>${k}</option>`).join('')}</select></td></tr>`;
+  sheet(`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:17px">${esc(t('editTasks'))}</b><button class="btn sm" id="ed-save">${esc(t('save'))}</button></div>
+    <div class="sub" style="margin-bottom:8px">HH:MM = saat · 60/30 = tur (normal/yoğun) · #80 = adet</div>
+    <div style="overflow-x:auto"><table class="ed"><tbody id="ed-body">${defs.map(row).join('')}</tbody></table></div>
+    <div style="display:flex;gap:8px;margin-top:12px"><button class="btn sec2 sm" id="ed-add">+ ${esc(t('addTask'))}</button><button class="btn sec2 sm" id="ed-reset">${esc(t('reset'))}</button></div>`, (s, close) => {
+    s.querySelector('#ed-add').onclick = () => { defs.push({ id: '', ph: 'fixed', area: 'salon', tr: '', ar: '', at: ['12:00'], who: 'any', shift: 'b', active: true }); s.querySelector('#ed-body').insertAdjacentHTML('beforeend', row(defs[defs.length - 1], defs.length - 1)); };
+    s.querySelector('#ed-reset').onclick = async () => { if (!confirm(t('reset') + '?')) return; try { await api('/gorev/defs', { method: 'PUT', body: { reset: true } }); close(); toast(t('saved')); } catch (e) { toast(e.message); } };
+    s.querySelector('#ed-save').onclick = async () => {
+      const list = [...s.querySelectorAll('#ed-body tr')].map((tr) => {
+        const d = { ...defs[Number(tr.dataset.i)] };
+        tr.querySelectorAll('[data-k]').forEach((el) => {
+          const k = el.dataset.k;
+          if (k === 'active') d.active = el.checked;
+          else if (k === 'when') {
+            const v = el.value.trim();
+            delete d.at; delete d.every; delete d.peakEvery;
+            if (/^#\d+$/.test(v) && d.trig?.n) d.trig = { ...d.trig, n: Number(v.slice(1)) };
+            else if (/^\d+(\/\d+)?$/.test(v)) { const [a, b] = v.split('/'); d.every = Number(a); if (b) d.peakEvery = Number(b); delete d.trig; }
+            else if (v && d.trig?.kind !== 'afterPeak') { d.at = v.split(',').map((x) => x.trim()).filter(Boolean); delete d.trig; }
+          } else d[k] = el.value;
+        });
+        return d;
+      }).filter((d) => d.tr || d.ar);
+      try { await api('/gorev/defs', { method: 'PUT', body: { list } }); close(); toast(t('saved')); await refresh(); } catch (e) { toast(e.message); }
+    };
+  });
+}
+
+/* ---------- push ---------- */
+const b64 = (s) => { const p = '='.repeat((4 - (s.length % 4)) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map((c) => c.charCodeAt(0))); };
+async function enablePush(silent) {
+  try {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) { if (!silent) toast(t('pushNo')); return; }
+    const reg = await navigator.serviceWorker.ready;
+    const perm = silent ? Notification.permission : await Notification.requestPermission();
+    if (perm !== 'granted') return;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) { const { pub } = await api('/gorev/vapid', { auth: false }); sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(pub) }); }
+    await api('/gorev/sub', { method: 'POST', body: { endpoint: sub.endpoint, lang: S.lang } });
+    LS.set('gv_push', '1');
+    if (!silent) toast(t('notifOn'));
+  } catch (e) { if (!silent) toast(e.message); }
+}
+async function disablePush() {
+  try {
+    const reg = await navigator.serviceWorker?.ready;
+    const sub = await reg?.pushManager.getSubscription();
+    if (sub && S.tok) await api('/gorev/sub', { method: 'DELETE', body: { endpoint: sub.endpoint } });
+  } catch (_) {}
+}
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+render();
+</script>
+</body>
+</html>
